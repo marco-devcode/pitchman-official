@@ -78,12 +78,14 @@ jest.mock('@/lib/sync-queue', () => ({
     startSyncListeners: jest.fn(() => () => {}),
 }));
 
-import { useMatchDetailStore } from './useMatchDetailStore';
+import { useMatchDetailStore, deriveAddedTime } from './useMatchDetailStore';
+import { useMatchesStore } from './useMatchesStore';
 import { useStatsStore } from './useStatsStore';
 import { useAuthStore } from './useAuthStore';
 import { useSeasonsStore } from './useSeasonsStore';
 import { isOffline } from '@/lib/sync-queue';
 import { eventRepository } from '@/lib/repositories/event-repository';
+import { matchRepository } from '@/lib/repositories/match-repository';
 import { lineupRepository } from '@/lib/repositories/lineup-repository';
 
 const mockOffline = (v: boolean) => (isOffline as jest.Mock).mockReturnValue(v);
@@ -282,5 +284,135 @@ describe('useMatchDetailStore - ogni scrittura invalida gli aggregati', () => {
         // syncAndPersistMinutes, non serve ricordarsi del flag: e' gia' la'.
         await useMatchDetailStore.getState().syncAndPersistMinutes();
         expect(isDirty()).toBe(true);
+    });
+});
+
+describe('useMatchDetailStore - eventi senza minutaggio e sincronizzazione punteggio', () => {
+    beforeEach(() => {
+        useMatchesStore.setState({
+            matches: [
+                {
+                    id: 'M1',
+                    seasonId: 'S1',
+                    isHome: true,
+                    status: 'completed',
+                    result: { home: 1, away: 0 },
+                    duration: 90,
+                    opponent: 'X',
+                    date: '2026-01-01',
+                } as any,
+            ],
+            seasonId: 'S1',
+            loading: false,
+            error: null,
+        });
+    });
+
+    it('deriveAddedTime non include mai chiavi con valore undefined (compatibile con Firestore updateDoc)', () => {
+        expect(deriveAddedTime([])).toEqual({});
+        expect(Object.values(deriveAddedTime([]))).not.toContain(undefined);
+
+        const only1TS = deriveAddedTime([
+            { id: 'S1', matchId: 'M1', type: 'stoppage', team: 'home', period: '1TS', minute: 3, notes: '3' } as any,
+        ]);
+        expect(only1TS).toEqual({ '1TS': 3 });
+        expect('2TS' in only1TS).toBe(false);
+    });
+
+    it('addEvents sostituisce i tempId con gli id reali di Firestore e sincronizza punteggio su Firestore e useMatchesStore', async () => {
+        (eventRepository.add as jest.Mock).mockResolvedValueOnce({
+            id: 'FS_GOAL_1',
+            matchId: 'M1',
+            type: 'goal',
+            team: 'away',
+            playerName: 'Avversario',
+            minute: null,
+            period: '1T',
+        });
+
+        useMatchDetailStore.setState({
+            events: [
+                { id: 'EXISTING_1', matchId: 'M1', type: 'goal', team: 'home', playerId: 'P1', minute: 12, period: '1T' } as any,
+            ],
+            match: {
+                id: 'M1', seasonId: 'S1', isHome: true, status: 'completed',
+                result: { home: 1, away: 0 }, duration: 90, opponent: 'X', date: '2026-01-01',
+            } as any,
+        });
+
+        await useMatchDetailStore.getState().addEvents([
+            { matchId: 'M1', type: 'goal', team: 'away', playerName: 'Avversario', minute: null, period: '1T' } as any,
+        ]);
+
+        const savedEvents = useMatchDetailStore.getState().events;
+        const untimedGoal = savedEvents.find((e) => e.team === 'away');
+        expect(untimedGoal?.id).toBe('FS_GOAL_1');
+        expect(untimedGoal?.minute).toBeNull();
+
+        // Punteggio sincronizzato sia nello store dettaglio sia nel calendario (useMatchesStore)
+        expect(useMatchDetailStore.getState().match?.result).toEqual({ home: 1, away: 1 });
+        expect(useMatchesStore.getState().matches[0].result).toEqual({ home: 1, away: 1 });
+
+        // Payload inviato a Firestore senza valori undefined
+        expect(matchRepository.update).toHaveBeenCalledWith('M1', 'S1', {
+            result: { home: 1, away: 1 },
+            addedTime: {},
+        });
+
+        // Modifica immediata dell'evento appena salvato (usa l'id Firestore reale, non temp-...)
+        await useMatchDetailStore.getState().updateEvent('FS_GOAL_1', {
+            minute: null,
+            playerName: 'Avversario Modificato',
+        });
+        expect(eventRepository.update).toHaveBeenCalledWith(
+            'FS_GOAL_1',
+            'M1',
+            'S1',
+            expect.objectContaining({ minute: null, playerName: 'Avversario Modificato' }),
+        );
+    });
+
+    it('load normalizza minute: undefined (documenti legacy Firestore) a minute: null e aggiorna useMatchesStore in riparazione', async () => {
+        (matchRepository.getById as jest.Mock).mockResolvedValueOnce({
+            id: 'M1', seasonId: 'S1', isHome: true, status: 'completed',
+            result: { home: 1, away: 0 }, date: '2026-01-01', opponent: 'X',
+        });
+        (eventRepository.getForMatch as jest.Mock).mockResolvedValueOnce([
+            { id: 'G1', matchId: 'M1', type: 'goal', team: 'home', playerId: 'P1', minute: 10, period: '1T' },
+            // Simula documento legacy senza campo `minute`
+            { id: 'G2', matchId: 'M1', type: 'goal', team: 'away', playerName: 'Opp', period: '2T' } as any,
+        ]);
+
+        await useMatchDetailStore.getState().load('M1', 'S1');
+
+        const untimed = useMatchDetailStore.getState().events.find((e) => e.id === 'G2');
+        expect(untimed?.minute).toBeNull();
+        expect(useMatchDetailStore.getState().match?.result).toEqual({ home: 1, away: 1 });
+        expect(useMatchesStore.getState().matches[0].result).toEqual({ home: 1, away: 1 });
+    });
+
+    it('aggiungere un evento non-gol non azzera un punteggio inserito a mano', async () => {
+        useMatchDetailStore.setState({
+            events: [],
+            match: {
+                id: 'M1', seasonId: 'S1', isHome: true, status: 'completed',
+                result: { home: 2, away: 1 }, duration: 90, opponent: 'X', date: '2026-01-01',
+            } as any,
+        });
+        useMatchesStore.setState({
+            matches: [
+                {
+                    id: 'M1', seasonId: 'S1', isHome: true, status: 'completed',
+                    result: { home: 2, away: 1 }, duration: 90, opponent: 'X', date: '2026-01-01',
+                } as any,
+            ],
+        });
+
+        await useMatchDetailStore.getState().addEvents([
+            { matchId: 'M1', type: 'yellow_card', team: 'home', playerId: 'P1', minute: null, period: '1T' } as any,
+        ]);
+
+        expect(useMatchDetailStore.getState().match?.result).toEqual({ home: 2, away: 1 });
+        expect(useMatchesStore.getState().matches[0].result).toEqual({ home: 2, away: 1 });
     });
 });

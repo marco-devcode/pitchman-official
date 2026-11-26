@@ -60,3 +60,7 @@ changes.diff
 /users.json
 /public/sw.js
 /public/workbox-*.js
+
+# Outreach / directory club (uso locale)
+/docs/outreach/
+/scripts/build-clubs-directory.mjs

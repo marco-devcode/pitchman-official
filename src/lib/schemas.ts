@@ -98,7 +98,7 @@ export const MatchEventSchema = z.object({
   playerId: z.string().optional(),
   playerName: z.string().optional(),
   subOutPlayerId: z.string().optional(),
-  minute: z.number(),
+  minute: z.number().nullable().optional().default(null),
   period: z.enum(['1T', '2T', '1TS', '2TS']),
 });
 

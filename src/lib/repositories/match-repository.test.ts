@@ -42,4 +42,24 @@ describe('matchRepository', () => {
         await matchRepository.add(matchData);
         expect(setDoc).toHaveBeenCalled();
     });
+
+    it('update should strip nested undefined fields before calling updateDoc', async () => {
+        (getDoc as jest.Mock).mockResolvedValueOnce({
+            exists: () => true,
+            id: 'M1',
+            data: () => ({ opponent: 'Team B', date: '2026-01-01', result: { home: 1, away: 1 }, addedTime: {} }),
+        });
+
+        await matchRepository.update('M1', 'season-1', {
+            result: { home: 1, away: 1 },
+            addedTime: { '1TS': undefined, '2TS': undefined },
+        });
+
+        expect(updateDoc).toHaveBeenCalledTimes(1);
+        const sentPayload = (updateDoc as jest.Mock).mock.calls[0][1];
+        expect(sentPayload.result).toEqual({ home: 1, away: 1 });
+        expect(sentPayload.addedTime).toEqual({});
+        expect('1TS' in sentPayload.addedTime).toBe(false);
+        expect('2TS' in sentPayload.addedTime).toBe(false);
+    });
 });

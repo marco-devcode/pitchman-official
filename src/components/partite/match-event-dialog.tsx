@@ -70,8 +70,8 @@ export function MatchEventDialog({ open, onOpenChange, eventToEdit }: MatchEvent
     if (eventToEdit && open) {
       setUiType(eventToEdit.type as UIEventType);
       setTeam(eventToEdit.team);
-      setMinute(eventToEdit.minute);
-      setPeriod(eventToEdit.period);
+      setMinute(eventToEdit.minute ?? null);
+      setPeriod(eventToEdit.period || '1T');
       setNotes(eventToEdit.notes || "");
       
       if (eventToEdit.type === 'goal') {
@@ -128,12 +128,14 @@ export function MatchEventDialog({ open, onOpenChange, eventToEdit }: MatchEvent
     });
 
     for (const event of sortedEvents) {
-      const isBefore = (event.minute !== null && minute !== null) ? (
+      if (eventToEdit && event.id === eventToEdit.id) continue;
+
+      const isBefore = (event.minute != null && minute != null) ? (
         PERIOD_ORDER[event.period] < PERIOD_ORDER[period] ||
         (event.period === period && event.minute < minute)
-      ) : true;
+      ) : false;
 
-      if (!isBefore) break;
+      if (!isBefore) continue;
 
       if (event.team === (match?.isHome ? 'home' : 'away')) {
         if (event.type === 'substitution') {
@@ -145,15 +147,21 @@ export function MatchEventDialog({ open, onOpenChange, eventToEdit }: MatchEvent
       }
     }
 
+    const onPitchList = minute == null
+      ? allInLineup
+      : allPlayers.filter(p => currentPitch.has(p.id));
+
     return {
-      onPitch: allPlayers.filter(p => currentPitch.has(p.id)),
-      onBench: allPlayers.filter(p => currentBench.has(p.id)),
+      onPitch: onPitchList,
+      onBench: minute == null
+        ? allInLineup
+        : allPlayers.filter(p => currentBench.has(p.id)),
       allInLineup
     };
-  }, [allPlayers, allEvents, lineup, minute, period, isPitchManSide, match]);
+  }, [allPlayers, allEvents, lineup, minute, period, isPitchManSide, match, eventToEdit]);
 
   React.useEffect(() => {
-    if (minute !== null && minute > maxMinutes) setMinute(maxMinutes);
+    if (minute != null && minute > maxMinutes) setMinute(maxMinutes);
   }, [period, minute, maxMinutes]);
 
   const resetForm = () => {
@@ -657,8 +665,8 @@ export function MatchEventDialog({ open, onOpenChange, eventToEdit }: MatchEvent
                 </SelectContent>
               </Select>
               <Select
-                value={minute === null ? "none" : minute.toString()}
-                onValueChange={(v) => setMinute(v === "none" ? null : parseInt(v))}
+                value={minute == null ? "none" : minute.toString()}
+                onValueChange={(v) => setMinute(v === "none" ? null : parseInt(v, 10))}
                 open={openSelect === 'minute'}
                 onOpenChange={(open) => setOpenSelect(open ? 'minute' : null)}
                 disabled={isSaving}

@@ -33,11 +33,11 @@ export function MatchEventsTab() {
   const [selectedEventOptions, setSelectedEventOptions] = useState<MatchEvent | null>(null);
 
 
-  const timedEvents = events.filter(e => e.minute !== null).sort((a, b) => {
+  const timedEvents = events.filter(e => e.minute != null).sort((a, b) => {
     if (PERIOD_ORDER[a.period] !== PERIOD_ORDER[b.period]) return PERIOD_ORDER[a.period] - PERIOD_ORDER[b.period];
     return (a.minute ?? 0) - (b.minute ?? 0);
   });
-  const unTimedEvents = events.filter(e => e.minute === null);
+  const unTimedEvents = events.filter(e => e.minute == null);
 
   const handleEditEvent = (event: MatchEvent) => {
     setEventToEdit(event);
@@ -235,7 +235,7 @@ function TimelineEvent({ event, match, getEventIcon, getEventLabel, isHome, onOp
     )}>
       <div className="absolute left-1/2 -translate-x-1/2 flex items-center justify-center z-10">
         {/* Minute tag (Side positioned) */}
-        {event.minute !== null && (
+        {event.minute != null && (
           <div className={cn(
             "absolute whitespace-nowrap bg-muted/80 dark:bg-black/80 px-2.5 py-1 rounded-full border border-border dark:border-brand-green/10 text-[11px] font-black tabular-nums shadow-sm z-20",
             alignLeft ? "left-full ml-4" : "right-full mr-4"

@@ -30,6 +30,27 @@ const ensureISODate = (date: any): string => {
   }
 };
 
+/**
+ * Rimuove ricorsivamente le chiavi con valore `undefined` dagli oggetti plain:
+ * Firestore `updateDoc` rifiuta qualsiasi campo `undefined` (anche annidato,
+ * es. `addedTime: { '1TS': undefined }`) facendo fallire l'intera scrittura.
+ */
+const stripUndefinedDeep = <T>(value: T): T => {
+  if (Array.isArray(value)) {
+    return value.map((item) => stripUndefinedDeep(item)) as unknown as T;
+  }
+  if (value !== null && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype) {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value)) {
+      if (v !== undefined) {
+        out[k] = stripUndefinedDeep(v);
+      }
+    }
+    return out as T;
+  }
+  return value;
+};
+
 export type MatchCreateData = Omit<Match, 'id' | 'result' | 'teamOwnerId' | 'teamId'> & { 
   teamOwnerId?: string;
   teamId?: string;
@@ -127,7 +148,7 @@ export const matchRepository = {
     const db = getFirestore();
     const docRef = doc(db, 'teams', seasonId, 'matches', id);
     
-    const preparedUpdates = { ...updates };
+    const preparedUpdates = stripUndefinedDeep({ ...updates });
     if (preparedUpdates.date) {
       preparedUpdates.date = ensureISODate(preparedUpdates.date);
     }

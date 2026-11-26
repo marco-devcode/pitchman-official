@@ -22,6 +22,7 @@ interface MatchState {
     add: (data: Omit<MatchCreateData, 'seasonId' | 'userId' | 'teamOwnerId' | 'teamId'>) => Promise<Match | undefined>;
     bulkAdd: (matchesData: Omit<MatchCreateData, 'userId' | 'seasonId' | 'teamOwnerId' | 'teamId'>[], seasonId?: string) => Promise<void>;
     update: (id: string, updates: Partial<Omit<Match, 'id' | 'userId'>>) => Promise<void>;
+    patchMatch: (id: string, updates: Partial<Match>) => void;
     remove: (id: string) => Promise<void>;
     removeAll: () => Promise<void>;
     subscribe: (userId: string, seasonId: string) => () => void;
@@ -133,6 +134,16 @@ export const useMatchesStore = create<MatchState>()(
               matches: sortMatchesByDate(s.matches.map((m) => (m.id === id ? updatedMatch : m))),
             }));
         }
+    },
+    patchMatch: (id, updates) => {
+        set((s) => {
+            if (!s.matches.some((m) => m.id === id)) return s;
+            return {
+                matches: sortMatchesByDate(
+                    s.matches.map((m) => (m.id === id ? { ...m, ...updates } : m))
+                ),
+            };
+        });
     },
     remove: async (id) => {
         const activeSeason = useSeasonsStore.getState().activeSeason;

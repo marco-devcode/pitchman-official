@@ -27,7 +27,14 @@ export const eventRepository = {
         const q = query(eventsRef);
         
         const snapshot = await getDocs(q);
-        const events = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id } as MatchEvent));
+        const events = snapshot.docs.map(doc => {
+            const data = doc.data();
+            return {
+                ...data,
+                id: doc.id,
+                minute: typeof data.minute === 'number' ? data.minute : null,
+            } as MatchEvent;
+        });
         
         return events.sort((a, b) => {
             const pA = periodOrder[a.period] || 0;
@@ -43,9 +50,9 @@ export const eventRepository = {
         const db = getFirestore();
         const eventsRef = collection(db, 'teams', seasonId, 'matches', event.matchId, 'events');
         
-        // Firestore non accetta 'undefined'. Rimuoviamo i campi nulli o indefiniti.
+        // Firestore non accetta 'undefined', ma accetta 'null' (es. minute: null per eventi senza minutaggio).
         const cleanedEvent = Object.fromEntries(
-            Object.entries(event).filter(([_, v]) => v !== undefined && v !== null)
+            Object.entries(event).filter(([_, v]) => v !== undefined)
         );
 
         const eventWithAuth = {

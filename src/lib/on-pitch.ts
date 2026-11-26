@@ -75,7 +75,7 @@ export function computeOnPitchGoals(
   let matchGoalsConcededCount = 0;
 
   for (const e of chrono) {
-    if (e.minute === null) continue;
+    if (e.minute == null) continue;
     if (e.minute < enterMin || e.minute > exitMin) continue;
 
     if (e.type === 'goal') {

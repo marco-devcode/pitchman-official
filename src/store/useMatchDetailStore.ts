@@ -68,19 +68,51 @@ let tempCounter = 0;
  * periodo torna a 0: cancellare l'evento deve cancellare il dato, altrimenti
  * la partita resterebbe con minuti fantasma.
  */
-export function deriveAddedTime(events: MatchEvent[]) {
-  const out: { '1TS'?: number; '2TS'?: number } = {};
+export function deriveAddedTime(events: MatchEvent[]): Partial<Record<'1TS' | '2TS', number>> {
+  const out: Partial<Record<'1TS' | '2TS', number>> = {};
   for (const e of events) {
     if (e.type !== 'stoppage') continue;
     if (e.period !== '1TS' && e.period !== '2TS') continue;
     const n = getStoppageFromEvent(e);
     if (n > 0) out[e.period] = n;
   }
-  return {
-    '1TS': out['1TS'],
-    '2TS': out['2TS'],
-  };
+  return out;
 }
+
+const normalizeEvent = (e: MatchEvent): MatchEvent => ({
+  ...e,
+  minute: typeof e.minute === 'number' ? e.minute : null,
+});
+
+const sortMatchEvents = (list: MatchEvent[]): MatchEvent[] =>
+  [...list].sort((a, b) => {
+    const pA = periodOrder[a.period] || 0;
+    const pB = periodOrder[b.period] || 0;
+    if (pA !== pB) return pA - pB;
+    return (a.minute ?? 0) - (b.minute ?? 0);
+  });
+
+const hasGoalEvent = (list: MatchEvent[]): boolean =>
+  list.some((e) => e.type === 'goal' || e.type === 'own_goal');
+
+const deriveResultFromEvents = (
+  previousEvents: MatchEvent[],
+  nextEvents: MatchEvent[],
+  currentResult: Match['result'],
+): Match['result'] => {
+  if (hasGoalEvent(previousEvents) || hasGoalEvent(nextEvents)) {
+    return countGoals(nextEvents);
+  }
+  return currentResult;
+};
+
+const buildMatchSyncPatch = (
+  result: Match['result'],
+  addedTime: Partial<Record<'1TS' | '2TS', number>>,
+): Partial<Match> => ({
+  ...(result !== undefined ? { result } : {}),
+  addedTime,
+});
 
 export const useMatchDetailStore = create<MatchDetailState>()(
   persist(
@@ -107,19 +139,47 @@ export const useMatchDetailStore = create<MatchDetailState>()(
                 : undefined;
 
         if (quickMatch) {
+            const quickEvents = (quickDetails?.events ?? []).map(normalizeEvent);
+            const quickHasGoals = hasGoalEvent(quickEvents);
+            const quickRecalc = quickHasGoals ? countGoals(quickEvents) : undefined;
+            const quickResult = quickRecalc ?? quickMatch.result;
+            const quickResultDiff =
+                quickHasGoals &&
+                (!quickMatch.result ||
+                    quickMatch.result.home !== quickResult!.home ||
+                    quickMatch.result.away !== quickResult!.away);
+            const quickShouldComplete =
+                quickHasGoals &&
+                quickMatch.status === 'scheduled' &&
+                parseISO(quickMatch.date) < startOfDay(new Date());
+            const quickPatch: Partial<Match> = {
+                ...(quickResultDiff ? { result: quickResult } : {}),
+                ...(quickShouldComplete ? { status: 'completed' as const } : {}),
+            };
+            const hydratedQuickMatch =
+                quickResultDiff || quickShouldComplete
+                    ? { ...quickMatch, ...quickPatch }
+                    : quickMatch;
+
             set({
                 matchId,
-                match: quickMatch,
+                match: hydratedQuickMatch,
                 allPlayers: quickPlayers,
-                events: quickDetails?.events ?? [],
+                events: quickEvents,
                 lineup: quickDetails?.lineup ?? null,
                 stats: quickDetails?.stats ?? [],
                 loading: false,
                 error: null,
             });
             // Se tutti i dettagli sono già in memoria e puliti, nessuna attesa aggiuntiva.
-            // Aggiorna solo la rosa in background se mancava.
+            // Aggiorna solo la rosa in background se mancava e riallinea eventuale risultato stantio.
             if (quickDetails) {
+                if ((quickResultDiff || quickShouldComplete) && quickSeasonId) {
+                    useMatchesStore.getState().patchMatch(matchId, quickPatch);
+                    useStatsStore.getState().markStatsDirty();
+                    matchRepository.update(matchId, quickSeasonId, quickPatch)
+                        .catch((e) => console.error("Match repair error:", e));
+                }
                 if (!quickPlayers.length && quickSeasonId) {
                     const currentUser = useAuthStore.getState().user;
                     if (currentUser) {
@@ -208,7 +268,7 @@ export const useMatchDetailStore = create<MatchDetailState>()(
             // conta da loro. Se NON esistono eventi, si lascia il risultato
             // salvato: una partita con il risultato impostato a mano e senza
             // eventi registrati deve restare com'e'.
-            const eventi = matchEvents || [];
+            const eventi = (matchEvents || []).map(normalizeEvent);
             // `haEventi` da solo NON basta per decidere di riscrivere il
             // risultato: un'ammonizione, una sostituzione o un gol di recupero
             // non sono gol. Con una partita il cui risultato e' stato inserito
@@ -216,7 +276,7 @@ export const useMatchDetailStore = create<MatchDetailState>()(
             // risultato veniva ricalcolato a 0-0, cancellando il punteggio
             // digitato. La riscrittura parte solo se ci sono eventi che
             // incidono sui gol.
-            const eventiConGol = eventi.some(e => e.type === 'goal' || e.type === 'own_goal');
+            const eventiConGol = hasGoalEvent(eventi);
             const ricalcolato = countGoals(eventi);
             const resultFinale = eventiConGol
                 ? { home: ricalcolato.home, away: ricalcolato.away }
@@ -232,58 +292,22 @@ export const useMatchDetailStore = create<MatchDetailState>()(
                 error: null
             });
 
-            // Ripara su Firestore il risultato stantio, cosi' anche la lista
-            // calendario (che legge il campo salvato) torna corretta. Senza
-            // questo il reload riparerebbe solo lo schermo della partita.
-            //
-            // Il caso che mancava: `result` ASSENTE. La guardia precedente
-            // richiedeva `match.result &&`, quindi con il campo assente la
-            // riparazione non partiva e la partita restava stantia per sempre,
-            // anche avendo gli eventi corretti. Il calendario mostrava 0-0 con
-            // la partita in "completed" (il 0-0 e' il fallback di `?? 0`, non un
-            // dato salvato) mentre dentro la partita i gol c'erano tutti: e'
-            // il sintomo "passa ma non rimane".
-            //
-            // Quindi: se ci sono eventi che contano come gol, il risultato
-            // salvato deve essere allineato a quello ricalcolato, sia quando
-            // e' diverso sia quando non esiste. Se non ci sono gol registrati si
-            // lascia tutto com'e': una partita col risultato inserito a mano
-            // non deve essere azzerata da un'ammonizione o una sostituzione.
-            // La riparazione su Firestore NON blocca load(): qui `set()` ha
-            // gia' fatto comparire i dati a schermo, ma due `await` di scrittura
-            // tenevano la funzione appesa, e con lei l'indicatore di
-            // caricamento della pagina.
-            //
-            // Non e' una differenza accademica: la pagina passa a mostrare il
-            // contenuto solo quando `loading` diventa false, quindi ogni await
-            // qui dentro e' tempo che l'allenatore guarda uno scheletro con la
-            // partita gia' pronta.
             if (eventiConGol) {
                 const salvato = match.result;
                 const diversoDaSalvato = !salvato || salvato.home !== resultFinale!.home || salvato.away !== resultFinale!.away;
 
-                // Una partita con eventi registrati ma ancora 'scheduled' resta
-                // fuori dai "ultimi incontri" e non entra nelle statistiche
-                // (record, bomber, tab per tipo partita), perche' quei
-                // calcolatori filtrano su status === 'completed'. La segnaliamo
-                // come giocata solo se la data e' gia' passata: una partita in
-                // corso non va completata da sola.
                 const partitaGiaPassata = parseISO(match.date) < startOfDay(new Date());
                 const daCompletare = match.status === 'scheduled' && partitaGiaPassata;
 
                 if (diversoDaSalvato || daCompletare) {
-                    // `load` e' un lettore, ma qui SCRIVE: corregge un
-                    // risultato stantio e può completare una partita già
-                    // passata. Entrambe le cose cambiano il record, quindi gli
-                    // aggregati in memoria vanno considerati sporchi. Senza
-                    // questo, la dashboard mostrerebbe il record precedente
-                    // finche' non si entra in /statistiche — che è il buco
-                    // originale.
-                    useStatsStore.getState().markStatsDirty();
-                    matchRepository.update(matchId, targetSeasonId, {
+                    const repairPatch: Partial<Match> = {
                         ...(diversoDaSalvato ? { result: resultFinale } : {}),
                         ...(daCompletare ? { status: 'completed' as const } : {}),
-                    }).catch((e) => console.error("Match repair error:", e));
+                    };
+                    useMatchesStore.getState().patchMatch(matchId, repairPatch);
+                    useStatsStore.getState().markStatsDirty();
+                    matchRepository.update(matchId, targetSeasonId, repairPatch)
+                        .catch((e) => console.error("Match repair error:", e));
                 }
             }
         } catch (e: any) {
@@ -403,42 +427,32 @@ export const useMatchDetailStore = create<MatchDetailState>()(
         const user = useAuthStore.getState().user;
         if (!matchId || !match || !user) return;
 
-        // La dashboard mostra la leaderboard, che loadSummaryStats NON
-        // ricalcola: ogni scrittura qui la rende stale fino a
-        // /statistiche. Si marca il contesto sporco e si lascia il
-        // refresh alla dashboard (refreshIfDirty). Viene fatto PRIMA
-        // del ramo offline, che pure torna qui senza passare da
-        // syncAndPersistMinutes.
         useStatsStore.getState().markStatsDirty();
 
-        // Id temporaneo UNICO per evento. Date.now() non basta: ha risoluzione
-        // di un millisecondo, e aggiungendo piu' eventi in sequenza stretta
-        // (due dialog confermati in fretta) due eventi prendono lo stesso id.
-        // Il map() di sostituzione piu' sotto cerca per id, quindi con id
-        // collisionati sostituiva TUTTI gli eventi con lo stesso temp-id con un
-        // solo risultato: 6 gol salvati di fila diventavano 2 visibili in
-        // cronaca, che e' il bug segnalato. Il contatore e unico per sessione,
-        // quindi lo stesso id non si ripete mai.
-        const tempId = `temp-${Date.now()}-${tempCounter++}`;
-        const newEvent: MatchEvent = { ...eventData, id: tempId, matchId };
-        const updatedEvents = [...currentEvents, newEvent].sort((a, b) => {
-            const pA = periodOrder[a.period] || 0;
-            const pB = periodOrder[b.period] || 0;
-            if (pA !== pB) return pA - pB;
-            return (a.minute ?? 0) - (b.minute ?? 0);
-        });
+        const normalizedPayload: Omit<MatchEvent, 'id'> = {
+            ...eventData,
+            matchId,
+            minute: typeof eventData.minute === 'number' ? eventData.minute : null,
+        };
 
-        const { home: homeGoals, away: awayGoals } = countGoals(updatedEvents);
-        const updatedMatch = { ...match, result: { home: homeGoals, away: awayGoals } };
+        const tempId = `temp-${Date.now()}-${tempCounter++}`;
+        const newEvent: MatchEvent = { ...normalizedPayload, id: tempId };
+        const updatedEvents = sortMatchEvents([...currentEvents, newEvent]);
+
+        const nextResult = deriveResultFromEvents(currentEvents, updatedEvents, match.result);
+        const addedTime = deriveAddedTime(updatedEvents);
+        const matchPatch = buildMatchSyncPatch(nextResult, addedTime);
+        const updatedMatch = { ...match, ...matchPatch };
 
         set({ events: updatedEvents, match: updatedMatch });
+        useMatchesStore.getState().patchMatch(matchId, matchPatch);
 
         if (isOffline()) {
           await enqueueMutation({
             collection: 'matchEvents',
             docId: tempId,
             action: 'add',
-            payload: { ...eventData, matchId, teamOwnerId: user.id },
+            payload: { ...normalizedPayload, teamOwnerId: user.id },
             userId: user.id,
             seasonId: match.seasonId,
             matchId,
@@ -446,19 +460,21 @@ export const useMatchDetailStore = create<MatchDetailState>()(
           return;
         }
 
-        // Il salvataggio del risultato va ATTESO, e va fatto DOPO la risposta di
-        // Firestore sugli eventi. Senza await, piu' salvataggi in sequenza
-        // partono in parallelo e l'ultimo ad arrivare vince: ognuno porta il
-        // conteggio che aveva calcolato al proprio momento, quindi il risultato
-        // finale puo' essere un conteggio vecchio (2 invece di 6).
-        // Con await gli eventi sono gia' confermati e il conteggio e' quello
-        // finale.
         try {
-            const savedEvent = await eventRepository.add({ ...eventData, matchId }, match.seasonId, user.id);
+            const savedEvent = normalizeEvent(
+                await eventRepository.add(normalizedPayload, match.seasonId, user.id)
+            );
             set(state => ({
-                events: state.events.map(e => e.id === tempId ? savedEvent : e)
+                events: sortMatchEvents(state.events.map(e => e.id === tempId ? savedEvent : e))
             }));
-            await matchRepository.update(matchId, match.seasonId, { result: { home: homeGoals, away: awayGoals } });
+            const latestEvents = get().events;
+            const latestMatch = get().match ?? updatedMatch;
+            const finalResult = deriveResultFromEvents(currentEvents, latestEvents, latestMatch.result);
+            const finalAddedTime = deriveAddedTime(latestEvents);
+            const finalPatch = buildMatchSyncPatch(finalResult, finalAddedTime);
+            set({ match: { ...latestMatch, ...finalPatch } });
+            useMatchesStore.getState().patchMatch(matchId, finalPatch);
+            await matchRepository.update(matchId, match.seasonId, finalPatch);
         } catch (e) {
             console.error("Errore nel salvataggio dell'evento:", e);
         }
@@ -469,71 +485,79 @@ export const useMatchDetailStore = create<MatchDetailState>()(
     addEvents: async (eventsData) => {
         const { matchId, match, events: currentEvents } = get();
         const user = useAuthStore.getState().user;
-        if (!matchId || !match || !user) return;
+        if (!matchId || !match || !user || eventsData.length === 0) return;
 
-        // La dashboard mostra la leaderboard, che loadSummaryStats NON
-        // ricalcola: ogni scrittura qui la rende stale fino a
-        // /statistiche. Si marca il contesto sporco e si lascia il
-        // refresh alla dashboard (refreshIfDirty). Viene fatto PRIMA
-        // del ramo offline, che pure torna qui senza passare da
-        // syncAndPersistMinutes.
         useStatsStore.getState().markStatsDirty();
 
-        // Salva tutti gli eventi e ASPETTA: senza attendere, le scritture
-        // partono in parallelo e l'ultima ad arrivare sul risultato vince con
-        // un conteggio vecchio.
-        //
-        // Promise.all mantiene l'ordine degli input, quindi salvati[i]
-        // corrisponde a eventsData[i] e quindi al tempId[i]. La sostituzione
-        // si fa per posizione, non confrontando id: l'id reale di Firestore e'
-        // diverso da quello temporaneo, quindi un confronto per valore non
-        // abbinerebbe mai.
-        const tempIds: string[] = [];
-        let updatedEvents = [...currentEvents];
+        const normalizedBatch: Omit<MatchEvent, 'id'>[] = eventsData.map((data) => ({
+            ...data,
+            matchId,
+            minute: typeof data.minute === 'number' ? data.minute : null,
+        }));
 
-        for (const data of eventsData) {
+        const tempIds: string[] = [];
+        const tempEvents: MatchEvent[] = normalizedBatch.map((data) => {
             const tempId = `temp-${Date.now()}-${tempCounter++}`;
             tempIds.push(tempId);
-            updatedEvents.push({ ...data, id: tempId, matchId });
+            return { ...data, id: tempId };
+        });
+
+        const optimisticEvents = sortMatchEvents([...currentEvents, ...tempEvents]);
+        const optimisticResult = deriveResultFromEvents(currentEvents, optimisticEvents, match.result);
+        const optimisticAddedTime = deriveAddedTime(optimisticEvents);
+        const optimisticPatch = buildMatchSyncPatch(optimisticResult, optimisticAddedTime);
+        const optimisticMatch = { ...match, ...optimisticPatch };
+
+        set({ events: optimisticEvents, match: optimisticMatch });
+        useMatchesStore.getState().patchMatch(matchId, optimisticPatch);
+
+        if (isOffline()) {
+            for (let i = 0; i < normalizedBatch.length; i++) {
+                await enqueueMutation({
+                    collection: 'matchEvents',
+                    docId: tempIds[i],
+                    action: 'add',
+                    payload: { ...normalizedBatch[i], teamOwnerId: user.id },
+                    userId: user.id,
+                    seasonId: match.seasonId,
+                    matchId,
+                });
+            }
+            return;
         }
 
         try {
-            const salvati = await Promise.all(
-                eventsData.map((data) =>
-                    eventRepository.add({ ...data, matchId }, match.seasonId, user.id),
-                ),
-            );
+            const salvati = (
+                await Promise.all(
+                    normalizedBatch.map((data) =>
+                        eventRepository.add(data, match.seasonId, user.id),
+                    ),
+                )
+            ).map(normalizeEvent);
+
             set((state) => ({
-                events: state.events.map((e) => {
-                    const idx = tempIds.indexOf(e.id);
-                    return idx >= 0 ? salvati[idx] : e;
-                }),
+                events: sortMatchEvents(
+                    state.events.map((e) => {
+                        const idx = tempIds.indexOf(e.id);
+                        return idx >= 0 ? salvati[idx] : e;
+                    }),
+                ),
             }));
+
+            const latestEvents = get().events;
+            const latestMatch = get().match ?? optimisticMatch;
+            const finalResult = deriveResultFromEvents(currentEvents, latestEvents, latestMatch.result);
+            const finalAddedTime = deriveAddedTime(latestEvents);
+            const finalPatch = buildMatchSyncPatch(finalResult, finalAddedTime);
+
+            set({ match: { ...latestMatch, ...finalPatch } });
+            useMatchesStore.getState().patchMatch(matchId, finalPatch);
+
+            await matchRepository.update(matchId, match.seasonId, finalPatch);
         } catch (e) {
             console.error("Errore nel salvataggio degli eventi:", e);
         }
 
-        updatedEvents.sort((a, b) => {
-            const pA = periodOrder[a.period] || 0;
-            const pB = periodOrder[b.period] || 0;
-            if (pA !== pB) return pA - pB;
-            return (a.minute ?? 0) - (b.minute ?? 0);
-        });
-
-        const { home: homeGoals, away: awayGoals } = countGoals(updatedEvents);
-        // Il recupero si ricava dagli eventi: aggiungere un evento
-        // 'stoppage' deve cambiare i minuti giocati, quindi va applicato
-        // PRIMA di syncAndPersistMinutes (che legge match.addedTime dallo
-        // stato) e non dopo.
-        const addedTime = deriveAddedTime(updatedEvents);
-        const updatedMatch = { ...match, result: { home: homeGoals, away: awayGoals }, addedTime };
-
-        set({ events: updatedEvents, match: updatedMatch });
-
-        await matchRepository.update(matchId, match.seasonId, {
-            result: { home: homeGoals, away: awayGoals },
-            addedTime,
-        });
         get().syncAndPersistMinutes();
     },
 
@@ -542,35 +566,35 @@ export const useMatchDetailStore = create<MatchDetailState>()(
         const user = useAuthStore.getState().user;
         if (!matchId || !match || !user) return;
 
-        // La dashboard mostra la leaderboard, che loadSummaryStats NON
-        // ricalcola: ogni scrittura qui la rende stale fino a
-        // /statistiche. Si marca il contesto sporco e si lascia il
-        // refresh alla dashboard (refreshIfDirty). Viene fatto PRIMA
-        // del ramo offline, che pure torna qui senza passare da
-        // syncAndPersistMinutes.
         useStatsStore.getState().markStatsDirty();
 
-        const updatedEvents = currentEvents.map(e => 
-          e.id === eventId ? { ...e, ...eventData } : e
-        ).sort((a, b) => {
-            const pA = periodOrder[a.period] || 0;
-            const pB = periodOrder[b.period] || 0;
-            if (pA !== pB) return pA - pB;
-            return (a.minute ?? 0) - (b.minute ?? 0);
-        });
+        const normalizedUpdate: Partial<Omit<MatchEvent, 'id' | 'matchId'>> = {
+            ...eventData,
+            ...('minute' in eventData
+                ? { minute: typeof eventData.minute === 'number' ? eventData.minute : null }
+                : {}),
+        };
 
-        const { home: homeGoals, away: awayGoals } = countGoals(updatedEvents);
+        const updatedEvents = sortMatchEvents(
+            currentEvents.map(e =>
+                e.id === eventId ? normalizeEvent({ ...e, ...normalizedUpdate }) : e
+            )
+        );
+
+        const nextResult = deriveResultFromEvents(currentEvents, updatedEvents, match.result);
         const addedTime = deriveAddedTime(updatedEvents);
-        const updatedMatch = { ...match, result: { home: homeGoals, away: awayGoals }, addedTime };
+        const matchPatch = buildMatchSyncPatch(nextResult, addedTime);
+        const updatedMatch = { ...match, ...matchPatch };
 
         set({ events: updatedEvents, match: updatedMatch });
+        useMatchesStore.getState().patchMatch(matchId, matchPatch);
 
         if (isOffline()) {
           await enqueueMutation({
             collection: 'matchEvents',
             docId: eventId,
             action: 'update',
-            payload: eventData,
+            payload: normalizedUpdate,
             userId: user.id,
             seasonId: match.seasonId,
             matchId,
@@ -578,14 +602,16 @@ export const useMatchDetailStore = create<MatchDetailState>()(
           return;
         }
 
-        // Atteso, come in addEvent/addEvents: scritture non attese si
-        // sovrascrivono a vicenda e l'ultima arriva con dati vecchi.
         try {
-            await eventRepository.update(eventId, matchId, match.seasonId, eventData);
-            await matchRepository.update(matchId, match.seasonId, {
-                result: { home: homeGoals, away: awayGoals },
-                addedTime,
-            });
+            await eventRepository.update(eventId, matchId, match.seasonId, normalizedUpdate);
+            const latestEvents = get().events;
+            const latestMatch = get().match ?? updatedMatch;
+            const finalResult = deriveResultFromEvents(currentEvents, latestEvents, latestMatch.result);
+            const finalAddedTime = deriveAddedTime(latestEvents);
+            const finalPatch = buildMatchSyncPatch(finalResult, finalAddedTime);
+            set({ match: { ...latestMatch, ...finalPatch } });
+            useMatchesStore.getState().patchMatch(matchId, finalPatch);
+            await matchRepository.update(matchId, match.seasonId, finalPatch);
         } catch (e) {
             console.error("Errore nell'aggiornamento dell'evento:", e);
         }
@@ -597,23 +623,16 @@ export const useMatchDetailStore = create<MatchDetailState>()(
         const user = useAuthStore.getState().user;
         if (!matchId || !match || !user) return;
 
-        // La dashboard mostra la leaderboard, che loadSummaryStats NON
-        // ricalcola: ogni scrittura qui la rende stale fino a
-        // /statistiche. Si marca il contesto sporco e si lascia il
-        // refresh alla dashboard (refreshIfDirty). Viene fatto PRIMA
-        // del ramo offline, che pure torna qui senza passare da
-        // syncAndPersistMinutes.
         useStatsStore.getState().markStatsDirty();
 
         const updatedEvents = currentEvents.filter(e => e.id !== eventId);
-        const { home: homeGoals, away: awayGoals } = countGoals(updatedEvents);
-        // Cancellare l'evento 'stoppage' deve cancellare anche il recupero:
-        // senza questo la partita resterebbe con minuti che non hanno piu'
-        // nessun evento che li dichiari.
+        const nextResult = deriveResultFromEvents(currentEvents, updatedEvents, match.result);
         const addedTime = deriveAddedTime(updatedEvents);
-        const updatedMatch = { ...match, result: { home: homeGoals, away: awayGoals }, addedTime };
+        const matchPatch = buildMatchSyncPatch(nextResult, addedTime);
+        const updatedMatch = { ...match, ...matchPatch };
 
         set({ events: updatedEvents, match: updatedMatch });
+        useMatchesStore.getState().patchMatch(matchId, matchPatch);
 
         if (isOffline()) {
           await enqueueMutation({
@@ -628,15 +647,16 @@ export const useMatchDetailStore = create<MatchDetailState>()(
           return;
         }
 
-        // Atteso, come negli altri percorsi: cancellare un evento e salvare
-        // il risultato devono essere sequenziali, altrimenti il risultato puo'
-        // arrivare prima della cancellazione e contare un gol che non c'e' piu'.
         try {
             await eventRepository.delete(eventId, matchId, match.seasonId);
-            await matchRepository.update(matchId, match.seasonId, {
-                result: { home: homeGoals, away: awayGoals },
-                addedTime,
-            });
+            const latestEvents = get().events;
+            const latestMatch = get().match ?? updatedMatch;
+            const finalResult = deriveResultFromEvents(currentEvents, latestEvents, latestMatch.result);
+            const finalAddedTime = deriveAddedTime(latestEvents);
+            const finalPatch = buildMatchSyncPatch(finalResult, finalAddedTime);
+            set({ match: { ...latestMatch, ...finalPatch } });
+            useMatchesStore.getState().patchMatch(matchId, finalPatch);
+            await matchRepository.update(matchId, match.seasonId, finalPatch);
         } catch (e) {
             console.error("Errore nella cancellazione dell'evento:", e);
         }
@@ -648,9 +668,6 @@ export const useMatchDetailStore = create<MatchDetailState>()(
         const { matchId, match } = get();
         if (!matchId || !match) return;
 
-        // Un update della partita tocca quasi sempre il riepilogo o la
-        // leaderboard (result, status completed, durata), e NON passa da
-        // syncAndPersistMinutes quando non cambiano durata/recupero/stato.
         useStatsStore.getState().markStatsDirty();
 
         let updates: Partial<Match> = { ...data };
@@ -661,14 +678,21 @@ export const useMatchDetailStore = create<MatchDetailState>()(
 
         const updatedMatch = { ...match, ...updates };
         set({ match: updatedMatch });
+        useMatchesStore.getState().patchMatch(matchId, updates);
 
-        matchRepository.update(matchId, match.seasonId, updates);
+        if (isOffline()) {
+            await enqueueMutation({
+                collection: 'matches',
+                docId: matchId,
+                action: 'update',
+                seasonId: match.seasonId,
+                payload: updates,
+            });
+            return;
+        }
+
+        await matchRepository.update(matchId, match.seasonId, updates);
         
-        // Ricalcola i minuti se cambiano durata, recupero o stato: il
-        // recupero modifica la fine partita reale (95 con 5 di 2TS), quindi
-        // senza questo i minuti resterebbero quelli senza recupero. La
-        // presenza dei minuti e' controllata con !== undefined, non truthiness:
-        // azzerare il recupero ({'2TS': 0}) deve ricalcolare come 90.
         if (updates.duration !== undefined || updates.addedTime !== undefined || updates.status === 'completed') {
             get().syncAndPersistMinutes();
         }
@@ -709,6 +733,11 @@ export const useMatchDetailStore = create<MatchDetailState>()(
   }),
   {
     name: 'pitchman-match-detail',
+    onRehydrateStorage: () => (state) => {
+      if (state && Array.isArray(state.events)) {
+        state.events = state.events.map(normalizeEvent);
+      }
+    },
   }
  )
 );
