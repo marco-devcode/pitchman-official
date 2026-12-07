@@ -116,7 +116,7 @@ export default function DirectorDashboard() {
     void carica();
   }, [carica]);
 
-  const lista = stagioni ?? [];
+  const lista = useMemo(() => stagioni ?? [], [stagioni]);
   const vuoto = !caricamento && lista.length === 0 && !errore;
 
   // Visione unificata di tutti i giocatori osservati dalle squadre condivise,

@@ -21,6 +21,12 @@ export function usePresence() {
 
   const userId = user?.id;
   const seasonId = activeSeason?.id;
+  const memberIds = new Set<string>([
+    ...(activeSeason?.memberUids ?? []),
+    ...(activeSeason?.sharedWith ?? []),
+  ]);
+  if (activeSeason?.ownerId) memberIds.add(activeSeason.ownerId);
+  const isSharedSeason = memberIds.size > 1;
 
   // Il teardown si esegue dentro l'effect: usarlo come dipendenza farebbe
   // ripartire il ciclo a ogni render del consumer.
@@ -30,7 +36,7 @@ export function usePresence() {
     cleanupRef.current?.();
     cleanupRef.current = null;
 
-    if (!userId || !seasonId) {
+    if (!userId || !seasonId || !isSharedSeason) {
       reset();
       return;
     }
@@ -53,5 +59,5 @@ export function usePresence() {
       cleanupRef.current?.();
       cleanupRef.current = null;
     };
-  }, [userId, seasonId, setOnline, reset]);
+  }, [userId, seasonId, isSharedSeason, setOnline, reset]);
 }

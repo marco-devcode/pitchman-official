@@ -29,11 +29,14 @@ import { PiTrafficCone } from "react-icons/pi";
 import { format, parseISO, startOfDay } from "date-fns";
 import { it } from "date-fns/locale";
 import dynamic from "next/dynamic";
+import { getNextMatch } from "@/lib/match-events";
 
 const MatchFormDialog = dynamic(() => import("@/components/partite/match-form-dialog").then(mod => mod.MatchFormDialog), {
   ssr: false
 });
-import { FloatingAssistant } from '@/components/ai/floating-assistant';
+const FloatingAssistant = dynamic(() => import("@/components/ai/floating-assistant").then(mod => mod.FloatingAssistant), {
+  ssr: false
+});
 
 type MatchFormInput = Omit<MatchCreateData, 'seasonId' | 'userId' | 'teamOwnerId' | 'teamId'>;
 
@@ -87,16 +90,7 @@ export default function HomePage() {
   }, [players]);
 
   // 2. Prossima Partita
-  const nextMatch = useMemo(() => {
-    const today = startOfDay(new Date());
-    const upcoming = matches.filter(m => {
-      const matchDate = parseISO(m.date);
-      // Filtriamo per data >= oggi, escludendo le partite cancellate E quelle gia' finite.
-      // Se una partita e' oggi ma e' gia' stata segnata come 'completed', passiamo alla prossima.
-      return matchDate >= today && m.status !== 'canceled' && m.status !== 'completed';
-    }).sort((a, b) => parseISO(a.date).getTime() - parseISO(b.date).getTime());
-    return upcoming[0] || null;
-  }, [matches]);
+  const nextMatch = useMemo(() => getNextMatch(matches), [matches]);
 
   // 3. Prossimo Allenamento
   const nextTraining = useMemo(() => {
@@ -203,7 +197,7 @@ export default function HomePage() {
           className="h-auto flex-col items-center justify-center p-3 bg-card dark:bg-white/5 border-theme hover:bg-muted dark:hover:bg-white/10 hover:shadow-theme text-foreground dark:text-white rounded-2xl transition-all shadow-sm gap-2" style={{ borderWidth: 2 }}
         >
           <Shield className="h-5 w-5 text-primary dark:text-brand-green" />
-          <span className="text-[10px] font-black uppercase text-center leading-tight">Prossima<br />Formazione</span>
+          <span className="text-[11px] font-black uppercase text-center leading-tight">Prossima<br />Formazione</span>
         </Button>
 
         <Button
@@ -211,7 +205,7 @@ export default function HomePage() {
           className="h-auto flex-col items-center justify-center p-3 bg-card dark:bg-white/5 border-theme hover:bg-muted dark:hover:bg-white/10 hover:shadow-theme text-foreground dark:text-white rounded-2xl transition-all shadow-sm gap-2" style={{ borderWidth: 2 }}
         >
           <PiTrafficCone className="h-5 w-5 text-primary dark:text-brand-green" />
-          <span className="text-xs font-black uppercase text-center leading-tight">
+          <span className="text-[11px] font-black uppercase text-center leading-tight">
             {nextTraining ? format(parseISO(nextTraining.date), "dd/MM") : "Prox"}<br />Allenamento
           </span>
         </Button>
@@ -221,7 +215,7 @@ export default function HomePage() {
           className="h-auto flex-col items-center justify-center p-3 bg-card dark:bg-white/5 border-theme hover:bg-muted dark:hover:bg-white/10 hover:shadow-theme text-foreground dark:text-white rounded-2xl transition-all shadow-sm gap-2" style={{ borderWidth: 2 }}
         >
           <Search className="h-5 w-5 text-primary dark:text-brand-green" />
-          <span className="text-xs font-black uppercase text-center leading-tight">Libreria<br />Esercizi</span>
+          <span className="text-[11px] font-black uppercase text-center leading-tight">Libreria<br />Esercizi</span>
         </Button>
 
         <Button
@@ -229,7 +223,7 @@ export default function HomePage() {
           className="h-auto flex-col items-center justify-center p-3 bg-card dark:bg-white/5 border-theme hover:bg-muted dark:hover:bg-white/10 hover:shadow-theme text-foreground dark:text-white rounded-2xl transition-all shadow-sm gap-2" style={{ borderWidth: 2 }}
         >
           <PlusCircle className="h-5 w-5 text-primary dark:text-brand-green" />
-          <span className="text-xs font-black uppercase text-center leading-tight">Nuovo<br />Osservato</span>
+          <span className="text-[11px] font-black uppercase text-center leading-tight">Nuovo<br />Osservato</span>
         </Button>
       </div>
 

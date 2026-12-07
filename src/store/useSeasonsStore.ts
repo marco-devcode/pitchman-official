@@ -15,7 +15,7 @@ interface SeasonsState {
     ownerUserId: string | null;
     loading: boolean;
     error: string | null;
-    fetchAll: () => Promise<void>;
+    fetchAll: (force?: boolean) => Promise<void>;
     addSeason: (name: string) => Promise<Season>;
     setActiveSeason: (id: string) => Promise<void>;
     removeSeason: (id: string) => Promise<void>;
@@ -23,6 +23,12 @@ interface SeasonsState {
     joinSeason: (id: string) => Promise<void>;
     resetSeasons: () => void;
 }
+
+const FETCH_TTL_MS = 30_000;
+let inFlightFetch: Promise<void> | null = null;
+let inFlightUserId: string | null = null;
+let lastFetchedAt = 0;
+let lastFetchedUserId: string | null = null;
 
 export const useSeasonsStore = create<SeasonsState>()(
   persist(
@@ -33,9 +39,15 @@ export const useSeasonsStore = create<SeasonsState>()(
     loading: false,
     error: null,
 
-    resetSeasons: () => set({ seasons: [], activeSeason: null, ownerUserId: null, loading: false, error: null }),
+    resetSeasons: () => {
+      lastFetchedAt = 0;
+      lastFetchedUserId = null;
+      inFlightFetch = null;
+      inFlightUserId = null;
+      set({ seasons: [], activeSeason: null, ownerUserId: null, loading: false, error: null });
+    },
 
-    fetchAll: async () => {
+    fetchAll: async (force = false) => {
         const user = useAuthStore.getState().user;
         if (!user) {
             set({ loading: false, seasons: [], activeSeason: null, ownerUserId: null, error: null });
@@ -43,35 +55,65 @@ export const useSeasonsStore = create<SeasonsState>()(
         }
 
         if (get().ownerUserId && get().ownerUserId !== user.id) {
+            lastFetchedAt = 0;
+            lastFetchedUserId = null;
             set({ seasons: [], activeSeason: null, ownerUserId: user.id });
         }
 
-        if (get().seasons.length === 0) set({ loading: true, error: null });
-        try {
-            const { active, all } = await seasonRepository.ensureDefaultAndGetAll(user.id);
-
-            // Ordiniamo le stagioni per data di creazione (dalla più recente alla meno recente)
-            const sorted = [...all].sort((a, b) =>
-                new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-            );
-
-            // Una sola stagione attiva, e la sua identita' viene dalla
-            // scelta PERSONALE salvata nel documento utente, non dal campo
-            // `isActive` di ogni stagione.
-            const activeId = active?.id ?? (sorted.length > 0 ? sorted[0].id : null);
-            const seasonsWithActive = sorted.map((s) => ({ ...s, isActive: s.id === activeId }));
-
-            set({
-                seasons: seasonsWithActive,
-                activeSeason: activeId ? seasonsWithActive.find((s) => s.id === activeId) ?? null : null,
-                ownerUserId: user.id,
-                loading: false,
-                error: null,
-            });
-        } catch (error) {
-            console.error("Error fetching seasons:", error);
-            set({ loading: false, error: getErrorMessage(error) });
+        if (
+            !force &&
+            lastFetchedUserId === user.id &&
+            get().seasons.length > 0 &&
+            Date.now() - lastFetchedAt < FETCH_TTL_MS
+        ) {
+            return;
         }
+
+        if (inFlightFetch && inFlightUserId === user.id) {
+            return inFlightFetch;
+        }
+
+        if (get().seasons.length === 0) set({ loading: true, error: null });
+        let task!: Promise<void>;
+        task = (async () => {
+            try {
+                const { active, all } = await seasonRepository.ensureDefaultAndGetAll(user.id);
+
+                // Ordiniamo le stagioni per data di creazione (dalla più recente alla meno recente)
+                const sorted = [...all].sort((a, b) =>
+                    new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+                );
+
+                // Una sola stagione attiva, e la sua identita' viene dalla
+                // scelta PERSONALE salvata nel documento utente, non dal campo
+                // `isActive` di ogni stagione.
+                const activeId = active?.id ?? (sorted.length > 0 ? sorted[0].id : null);
+                const seasonsWithActive = sorted.map((s) => ({ ...s, isActive: s.id === activeId }));
+
+                lastFetchedAt = Date.now();
+                lastFetchedUserId = user.id;
+
+                set({
+                    seasons: seasonsWithActive,
+                    activeSeason: activeId ? seasonsWithActive.find((s) => s.id === activeId) ?? null : null,
+                    ownerUserId: user.id,
+                    loading: false,
+                    error: null,
+                });
+            } catch (error) {
+                console.error("Error fetching seasons:", error);
+                set({ loading: false, error: getErrorMessage(error) });
+            } finally {
+                if (inFlightFetch === task) {
+                    inFlightFetch = null;
+                    inFlightUserId = null;
+                }
+            }
+        })();
+
+        inFlightFetch = task;
+        inFlightUserId = user.id;
+        return task;
     },
 
     addSeason: async (name) => {
@@ -84,7 +126,7 @@ export const useSeasonsStore = create<SeasonsState>()(
             return existing;
         }
         const newSeason = await seasonRepository.add(name, user.id);
-        await get().fetchAll();
+        await get().fetchAll(true);
         return newSeason;
     },
 
@@ -120,6 +162,7 @@ export const useSeasonsStore = create<SeasonsState>()(
         const previousActive = get().activeSeason;
 
         // 2. Update local state IMMEDIATELY — UI responds instantly
+        lastFetchedAt = 0;
         set({ seasons: remainingBeforeDelete, activeSeason: newActive });
 
         // 3. Try Firestore operations — if anything fails, rollback UI
@@ -147,7 +190,7 @@ export const useSeasonsStore = create<SeasonsState>()(
         const user = useAuthStore.getState().user;
         if (!user) return;
         await seasonRepository.rename(id, name);
-        await get().fetchAll();
+        await get().fetchAll(true);
     },
 
     joinSeason: async (id) => {
@@ -161,7 +204,7 @@ export const useSeasonsStore = create<SeasonsState>()(
         // vuota e pensa che la condivisione non abbia funzionato. Il codice
         // che ha appena inserito indica esattamente dove voleva andare.
         await activeSeasonRepository.set(user.id, id);
-        await get().fetchAll();
+        await get().fetchAll(true);
     }
     }),
     {

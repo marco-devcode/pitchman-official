@@ -24,6 +24,7 @@ export function PresenceAlert() {
   const onlineCount = usePresenceStore((s) => s.online.length);
   const warned = usePresenceStore((s) => s.warned);
   const markWarned = usePresenceStore((s) => s.markWarned);
+  const resetWarned = usePresenceStore((s) => s.resetWarned);
 
   const [open, setOpen] = useState(false);
 
@@ -33,9 +34,9 @@ export function PresenceAlert() {
     }
     // Quando l'altro esce, si sblocca per un eventuale rientro successivo.
     if (!hasOthers && warned) {
-      markWarned();
+      resetWarned();
     }
-  }, [hasOthers, warned, markWarned]);
+  }, [hasOthers, warned, resetWarned]);
 
   if (!hasOthers) return null;
 

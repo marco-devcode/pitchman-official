@@ -109,3 +109,58 @@ export const FAQ_DATA: FAQItem[] = [
     answer: "Solo tu e le persone con cui hai condiviso il Codice Stagione. Il Direttore Sportivo (se presente) può vedere risultati e statistiche in sola lettura, ma non può modificare nulla."
   },
 ];
+
+const APP_HELP_INTENT_RE = /\b(come|dove|posso|app|pitchman|impostazion|condivid|codice|import|tuttocampo|allenament|infortuni|scout|piano|pro|free|prova|sicur|privacy|account|stagion|pdf|csv|funzion|aiuto|supporto)\b/i;
+const STOP_WORDS = new Set(['come', 'dove', 'cosa', 'chi', 'sono', 'della', 'delle', 'degli', 'dalla', 'nella', 'sulla', 'con', 'per', 'una', 'uno', 'gli', 'che', 'non', 'piu', 'puo', 'fare', 'suo', 'mia', 'miei', 'tuo', 'nel', 'sul', 'dal']);
+
+/**
+ * Seleziona solo le FAQ pertinenti alla domanda dell'utente (al massimo `maxItems`).
+ * Per domande puramente tattiche/statistiche senza intento sull'uso dell'app,
+ * restituisce [] cosi' da non sprecare token di sistema in ogni turno.
+ */
+export function selectRelevantFaqs(message: string, maxItems = 4): FAQItem[] {
+  const normalized = message
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+
+  const tokens = normalized
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length >= 3 && !STOP_WORDS.has(w));
+
+  if (tokens.length === 0 && !APP_HELP_INTENT_RE.test(normalized)) {
+    return [];
+  }
+
+  const scored = FAQ_DATA.map((item) => {
+    const haystack = `${item.category} ${item.question} ${item.answer}`
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+    let score = 0;
+    for (const token of tokens) {
+      if (haystack.includes(token)) {
+        const inQuestionOrCat = `${item.category} ${item.question}`
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .includes(token);
+        score += inQuestionOrCat ? 3 : 1;
+      }
+    }
+    return { item, score };
+  }).filter((entry) => entry.score > 0);
+
+  if (scored.length === 0) {
+    return APP_HELP_INTENT_RE.test(normalized) ? FAQ_DATA.slice(0, maxItems) : [];
+  }
+
+  // Senza un intento esplicito sull'uso dell'app, servono almeno 2 parole chiave nella domanda/categoria (score >= 6)
+  const hasAppIntent = APP_HELP_INTENT_RE.test(normalized);
+  const filtered = hasAppIntent ? scored : scored.filter((s) => s.score >= 6);
+
+  return filtered
+    .sort((a, b) => b.score - a.score)
+    .slice(0, maxItems)
+    .map((s) => s.item);
+}

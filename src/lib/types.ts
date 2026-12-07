@@ -334,6 +334,7 @@ export type Season = {
   ownerId: string;
   name: string;
   isActive: boolean;
+  memberUids?: string[];
   sharedWith?: string[];
   createdAt: string;
   updatedAt: string;

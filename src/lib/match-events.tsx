@@ -10,7 +10,24 @@ import {
 import { GiSoccerBall, GiGloves, GiTargetPoster, GiLightBulb } from "react-icons/gi";
 import { IoSquare } from "react-icons/io5";
 import { cn } from "@/lib/utils";
-import { MatchEvent } from "@/lib/types";
+import { Match, MatchEvent } from "@/lib/types";
+import { parseISO, startOfDay } from "date-fns";
+
+/**
+ * Restituisce la prossima partita da giocare in ordine cronologico.
+ * Unica definizione condivisa tra Dashboard e Calendario per evitare divergenze.
+ */
+export function getNextMatch(matches: Match[]): Match | null {
+  const today = startOfDay(new Date());
+  const candidates = matches
+    .filter((m) => {
+      if (m.status === 'canceled' || m.status === 'completed' || m.result) return false;
+      const d = parseISO(m.date);
+      return d >= today || m.status === 'scheduled';
+    })
+    .sort((a, b) => parseISO(a.date).getTime() - parseISO(b.date).getTime());
+  return candidates[0] ?? null;
+}
 
 export const PERIOD_ORDER: Record<string, number> = {
   '1T': 1,

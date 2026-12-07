@@ -23,10 +23,10 @@ import {
     getFirestore, type Unsubscribe,
 } from 'firebase/firestore';
 
-/** Battito ogni 20s: abbastanza fitto da non sparire, non tanto da fare sprechi. */
-const HEARTBEAT_MS = 20_000;
-/** Dopo quanti secondi senza battito l'utente e' considerato offline. */
-export const PRESENCE_TIMEOUT_MS = 55_000;
+/** Battito ogni 60s: abbastanza fitto da restare aggiornati, con 3x meno scritture. */
+const HEARTBEAT_MS = 60_000;
+/** Dopo quanti millisecondi senza battito l'utente e' considerato offline. */
+export const PRESENCE_TIMEOUT_MS = 150_000;
 
 export interface PresenceEntry {
     uid: string;

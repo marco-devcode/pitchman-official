@@ -18,7 +18,7 @@ interface PlayerState {
     seasonId: string | null;
     loading: boolean;
     error: string | null;
-    fetchAll: (seasonId?: string) => Promise<void>;
+    fetchAll: (seasonId?: string, force?: boolean) => Promise<void>;
     add: (data: Omit<PlayerCreateData, 'seasonId' | 'userId'>) => Promise<Player | undefined>;
     bulkAdd: (data: PlayerCreateData[]) => Promise<void>;
     update: (id: string, updates: Partial<Omit<Player, 'id' | 'userId' | 'seasonId' | 'teamId' | 'teamOwnerId'>>) => Promise<void>;
@@ -27,6 +27,8 @@ interface PlayerState {
     subscribe: (userId: string, seasonId: string) => () => void;
 }
 
+let activeSubscribedSeasonId: string | null = null;
+
 export const usePlayersStore = create<PlayerState>()(
   persist(
     (set, get) => ({
@@ -34,7 +36,7 @@ export const usePlayersStore = create<PlayerState>()(
       seasonId: null,
       loading: true,
       error: null,
-      fetchAll: async (seasonId) => {
+      fetchAll: async (seasonId, force = false) => {
           const user = useAuthStore.getState().user;
           if (!user) return;
 
@@ -42,6 +44,10 @@ export const usePlayersStore = create<PlayerState>()(
           
           if (!targetSeasonId) {
               set({ players: [], seasonId: null, loading: false, error: null });
+              return;
+          }
+
+          if (!force && activeSubscribedSeasonId === targetSeasonId && !get().loading) {
               return;
           }
 
@@ -152,6 +158,7 @@ export const usePlayersStore = create<PlayerState>()(
           useStatsStore.getState().markStatsDirty();
       },
       subscribe: (userId: string, seasonId: string) => {
+        activeSubscribedSeasonId = seasonId;
         if (get().seasonId !== seasonId) {
           set({ players: [], seasonId, loading: true, error: null });
         }
@@ -170,7 +177,10 @@ export const usePlayersStore = create<PlayerState>()(
           console.error("Players onSnapshot error:", err);
           set({ loading: false, error: getErrorMessage(err) });
         });
-        return unsubscribe;
+        return () => {
+          if (activeSubscribedSeasonId === seasonId) activeSubscribedSeasonId = null;
+          unsubscribe();
+        };
       },
     }),
     {

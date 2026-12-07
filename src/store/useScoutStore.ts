@@ -23,7 +23,7 @@ interface ScoutState {
   seasonId: string | null;
   loading: boolean;
   error: string | null;
-  fetchAll: (seasonId?: string) => Promise<void>;
+  fetchAll: (seasonId?: string, force?: boolean) => Promise<void>;
   fetchAllTeamsScouts: () => Promise<void>;
   add: (data: Omit<ScoutPlayer, 'id'>) => Promise<string | undefined>;
   update: (id: string, updates: Omit<ScoutPlayer, 'id'>) => Promise<void>;
@@ -33,6 +33,8 @@ interface ScoutState {
   removeCategory: (id: string) => Promise<void>;
   subscribe: (userId: string, seasonId: string) => () => void;
 }
+
+let activeSubscribedSeasonId: string | null = null;
 
 export const useScoutStore = create<ScoutState>()(
   persist(
@@ -44,7 +46,7 @@ export const useScoutStore = create<ScoutState>()(
       loading: true,
       error: null,
 
-      fetchAll: async (seasonId) => {
+      fetchAll: async (seasonId, force = false) => {
         const user = useAuthStore.getState().user;
         if (!user) return;
 
@@ -52,6 +54,10 @@ export const useScoutStore = create<ScoutState>()(
 
         if (!targetSeasonId) {
           set({ scouts: [], categories: [], seasonId: null, loading: false, error: null });
+          return;
+        }
+
+        if (!force && activeSubscribedSeasonId === targetSeasonId && !get().loading) {
           return;
         }
 
@@ -195,6 +201,7 @@ export const useScoutStore = create<ScoutState>()(
       },
 
       subscribe: (userId: string, seasonId: string) => {
+        activeSubscribedSeasonId = seasonId;
         if (get().seasonId !== seasonId) {
           set({ scouts: [], categories: [], seasonId, loading: true, error: null });
         }
@@ -226,6 +233,7 @@ export const useScoutStore = create<ScoutState>()(
         );
 
         return () => {
+          if (activeSubscribedSeasonId === seasonId) activeSubscribedSeasonId = null;
           unsubScouts();
           unsubCategories();
         };

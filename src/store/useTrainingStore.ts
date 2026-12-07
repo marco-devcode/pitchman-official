@@ -18,7 +18,7 @@ interface TrainingState {
   seasonId: string | null;
   loading: boolean;
   error: string | null;
-  fetchAll: () => Promise<void>;
+  fetchAll: (force?: boolean) => Promise<void>;
   generateSessions: (startDate: Date, endDate: Date, sessionsPerWeek: number) => Promise<void>;
   deleteSession: (id: string) => Promise<void>;
   deleteSessions: (ids: string[]) => Promise<void>;
@@ -26,6 +26,8 @@ interface TrainingState {
   updateSessionLocally: (id: string, updates: Partial<TrainingSession>) => void;
   subscribe: (userId: string, seasonId: string) => () => void;
 }
+
+let activeSubscribedSeasonId: string | null = null;
 
 export const useTrainingStore = create<TrainingState>()(
   persist(
@@ -35,10 +37,14 @@ export const useTrainingStore = create<TrainingState>()(
       loading: false,
       error: null,
 
-      fetchAll: async () => {
+      fetchAll: async (force = false) => {
         const user = useAuthStore.getState().user;
         const activeSeason = useSeasonsStore.getState().activeSeason;
         if (!user || !activeSeason) return;
+
+        if (!force && activeSubscribedSeasonId === activeSeason.id && !get().loading) {
+          return;
+        }
 
         if (get().seasonId !== activeSeason.id) {
           set({ sessions: [], seasonId: activeSeason.id, loading: true, error: null });
@@ -129,21 +135,31 @@ export const useTrainingStore = create<TrainingState>()(
 
         try {
           await trainingRepository.delete(activeSeason.id, id);
-          
-          // Re-indexing logic
-          const allSessions = await trainingRepository.getAll(activeSeason.id);
-          const sorted = [...allSessions].sort((a, b) => a.date.localeCompare(b.date));
-          
+
+          const inMemory = get().seasonId === activeSeason.id ? get().sessions.filter((s) => s.id !== id) : [];
+          const remaining = inMemory.length > 0 ? inMemory : await trainingRepository.getAll(activeSeason.id);
+          const sorted = [...remaining].sort((a, b) => a.date.localeCompare(b.date));
+
           const { getFirestore, doc, writeBatch } = await import('firebase/firestore');
           const db = getFirestore();
           const batch = writeBatch(db);
-          
-          sorted.forEach((session, idx) => {
-            const docRef = doc(db, 'teams', activeSeason.id, 'sessions', session.id);
-            batch.update(docRef, { index: idx + 1 });
+          let hasUpdates = false;
+
+          const reindexed = sorted.map((session, idx) => {
+            const nextIndex = idx + 1;
+            if (session.index !== nextIndex) {
+              const docRef = doc(db, 'teams', activeSeason.id, 'sessions', session.id);
+              batch.update(docRef, { index: nextIndex });
+              hasUpdates = true;
+              return { ...session, index: nextIndex };
+            }
+            return session;
           });
-          
-          await batch.commit();
+
+          if (hasUpdates) {
+            await batch.commit();
+          }
+          set({ sessions: reindexed });
           await get().fetchAll();
         } catch (e) {
           console.error("Delete session error:", e);
@@ -157,21 +173,35 @@ export const useTrainingStore = create<TrainingState>()(
 
         try {
           await trainingRepository.deleteMany(activeSeason.id, ids);
-          
-          // Re-indexing logic
-          const allSessions = await trainingRepository.getAll(activeSeason.id);
-          const sorted = [...allSessions].sort((a, b) => a.date.localeCompare(b.date));
-          
+
+          const deletedSet = new Set(ids);
+          const inMemory =
+            get().seasonId === activeSeason.id
+              ? get().sessions.filter((s) => !deletedSet.has(s.id))
+              : [];
+          const remaining = inMemory.length > 0 ? inMemory : await trainingRepository.getAll(activeSeason.id);
+          const sorted = [...remaining].sort((a, b) => a.date.localeCompare(b.date));
+
           const { getFirestore, doc, writeBatch } = await import('firebase/firestore');
           const db = getFirestore();
           const batch = writeBatch(db);
-          
-          sorted.forEach((session, idx) => {
-            const docRef = doc(db, 'teams', activeSeason.id, 'sessions', session.id);
-            batch.update(docRef, { index: idx + 1 });
+          let hasUpdates = false;
+
+          const reindexed = sorted.map((session, idx) => {
+            const nextIndex = idx + 1;
+            if (session.index !== nextIndex) {
+              const docRef = doc(db, 'teams', activeSeason.id, 'sessions', session.id);
+              batch.update(docRef, { index: nextIndex });
+              hasUpdates = true;
+              return { ...session, index: nextIndex };
+            }
+            return session;
           });
-          
-          await batch.commit();
+
+          if (hasUpdates) {
+            await batch.commit();
+          }
+          set({ sessions: reindexed });
           await get().fetchAll();
         } catch (e) {
           console.error("Delete sessions error:", e);
@@ -202,6 +232,7 @@ export const useTrainingStore = create<TrainingState>()(
         }));
       },
       subscribe: (userId: string, seasonId: string) => {
+        activeSubscribedSeasonId = seasonId;
         if (get().seasonId !== seasonId) {
           set({ sessions: [], seasonId, loading: true, error: null });
         }
@@ -225,7 +256,10 @@ export const useTrainingStore = create<TrainingState>()(
           console.error("Training onSnapshot error:", err);
           set({ loading: false, error: getErrorMessage(err) });
         });
-        return unsubscribe;
+        return () => {
+          if (activeSubscribedSeasonId === seasonId) activeSubscribedSeasonId = null;
+          unsubscribe();
+        };
       },
     }),
     {

@@ -31,37 +31,37 @@ const createEmptyFormationState = (): FormationState => ({
   slotPlayers: {},
 });
 
-const STORAGE_KEY = 'rosa-overview-state';
-const FORMATION_KEY = 'rosa-overview-formation';
+const storageKeyFor = (seasonId?: string | null) =>
+  `rosa-overview-state:${seasonId || 'default'}`;
+const formationKeyFor = (seasonId?: string | null) =>
+  `rosa-overview-formation:${seasonId || 'default'}`;
+
+const createEmptyAllFormations = (): Record<FormationModule, FormationState> => {
+  const init: Partial<Record<FormationModule, FormationState>> = {};
+  FORMATIONS.forEach(f => { init[f] = createEmptyFormationState(); });
+  return init as Record<FormationModule, FormationState>;
+};
 
 export default function RosaOverviewPage() {
   const players = usePlayersStore((s) => s.players);
   const activeSeason = useSeasonsStore((s) => s.activeSeason);
+  const seasonId = activeSeason?.id;
   const scoutPlayers = useScoutStore((s) => s.scouts);
 
-  const [formation, setFormation] = useState<FormationModule>(() => {
-    try {
-      const stored = sessionStorage.getItem(FORMATION_KEY);
-      if (stored && (FORMATIONS as string[]).includes(stored)) {
-        return stored as FormationModule;
-      }
-    } catch { /* ignore */ }
-    return DEFAULT_FORMATION;
-  });
+  const [formation, setFormation] = useState<FormationModule>(DEFAULT_FORMATION);
   const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
 
-  // Persist formation selection
+  // Persist formation selection per season
   useEffect(() => {
-    try { sessionStorage.setItem(FORMATION_KEY, formation); } catch { /* ignore */ }
-  }, [formation]);
+    if (!isLoaded) return;
+    try { localStorage.setItem(formationKeyFor(seasonId), formation); } catch { /* ignore */ }
+  }, [formation, seasonId, isLoaded]);
 
-  // sessionStorage-backed state: survives remount/reload
-  const [formationStates, setFormationStates] = useState<Record<FormationModule, FormationState>>(() => {
-    const init: Partial<Record<FormationModule, FormationState>> = {};
-    FORMATIONS.forEach(f => { init[f] = createEmptyFormationState(); });
-    return init as Record<FormationModule, FormationState>;
-  });
+  // localStorage-backed state scoped per season
+  const [formationStates, setFormationStates] = useState<Record<FormationModule, FormationState>>(
+    () => createEmptyAllFormations(),
+  );
 
   // Track dirty state (true when user made changes vs saved snapshot)
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
@@ -71,34 +71,40 @@ export default function RosaOverviewPage() {
   const currentState = formationStates[formation];
   const { slotPlayers } = currentState;
 
-  // ── Load from sessionStorage on mount ──────────────────
+  // ── Load from localStorage on mount & season change ───
   useEffect(() => {
+    setIsLoaded(false);
     try {
-      let stateLoaded = false;
-      const stored = sessionStorage.getItem(STORAGE_KEY);
+      const stored = localStorage.getItem(storageKeyFor(seasonId));
       if (stored) {
         const parsed = JSON.parse(stored) as Record<FormationModule, FormationState>;
         if (parsed && typeof parsed === 'object') {
-          setFormationStates(parsed);
-          stateLoaded = true;
+          setFormationStates({ ...createEmptyAllFormations(), ...parsed });
+        } else {
+          setFormationStates(createEmptyAllFormations());
         }
+      } else {
+        setFormationStates(createEmptyAllFormations());
       }
 
-      const formationStored = sessionStorage.getItem(FORMATION_KEY);
+      const formationStored = localStorage.getItem(formationKeyFor(seasonId));
       if (formationStored && (FORMATIONS as string[]).includes(formationStored)) {
         setFormation(formationStored as FormationModule);
+      } else {
+        setFormation(DEFAULT_FORMATION);
       }
+      setHasUnsavedChanges(false);
     } catch {
-      // ignore parse error
+      setFormationStates(createEmptyAllFormations());
+      setFormation(DEFAULT_FORMATION);
     } finally {
       setIsLoaded(true);
     }
-  }, []);
+  }, [seasonId]);
 
-  // ── Save to sessionStorage whenever state changes ───────
+  // ── Mark dirty whenever state changes ─────────────────
   useEffect(() => {
     if (!isLoaded) return;
-    // Mark dirty on any change after initial load
     setHasUnsavedChanges(true);
   }, [formationStates, isLoaded]);
 
@@ -140,15 +146,15 @@ export default function RosaOverviewPage() {
     }
   }, [formation, activeCoverage]);
 
-  // ── Save to sessionStorage (explicit save) ─────────────
+  // ── Save to localStorage (explicit save) ───────────────
   const handleSaveFormation = useCallback(() => {
     try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(formationStates));
+      localStorage.setItem(storageKeyFor(seasonId), JSON.stringify(formationStates));
       setHasUnsavedChanges(false);
     } catch {
       // ignore quota error
     }
-  }, [formationStates]);
+  }, [formationStates, seasonId]);
 
   // ── Handlers ──────────────────────────────────────────
 

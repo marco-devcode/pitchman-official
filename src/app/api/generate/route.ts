@@ -76,30 +76,22 @@ export async function POST(request: Request) {
 
   const started = Date.now();
 
-  // Cache distinta per modalita' (`base` | `easier` | `harder` | `vision`),
-  // uid, prompt normalizzato e firma di immagine / esercizio base.
+  // Cache condivisa cross-utente per i drill testuali base puri;
+  // distinta per uid quando ci sono immagini Vision o varianti personalizzate.
   const cacheKey = imageDataUrl
     ? hashKey('drill-vision', guard.uid, hashKey(imageDataUrl), normalizeForCache(promptTesto))
-    : hashKey(
-        'drill',
-        guard.uid,
-        mode,
-        normalizeForCache(promptTesto),
-        baseDrill ? hashKey(JSON.stringify(baseDrill).slice(0, 12000)) : 'no-base',
-      );
+    : mode === 'base' && !baseDrill
+      ? hashKey('drill-shared', mode, normalizeForCache(promptTesto))
+      : hashKey(
+          'drill',
+          guard.uid,
+          mode,
+          normalizeForCache(promptTesto),
+          baseDrill ? hashKey(JSON.stringify(baseDrill).slice(0, 12000)) : 'no-base',
+        );
   const cached = await cacheGet<GeneratePayload>(cacheKey);
 
   if (cached.hit && cached.value) {
-    await logUsage({
-      uid: guard.uid,
-      seasonId: guard.seasonId,
-      route: 'generate',
-      model: cached.value.model,
-      inputTokens: 0,
-      outputTokens: 0,
-      cached: true,
-      durationMs: Date.now() - started,
-    });
     return NextResponse.json({ ...cached.value, cacheHit: true });
   }
 

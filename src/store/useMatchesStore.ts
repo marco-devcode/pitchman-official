@@ -18,7 +18,7 @@ interface MatchState {
     seasonId: string | null;
     loading: boolean;
     error: string | null;
-    fetchAll: (seasonId?: string) => Promise<void>;
+    fetchAll: (seasonId?: string, force?: boolean) => Promise<void>;
     add: (data: Omit<MatchCreateData, 'seasonId' | 'userId' | 'teamOwnerId' | 'teamId'>) => Promise<Match | undefined>;
     bulkAdd: (matchesData: Omit<MatchCreateData, 'userId' | 'seasonId' | 'teamOwnerId' | 'teamId'>[], seasonId?: string) => Promise<void>;
     update: (id: string, updates: Partial<Omit<Match, 'id' | 'userId'>>) => Promise<void>;
@@ -31,6 +31,8 @@ interface MatchState {
 const sortMatchesByDate = (list: Match[]) =>
   [...list].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
+let activeSubscribedSeasonId: string | null = null;
+
 export const useMatchesStore = create<MatchState>()(
   persist(
     (set, get) => ({
@@ -38,7 +40,7 @@ export const useMatchesStore = create<MatchState>()(
     seasonId: null,
     loading: true,
     error: null,
-    fetchAll: async (seasonId) => {
+    fetchAll: async (seasonId, force = false) => {
         const user = useAuthStore.getState().user;
         if (!user) return;
 
@@ -46,6 +48,10 @@ export const useMatchesStore = create<MatchState>()(
 
         if (!targetSeasonId) {
             set({ matches: [], seasonId: null, loading: false, error: null });
+            return;
+        }
+
+        if (!force && activeSubscribedSeasonId === targetSeasonId && !get().loading) {
             return;
         }
 
@@ -169,6 +175,7 @@ export const useMatchesStore = create<MatchState>()(
         set({ matches: [] });
     },
     subscribe: (userId: string, seasonId: string) => {
+        activeSubscribedSeasonId = seasonId;
         if (get().seasonId !== seasonId) {
           set({ matches: [], seasonId, loading: true, error: null });
         }
@@ -190,7 +197,10 @@ export const useMatchesStore = create<MatchState>()(
             console.error("Matches onSnapshot error:", err);
             set({ loading: false, error: getErrorMessage(err) });
         });
-        return unsubscribe;
+        return () => {
+            if (activeSubscribedSeasonId === seasonId) activeSubscribedSeasonId = null;
+            unsubscribe();
+        };
     },
 }),
     {

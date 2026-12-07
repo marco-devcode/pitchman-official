@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useThemeStore } from '@/store/useThemeStore';
 import { formatValue, formatDate, isDescendingUnit } from '@/lib/test-utils';
@@ -434,7 +434,7 @@ export function TestChartsTab({ tests, players }: { tests: PhysicalTest[]; playe
   }, [players]);
 
   /** Nome del giocatore, o l'id se non e' in rosa (non inventare nulla). */
-  const nomeDi = (pid: string) => nomiPerId.get(pid) ?? pid;
+  const nomeDi = useCallback((pid: string) => nomiPerId.get(pid) ?? pid, [nomiPerId]);
 
   const distribuzione = useMemo(() => {
     if (!attivo) return null;
@@ -494,7 +494,7 @@ export function TestChartsTab({ tests, players }: { tests: PhysicalTest[]; playe
       media,
       mediaLabel: idxMedia >= 0 ? buckets[idxMedia].label : null,
     };
-  }, [attivo]);
+  }, [attivo, nomeDi]);
 
   if (tests.length === 0) {
     return (

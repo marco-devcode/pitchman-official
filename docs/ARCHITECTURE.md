@@ -28,7 +28,7 @@ query. Non duplicare query tra store.
 | `useTestsStore` | `teams/{seasonId}/physicalTests` |
 | `useScoutStore` | `teams/{seasonId}/scouts` (+ `scoutCategories`) |
 | `useExerciseStore` | `exercises` (libreria esercizi, per utente) |
-| `usePresenceStore` | `teams/{seasonId}/presence` |
+| `usePresenceStore` | `teams/{seasonId}/presence` (solo stagioni condivise `> 1` membro) |
 
 Gli **osservati** usano `useScoutStore` (con persistenza Zustand e
 sottoscrizione real-time in `usePrefetch`, come `usePlayersStore`), leggendo e
@@ -79,9 +79,14 @@ Tutta la logica "use-case" (chiamate AI, aggregazioni, business rules) vive in
 I repository (`src/lib/repositories/*`) sono il livello CRUD Firestore puro,
 senza logica di dominio. Le AI flow (`src/ai/flows/*`) sono i prompt Genkit.
 
-### Offline e persistenza (architettura semplificata)
+### Offline, persistenza e ottimizzazione costi
 - **Lettura e stato offline**: affidati alla coppia **Firestore `persistentLocalCache`** + **Zustand `persist`** (`localStorage` su store critici come giocatori, osservati e statistiche).
+- **Guardia sottoscrizioni real-time**: `useMatchesStore`, `usePlayersStore`, `useScoutStore` e `useTrainingStore` tracciano la stagione attiva su `onSnapshot` (`activeSubscribedSeasonId`), evitando `getDocs` duplicati ai cambi pagina; `useSeasonsStore` deduplica le richieste in volo e applica un TTL di 30s.
+- **Aggregati e statistiche incrementali**: nessun warmup forzato all'avvio in `AuthGuard` — le statistiche dettagliate vengono caricate on-demand (`/` , `/statistiche`, `/membri/[id]`). Dopo modifiche a una singola partita (`markStatsDirty(matchId)`), `useStatsStore` ricarica in modo incrementale solo i `dirtyMatchIds` invece di ripetere il fan-out `3 × N` su tutta la stagione; `syncAndPersistMinutes` esegue un diff per scrivere su Firestore solo i giocatori con statistiche variate.
+- **Presenze e re-indicizzazione allenamenti**: `trainingRepository.setAttendance` e `setAttendancesBatch` usano `writeBatch` con 0 riletture quando lo stato aggiornato è già noto lato client; la cancellazione sessioni riscrive `index` solo per le sessioni effettivamente spostate.
+- **Presence solo su stagioni condivise**: `usePresence` avvia heartbeat (`60s`, timeout `150s`) e `onSnapshot` esclusivamente quando la stagione ha più di un membro (`memberUids` / `sharedWith` / `ownerId`).
 - **Scritture differite**: Dexie/IndexedDB (`src/lib/db.ts`, schema v11) mantiene esclusivamente la tabella `syncQueue` per registrare mutazioni offline puntuali (`matchLineups`, `matchEvents`, update su `players`, `matches`, `scouts` e `playerMatchStats`) e scaricarle automaticamente via `flushQueue` al ritorno online (`src/lib/sync-queue.ts`). Tutte le vecchie tabelle entità duplicate in Dexie sono state rimosse.
+- **Costi AI e Rate Limit**: `chatbotFlow` inietta solo le FAQ pertinenti (`selectRelevantFaqs`), usa un contesto squadra compatto e traccia i token reali in `aiUsage`; `/api/generate` condivide la cache tra utenti per i drill testuali `base` puri e non scrive log Firestore sui `cacheHit`; Upstash `Ratelimit` riutilizza un'istanza per chiave con `analytics: false`.
 
 ## Gestione errori / loading (centralizzata)
 Prima ogni dialogo AI gestiva `isLoading`/`isAnalyzing`/`console.error` a modo
@@ -134,7 +139,9 @@ src/
   `/api/polls/[pollId]`. In modalità anonima `completedPlayerIds` traccia la
   consegna ma `responses` omette `playerId`/`playerName`.
 - Gating UI: `RoleGuard` + `useUserRole` (`AuthGuard` lascia pubbliche senza
-  login `/login`, `/landing`, `/privacy`, `/termini` e `/sondaggio/*`).
+  login `/login`, `/landing`, `/privacy`, `/termini` e `/sondaggio/*`, renderizzandole
+  subito senza `SplashScreen`). La lavagna tattica di `/rosa` salva lo stato
+  in `localStorage` isolato per `seasonId`.
 - `middleware.ts` (preventivo): rifiuta le richieste a `/api/admin/*` prive di
   header `Authorization`. La verifica vera del token/ruolo resta nelle route
   handler (es. `set-role` controlla `role === 'developer'`). Le page autenticate

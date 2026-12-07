@@ -16,6 +16,7 @@ interface PresenceState {
     warned: boolean;
     setOnline: (entries: PresenceEntry[]) => void;
     markWarned: () => void;
+    resetWarned: () => void;
     reset: () => void;
 }
 
@@ -25,6 +26,7 @@ export const usePresenceStore = create<PresenceState>((set) => ({
     warned: false,
     setOnline: (entries) => set({ online: entries, hasOthers: entries.length > 0 }),
     markWarned: () => set({ warned: true }),
+    resetWarned: () => set({ warned: false }),
     reset: () => set({ online: [], hasOthers: false, warned: false }),
 }));
 

@@ -130,20 +130,53 @@ export const trainingRepository = {
     return allAttendance;
   },
 
-  async setAttendance(seasonId: string, sessionId: string, playerId: string, status: TrainingStatus) {
+  async setAttendance(
+    seasonId: string,
+    sessionId: string,
+    playerId: string,
+    status: TrainingStatus,
+    knownAttendances?: TrainingAttendance[],
+  ) {
     if (!seasonId) return;
     const db = getFirestore();
     const docRef = doc(db, 'teams', seasonId, 'sessions', sessionId, 'attendance', playerId);
+    const sessionRef = doc(db, 'teams', seasonId, 'sessions', sessionId);
+
+    if (knownAttendances) {
+      const batch = writeBatch(db);
+      batch.set(docRef, { playerId, status });
+      batch.update(sessionRef, { attendances: knownAttendances });
+      await batch.commit();
+      return;
+    }
+
     await setDoc(docRef, { playerId, status });
 
-    // Aggiorniamo anche il documento principale della sessione per avere i count rapidi (denormalizzazione)
-    const sessionRef = doc(db, 'teams', seasonId, 'sessions', sessionId);
-    
-    // Rileggiamo tutti gli 'attendance' aggiornati per questa sessione
+    // Fallback se il chiamante non dispone dell'array completo
     const attRef = collection(db, 'teams', seasonId, 'sessions', sessionId, 'attendance');
     const snapshot = await getDocs(attRef);
     const allAtt = snapshot.docs.map(doc => ({ ...doc.data(), playerId: doc.id }));
-    
+
     await updateDoc(sessionRef, { attendances: allAtt });
+  },
+
+  async setAttendancesBatch(
+    seasonId: string,
+    sessionId: string,
+    changed: TrainingAttendance[],
+    fullAttendances: TrainingAttendance[],
+  ) {
+    if (!seasonId || changed.length === 0) return;
+    const db = getFirestore();
+    const batch = writeBatch(db);
+
+    for (const item of changed) {
+      const attRef = doc(db, 'teams', seasonId, 'sessions', sessionId, 'attendance', item.playerId);
+      batch.set(attRef, { playerId: item.playerId, status: item.status });
+    }
+
+    const sessionRef = doc(db, 'teams', seasonId, 'sessions', sessionId);
+    batch.update(sessionRef, { attendances: fullAttendances });
+    await batch.commit();
   }
 };

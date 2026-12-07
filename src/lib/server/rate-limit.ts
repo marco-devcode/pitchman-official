@@ -67,6 +67,25 @@ export type RateLimitResult =
  * un codice, e il limite per utente non fermerebbe uno script che crea un
  * account per ogni tentativo.
  */
+const limiters = new Map<RateLimitKey, Ratelimit>();
+
+function getLimiter(key: RateLimitKey, client: Redis): Ratelimit {
+  const existing = limiters.get(key);
+  if (existing) return existing;
+
+  const spec = RATE_LIMITS[key];
+  const created = new Ratelimit({
+    redis: client,
+    // slidingWindow vuole il numero di richieste come NUMERO e la finestra
+    // come stringa tipo '1 h'. Inversi i due non compila.
+    limiter: Ratelimit.slidingWindow(spec.requests, spec.window),
+    prefix: `pitchman:rl:${key}`,
+    analytics: false,
+  });
+  limiters.set(key, created);
+  return created;
+}
+
 export async function rateLimit(
   key: RateLimitKey,
   ids: { uid?: string; ip?: string },
@@ -74,26 +93,13 @@ export async function rateLimit(
   const client = getRedis();
   if (!client) return { ok: true };
 
-  const spec = RATE_LIMITS[key];
-  const parts = [
-    `pitchman:rl:${key}`,
-    ids.uid ? `u:${ids.uid}` : undefined,
-    ids.ip ? `ip:${ids.ip}` : undefined,
-  ].filter((p): p is string => Boolean(p));
+  const identifier =
+    [ids.uid ? `u:${ids.uid}` : undefined, ids.ip ? `ip:${ids.ip}` : undefined]
+      .filter((p): p is string => Boolean(p))
+      .join(':') || 'anon';
 
-  const limiter = new Ratelimit({
-    redis: client,
-    // slidingWindow vuole il numero di richieste come NUMERO e la finestra
-    // come stringa tipo '1 h'. Inversi i due non compila.
-    limiter: Ratelimit.slidingWindow(spec.requests, spec.window),
-    prefix: parts.join(':'),
-    analytics: true,
-  });
-
-  // Anche `limit()` vuole la quantita' come stringa, per coerenza con la
-  // libreria. Passare 1 come numero e' un errore che compare solo al primo
-  // deploy, quindi si corregge qui e non in un colpo solo.
-  const res = await limiter.limit('1');
+  const limiter = getLimiter(key, client);
+  const res = await limiter.limit(identifier);
   if (res.success) return { ok: true };
 
   return {

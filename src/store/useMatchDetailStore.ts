@@ -176,7 +176,7 @@ export const useMatchDetailStore = create<MatchDetailState>()(
             if (quickDetails) {
                 if ((quickResultDiff || quickShouldComplete) && quickSeasonId) {
                     useMatchesStore.getState().patchMatch(matchId, quickPatch);
-                    useStatsStore.getState().markStatsDirty();
+                    useStatsStore.getState().markStatsDirty(matchId);
                     matchRepository.update(matchId, quickSeasonId, quickPatch)
                         .catch((e) => console.error("Match repair error:", e));
                 }
@@ -305,7 +305,7 @@ export const useMatchDetailStore = create<MatchDetailState>()(
                         ...(daCompletare ? { status: 'completed' as const } : {}),
                     };
                     useMatchesStore.getState().patchMatch(matchId, repairPatch);
-                    useStatsStore.getState().markStatsDirty();
+                    useStatsStore.getState().markStatsDirty(matchId);
                     matchRepository.update(matchId, targetSeasonId, repairPatch)
                         .catch((e) => console.error("Match repair error:", e));
                 }
@@ -320,16 +320,14 @@ export const useMatchDetailStore = create<MatchDetailState>()(
     },
 
     syncAndPersistMinutes: async () => {
-        const { match, lineup, events, matchId, allPlayers } = get();
+        const { match, lineup, events, matchId, allPlayers, stats: previousStats } = get();
         const user = useAuthStore.getState().user;
         if (!match || !matchId || !user) return;
 
         // Punto unico di invalidazione degli aggregati: ogni percorso che
         // cambia eventi, formazione o statistiche passa di qui (tranne
-        // updateMatch, che segnala a parte). Cosi' il flag non puo' dimenticare
-        // un caso: se domani un nuovo tipo di scrittura, e' dentro questo
-        // metodo o dentro updateMatch.
-        useStatsStore.getState().markStatsDirty();
+        // updateMatch, che segnala a parte).
+        useStatsStore.getState().markStatsDirty(matchId);
 
         const duration = match.duration || 90;
         const pitchManTeam = match.isHome ? 'home' : 'away';
@@ -376,17 +374,29 @@ export const useMatchDetailStore = create<MatchDetailState>()(
 
         set({ stats: newStats });
 
-        // Aggregati in memoria non piu' attendibili: la dashboard legge la
-        // leaderboard, che loadSummaryStats NON ricalcola. Il refresh avviene
-        // al prossimo arrivo sulla dashboard (refreshIfDirty), non qui.
-        useStatsStore.getState().markStatsDirty();
+        useStatsStore.getState().markStatsDirty(matchId);
 
-        // Scritture asincrone in parallelo delle sole statistiche della partita
-        await Promise.all(
-            newStats.map(stat =>
-                statsRepository.upsert(matchId, match.seasonId, stat.playerId, stat, user.id)
-            )
-        );
+        // Diff sui giocatori: scrive su Firestore solo chi ha cambiato almeno un valore.
+        const prevByPlayer = new Map(previousStats.map((s) => [s.playerId, s]));
+        const changedStats = newStats.filter((stat) => {
+            const prev = prevByPlayer.get(stat.playerId);
+            if (!prev) return true;
+            return (
+                prev.minutesPlayed !== stat.minutesPlayed ||
+                prev.goals !== stat.goals ||
+                prev.assists !== stat.assists ||
+                prev.yellowCards !== stat.yellowCards ||
+                prev.redCards !== stat.redCards
+            );
+        });
+
+        if (changedStats.length > 0) {
+            await Promise.all(
+                changedStats.map(stat =>
+                    statsRepository.upsert(matchId, match.seasonId, stat.playerId, stat, user.id)
+                )
+            );
+        }
     },
 
     saveAllStats: async (newStats) => {
@@ -394,9 +404,7 @@ export const useMatchDetailStore = create<MatchDetailState>()(
         const user = useAuthStore.getState().user;
         if (!matchId || !match || !user) return;
 
-        // saveAllStats scrive le stats senza passare da syncAndPersistMinutes:
-        // senza questo la dashboard mostrerebbe le stats precedenti.
-        useStatsStore.getState().markStatsDirty();
+        useStatsStore.getState().markStatsDirty(matchId);
 
         set({ stats: newStats });
 
@@ -427,7 +435,7 @@ export const useMatchDetailStore = create<MatchDetailState>()(
         const user = useAuthStore.getState().user;
         if (!matchId || !match || !user) return;
 
-        useStatsStore.getState().markStatsDirty();
+        useStatsStore.getState().markStatsDirty(matchId);
 
         const normalizedPayload: Omit<MatchEvent, 'id'> = {
             ...eventData,
@@ -487,7 +495,7 @@ export const useMatchDetailStore = create<MatchDetailState>()(
         const user = useAuthStore.getState().user;
         if (!matchId || !match || !user || eventsData.length === 0) return;
 
-        useStatsStore.getState().markStatsDirty();
+        useStatsStore.getState().markStatsDirty(matchId);
 
         const normalizedBatch: Omit<MatchEvent, 'id'>[] = eventsData.map((data) => ({
             ...data,
@@ -566,7 +574,7 @@ export const useMatchDetailStore = create<MatchDetailState>()(
         const user = useAuthStore.getState().user;
         if (!matchId || !match || !user) return;
 
-        useStatsStore.getState().markStatsDirty();
+        useStatsStore.getState().markStatsDirty(matchId);
 
         const normalizedUpdate: Partial<Omit<MatchEvent, 'id' | 'matchId'>> = {
             ...eventData,
@@ -623,7 +631,7 @@ export const useMatchDetailStore = create<MatchDetailState>()(
         const user = useAuthStore.getState().user;
         if (!matchId || !match || !user) return;
 
-        useStatsStore.getState().markStatsDirty();
+        useStatsStore.getState().markStatsDirty(matchId);
 
         const updatedEvents = currentEvents.filter(e => e.id !== eventId);
         const nextResult = deriveResultFromEvents(currentEvents, updatedEvents, match.result);
@@ -668,7 +676,7 @@ export const useMatchDetailStore = create<MatchDetailState>()(
         const { matchId, match } = get();
         if (!matchId || !match) return;
 
-        useStatsStore.getState().markStatsDirty();
+        useStatsStore.getState().markStatsDirty(matchId);
 
         let updates: Partial<Match> = { ...data };
         // Se la partita viene segnata come completata ma non c'è un risultato, lo inizializziamo a 0-0
@@ -709,7 +717,7 @@ export const useMatchDetailStore = create<MatchDetailState>()(
         // refresh alla dashboard (refreshIfDirty). Viene fatto PRIMA
         // del ramo offline, che pure torna qui senza passare da
         // syncAndPersistMinutes.
-        useStatsStore.getState().markStatsDirty();
+        useStatsStore.getState().markStatsDirty(matchId);
 
         // Optimistic local update (works online and offline)
         set({ lineup: { ...lineupData, matchId } });

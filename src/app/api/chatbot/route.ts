@@ -86,14 +86,14 @@ export async function POST(request: Request) {
       uid: guard.uid,
       seasonId: guard.seasonId,
       route: 'chatbot',
-      model: 'gemini',
-      inputTokens: 0,
-      outputTokens: 0,
+      model: result.model ?? 'gemini',
+      inputTokens: result.usage?.inputTokens ?? 0,
+      outputTokens: result.usage?.outputTokens ?? 0,
       cached: false,
       durationMs: Date.now() - started,
     });
 
-    return NextResponse.json(result);
+    return NextResponse.json({ text: result.text });
   } catch (error: any) {
     console.error('[api/chatbot] errore:', error?.message || error);
     await logUsage({

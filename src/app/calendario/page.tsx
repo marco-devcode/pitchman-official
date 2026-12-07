@@ -35,6 +35,7 @@ import { format, isAfter, parseISO, startOfDay } from "date-fns";
 import { it } from "date-fns/locale";
 import { cn } from '@/lib/utils';
 import { scoreBoxStyle } from '@/lib/score-box';
+import { getNextMatch } from '@/lib/match-events';
 import { MATCH_TYPES, type MatchType } from '@/lib/types';
 const MatchFormDialog = dynamic(() => import("@/components/partite/match-form-dialog").then((mod) => mod.MatchFormDialog), { ssr: false });
 const ImportTuttocampoDialog = dynamic(() => import("@/components/partite/import-tuttocampo-dialog").then((mod) => mod.ImportTuttocampoDialog), { ssr: false });
@@ -105,13 +106,7 @@ export default function CalendarioPage() {
     return [...matches].sort((a, b) => parseISO(a.date).getTime() - parseISO(b.date).getTime());
   }, [matches]);
 
-  const nextMatch = useMemo(() => {
-    const today = startOfDay(new Date());
-    return sortedMatches.find(m => {
-      const d = parseISO(m.date);
-      return (d >= today || m.status === 'scheduled') && m.status !== 'canceled' && m.status !== 'completed' && !m.result;
-    });
-  }, [sortedMatches]);
+  const nextMatch = useMemo(() => getNextMatch(sortedMatches), [sortedMatches]);
 
   const lastMatch = useMemo(() => {
     const completed = sortedMatches

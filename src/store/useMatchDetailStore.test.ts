@@ -86,6 +86,7 @@ import { useSeasonsStore } from './useSeasonsStore';
 import { isOffline } from '@/lib/sync-queue';
 import { eventRepository } from '@/lib/repositories/event-repository';
 import { matchRepository } from '@/lib/repositories/match-repository';
+import { statsRepository } from '@/lib/repositories/stats-repository';
 import { lineupRepository } from '@/lib/repositories/lineup-repository';
 
 const mockOffline = (v: boolean) => (isOffline as jest.Mock).mockReturnValue(v);
@@ -414,5 +415,38 @@ describe('useMatchDetailStore - eventi senza minutaggio e sincronizzazione punte
 
         expect(useMatchDetailStore.getState().match?.result).toEqual({ home: 2, away: 1 });
         expect(useMatchesStore.getState().matches[0].result).toEqual({ home: 2, away: 1 });
+    });
+
+    it('syncAndPersistMinutes esegue il diff e scrive solo i giocatori con stats cambiate', async () => {
+        useMatchDetailStore.setState({
+            stats: [
+                { matchId: 'M1', playerId: 'P1', minutesPlayed: 90, goals: 1, assists: 0, yellowCards: 0, redCards: 0 } as any,
+                { matchId: 'M1', playerId: 'P2', minutesPlayed: 0, goals: 0, assists: 0, yellowCards: 0, redCards: 0 } as any,
+            ],
+            events: [
+                { id: 'G1', matchId: 'M1', type: 'goal', team: 'home', playerId: 'P1', minute: 10, period: '1T' } as any,
+            ],
+        });
+
+        await useMatchDetailStore.getState().syncAndPersistMinutes();
+        // P1 aveva gia' (90', 1 gol) invariati e P2 non ha eventi/minuti -> 0 upsert
+        expect(statsRepository.upsert).not.toHaveBeenCalled();
+
+        // Ora P1 segna un secondo gol: solo P1 deve essere scritto su Firestore
+        useMatchDetailStore.setState({
+            events: [
+                { id: 'G1', matchId: 'M1', type: 'goal', team: 'home', playerId: 'P1', minute: 10, period: '1T' } as any,
+                { id: 'G2', matchId: 'M1', type: 'goal', team: 'home', playerId: 'P1', minute: 55, period: '2T' } as any,
+            ],
+        });
+        await useMatchDetailStore.getState().syncAndPersistMinutes();
+        expect(statsRepository.upsert).toHaveBeenCalledTimes(1);
+        expect(statsRepository.upsert).toHaveBeenCalledWith(
+            'M1',
+            'S1',
+            'P1',
+            expect.objectContaining({ goals: 2, minutesPlayed: 90 }),
+            'U1',
+        );
     });
 });

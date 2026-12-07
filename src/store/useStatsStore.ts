@@ -2,6 +2,9 @@
 
 import { create } from 'zustand';
 import { aggregationRepository, type SeasonDataContext } from '@/lib/repositories/aggregation-repository';
+import { eventRepository } from '@/lib/repositories/event-repository';
+import { lineupRepository } from '@/lib/repositories/lineup-repository';
+import { statsRepository } from '@/lib/repositories/stats-repository';
 import { useSeasonsStore } from './useSeasonsStore';
 import { useAuthStore } from './useAuthStore';
 import { useSettingsStore } from './useSettingsStore';
@@ -74,6 +77,8 @@ interface StatsState {
      * query per partita completata, e va pagato solo quando serve vederlo.
      */
     statsDirty: boolean;
+    dirtyMatchIds: string[];
+    fullReloadRequired: boolean;
     /**
      * Stagione per cui `detailedContext` e gli aggregati sono validi.
      *
@@ -83,7 +88,7 @@ interface StatsState {
      */
     loadedSeasonId: string | null;
     /** Segnala che gli aggregati in memoria non riflettono piu' Firestore */
-    markStatsDirty: () => void;
+    markStatsDirty: (matchId?: string) => void;
     /** Ricarica gli aggregati se sporchi o di un'altra stagione: ritorna true se ha ricaricato */
     refreshIfDirty: (seasonId?: string) => Promise<boolean>;
     loadSummaryStats: (seasonId?: string) => Promise<void>;
@@ -131,11 +136,27 @@ export const useStatsStore = create<StatsState>((set, get) => ({
     matchFilterFromUser: false,
     detailedContext: null,
     statsDirty: false,
+    dirtyMatchIds: [],
+    fullReloadRequired: false,
     loadedSeasonId: null,
 
-    // Idempotente sul valore: se e' gia' sporco non si crea un nuovo stato
-    // (e quindi non si forza un rerender) per ogni scrittura in sequenza.
-    markStatsDirty: () => { if (!get().statsDirty) set({ statsDirty: true }); },
+    // Idempotente sul valore: se e' gia' sporco sullo stesso scope non si crea
+    // un nuovo stato (e quindi non si forza un rerender) per ogni scrittura in sequenza.
+    markStatsDirty: (matchId?: string) => {
+        const state = get();
+        if (!matchId) {
+            if (state.statsDirty && state.fullReloadRequired) return;
+            set({ statsDirty: true, fullReloadRequired: true });
+            return;
+        }
+        if (state.statsDirty && (state.fullReloadRequired || state.dirtyMatchIds.includes(matchId))) {
+            return;
+        }
+        set({
+            statsDirty: true,
+            dirtyMatchIds: [...state.dirtyMatchIds, matchId],
+        });
+    },
 
     refreshIfDirty: async (seasonId?: string) => {
         const target = seasonId ?? useSeasonsStore.getState().activeSeason?.id;
@@ -220,10 +241,64 @@ export const useStatsStore = create<StatsState>((set, get) => ({
                 const cachedMatches = useMatchesStore.getState().matches;
                 const cachedPlayers = usePlayersStore.getState().players;
 
-                const context = await aggregationRepository.getDetailedContext(user.id, activeSeasonId, {
-                    matches: cachedMatches,
-                    players: cachedPlayers,
-                });
+                const snapshotBefore = get();
+                const canIncrementalReload = Boolean(
+                    !force &&
+                    !snapshotBefore.fullReloadRequired &&
+                    snapshotBefore.detailedContext &&
+                    snapshotBefore.loadedSeasonId === activeSeasonId &&
+                    snapshotBefore.dirtyMatchIds.length > 0
+                );
+
+                let context: SeasonDataContext;
+                if (canIncrementalReload && snapshotBefore.detailedContext) {
+                    const baseContext = snapshotBefore.detailedContext;
+                    const dirtyIds = [...snapshotBefore.dirtyMatchIds];
+                    const nextMatches =
+                        cachedMatches.length > 0 && cachedMatches.every((m) => !m.seasonId || m.seasonId === activeSeasonId)
+                            ? cachedMatches
+                            : baseContext.matches;
+                    const nextPlayers =
+                        cachedPlayers.length > 0 && cachedPlayers.every((p) => !p.seasonId || p.seasonId === activeSeasonId)
+                            ? cachedPlayers
+                            : baseContext.players;
+
+                    const refreshed = await Promise.all(
+                        dirtyIds.map(async (matchId) => {
+                            const [events, lineup, stats] = await Promise.all([
+                                eventRepository.getForMatch(matchId, activeSeasonId, user.id).catch(() => []),
+                                lineupRepository.getForMatch(matchId, activeSeasonId, user.id).catch(() => undefined),
+                                statsRepository.getForMatch(matchId, activeSeasonId, user.id).catch(() => []),
+                            ]);
+                            return { matchId, events, lineup, stats };
+                        })
+                    );
+
+                    const nextDetails = { ...baseContext.matchesDetails };
+                    for (const item of refreshed) {
+                        const matchObj = nextMatches.find((m) => m.id === item.matchId);
+                        if (matchObj && matchObj.status === 'completed') {
+                            nextDetails[item.matchId] = {
+                                events: item.events,
+                                lineup: item.lineup,
+                                stats: item.stats,
+                            };
+                        } else {
+                            delete nextDetails[item.matchId];
+                        }
+                    }
+                    context = {
+                        matches: nextMatches,
+                        players: nextPlayers,
+                        matchesDetails: nextDetails,
+                    };
+                } else {
+                    context = await aggregationRepository.getDetailedContext(user.id, activeSeasonId, {
+                        matches: cachedMatches,
+                        players: cachedPlayers,
+                    });
+                }
+
                 // Se l'utente non ha ancora scelto una tab, si usa la preferenza salvata in Gestione Squadra.
                 const currentFilter = get().matchFilterFromUser
                     ? get().matchFilter
@@ -235,6 +310,8 @@ export const useStatsStore = create<StatsState>((set, get) => ({
                     detailedContext: context,
                     matchFilter: currentFilter,
                     statsDirty: false,
+                    dirtyMatchIds: [],
+                    fullReloadRequired: false,
                     loadedSeasonId: activeSeasonId,
                     ...agg,
                     loading: false,

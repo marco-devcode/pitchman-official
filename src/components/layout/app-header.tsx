@@ -1,6 +1,7 @@
 "use client";
 
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useSettingsStore } from '@/store/useSettingsStore';
@@ -15,6 +16,7 @@ const navItems = [
   { href: "/calendario", label: "Calendario" },
   { href: "/allenamento", label: "Allenamento" },
   { href: "/membri", label: "Rosa" },
+  { href: "/statistiche", label: "Statistiche" },
   { href: "/altro", label: "Impostazioni" },
 ];
 
@@ -40,14 +42,28 @@ export function AppHeader() {
   const user = useAuthStore((state) => state.user);
   const teamName = useSettingsStore((state) => state.teamName);
   const pathname = usePathname();
+  const [isOnline, setIsOnline] = useState(
+    () => (typeof navigator !== 'undefined' ? navigator.onLine : true),
+  );
+
+  useEffect(() => {
+    const onOnline = () => setIsOnline(true);
+    const onOffline = () => setIsOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, []);
   
   return (
     <header className="sticky top-0 z-40 flex h-16 items-center justify-between bg-background dark:bg-black border-b border-border dark:border-brand-green/20 px-4 md:px-8 shadow-sm dark:shadow-themesoft transition-all duration-300">
       <div className="flex items-center gap-10">
         <Link href="/" className="flex items-center gap-2.5 hover:opacity-90 transition-opacity">
           <div className="p-1.5 bg-muted dark:bg-black border border-border dark:border-brand-green/20 rounded-xl transition-colors">
-            <img src="/favicon-16x16_light.png" alt="App Logo" className="h-7 w-7 object-contain drop-shadow dark:hidden" />
-            <img src="/favicon-16x16.png" alt="App Logo" className="h-7 w-7 object-contain drop-shadow hidden dark:block" />
+            <img src="/icons/icon-192x192_light.png" alt="App Logo" className="h-7 w-7 object-contain drop-shadow dark:hidden" />
+            <img src="/icons/icon-192x192.png" alt="App Logo" className="h-7 w-7 object-contain drop-shadow hidden dark:block" />
           </div>
           <div className="flex flex-col">
             <span className="text-xl font-black tracking-tighter leading-none text-foreground dark:text-white">{teamName || 'PitchMan'}</span>
@@ -91,8 +107,11 @@ export function AppHeader() {
             <span className="text-[10px] font-black text-foreground dark:text-white uppercase leading-none">
               {user.username}
             </span>
-            <span className="text-[8px] font-bold text-primary dark:text-brand-green uppercase tracking-tighter mt-1">
-              Online
+            <span className={cn(
+              "text-[8px] font-bold uppercase tracking-tighter mt-1",
+              isOnline ? "text-primary dark:text-brand-green" : "text-amber-500",
+            )}>
+              {isOnline ? "Online" : "Offline"}
             </span>
           </div>
           <div className="h-9 w-9 rounded-xl bg-muted dark:bg-black border border-border dark:border-brand-green/30 flex items-center justify-center text-foreground dark:text-white font-black text-xs shadow-sm dark:shadow-theme">

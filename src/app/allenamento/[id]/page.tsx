@@ -145,7 +145,7 @@ export default function TrainingDetailPage() {
     setAttendance(nextAtt);
     // update store sync
     useTrainingStore.getState().updateSessionLocally(sessionId, { attendances: nextAtt } as any);
-    await trainingRepository.setAttendance(seasonId, sessionId, playerId, status);
+    await trainingRepository.setAttendance(seasonId, sessionId, playerId, status, nextAtt);
   };
 
   const markAllAsPresent = async () => {
@@ -165,19 +165,18 @@ export default function TrainingDetailPage() {
 
       // Costruire il nuovo stato locale
       let currentAtt = [...attendance];
+      const changedAtt: TrainingAttendance[] = [];
       
       // Update locally immediately
       for (const p of playersToUpdate) {
-         currentAtt = currentAtt.filter(a => a.playerId !== p.id).concat({ playerId: p.id, status: 'presente' });
+         const entry: TrainingAttendance = { playerId: p.id, status: 'presente' };
+         changedAtt.push(entry);
+         currentAtt = currentAtt.filter(a => a.playerId !== p.id).concat(entry);
       }
       setAttendance(currentAtt);
       useTrainingStore.getState().updateSessionLocally(sessionId, { attendances: currentAtt } as any);
       
-      // Eseguire le chiamate Firestore
-      // N.b.: questo potrebbe essere un batch in futuro, ma per compatibilità con l'architettura attuale usiamo Promise.all
-      await Promise.all(
-        playersToUpdate.map(p => trainingRepository.setAttendance(seasonId, sessionId, p.id, 'presente'))
-      );
+      await trainingRepository.setAttendancesBatch(seasonId, sessionId, changedAtt, currentAtt);
       
     } catch(e) {
       console.error(e);

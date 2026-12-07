@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 /**
  * Design Tokens per l'applicazione.
@@ -149,13 +149,12 @@ export function useChartColors() {
  * Un solo posto legge i colori, quindi correggerne uno corregge tutti.
  */
 export function useThemeChartPalette() {
-  const [isDark, setIsDark] = useState(false);
-  const [tick, setTick] = useState(0);
+  const [palette, setPalette] = useState(() => readThemeChartPalette(false));
 
   useEffect(() => {
     const check = () => {
-      setIsDark(document.documentElement.classList.contains("dark"));
-      setTick((t) => t + 1);
+      const dark = document.documentElement.classList.contains("dark");
+      setPalette(readThemeChartPalette(dark));
     };
     check();
     const observer = new MutationObserver(check);
@@ -166,8 +165,7 @@ export function useThemeChartPalette() {
     return () => observer.disconnect();
   }, []);
 
-  // `tick` serve solo a invalidare il memo quando cambiano i colori.
-  return useMemo(() => readThemeChartPalette(isDark), [isDark, tick]);
+  return palette;
 }
 
 /**

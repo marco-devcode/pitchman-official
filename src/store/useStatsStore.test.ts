@@ -20,9 +20,22 @@
 
 import { useStatsStore } from './useStatsStore';
 import { aggregationRepository, type SeasonDataContext } from '../lib/repositories/aggregation-repository';
+import { eventRepository } from '../lib/repositories/event-repository';
+import { lineupRepository } from '../lib/repositories/lineup-repository';
+import { statsRepository } from '../lib/repositories/stats-repository';
 import { useAuthStore } from './useAuthStore';
 import { useSeasonsStore } from './useSeasonsStore';
 import type { Match, Player, MatchEvent, MatchLineup, PlayerMatchStats } from '../lib/types';
+
+jest.mock('../lib/repositories/event-repository', () => ({
+    eventRepository: { getForMatch: jest.fn(async () => []) },
+}));
+jest.mock('../lib/repositories/lineup-repository', () => ({
+    lineupRepository: { getForMatch: jest.fn(async () => undefined) },
+}));
+jest.mock('../lib/repositories/stats-repository', () => ({
+    statsRepository: { getForMatch: jest.fn(async () => []) },
+}));
 
 jest.mock('../lib/repositories/aggregation-repository', () => {
     const actual = jest.requireActual('../lib/repositories/aggregation-repository');
@@ -76,7 +89,7 @@ beforeEach(() => {
         playerLeaderboard: [], teamTrend: [], goalsIntervals: [],
         advancedLeaderboard: null, loading: false, error: null,
         matchFilter: 'all', matchFilterFromUser: false,
-        detailedContext: null, statsDirty: false, loadedSeasonId: null,
+        detailedContext: null, statsDirty: false, dirtyMatchIds: [], fullReloadRequired: false, loadedSeasonId: null,
     });
     useAuthStore.setState({ user: { id: 'U1' } as any });
     useSeasonsStore.setState({ activeSeason: { id: 'S1' } as any });
@@ -96,6 +109,34 @@ describe('useStatsStore - invalidazione degli aggregati', () => {
         // Il caso normale: si e' solo guardata la dashboard, niente da rileggere.
         expect(ricaricato).toBe(false);
         expect(aggregationRepository.getDetailedContext).not.toHaveBeenCalled();
+    });
+
+    it('dopo markStatsDirty(matchId) ricarica SOLO la partita sporca senza richiamare getDetailedContext', async () => {
+        await useStatsStore.getState().loadDetailedStats('S1');
+        expect(goalsOf('P1')).toBe(1);
+
+        (aggregationRepository.getDetailedContext as jest.Mock).mockClear();
+        (eventRepository.getForMatch as jest.Mock).mockResolvedValueOnce([
+            { id: 'G1', type: 'goal', team: 'home', playerId: 'P1', minute: 10, period: '1T' },
+            { id: 'G2', type: 'goal', team: 'home', playerId: 'P1', minute: 25, period: '1T' },
+            { id: 'G3', type: 'goal', team: 'home', playerId: 'P1', minute: 70, period: '2T' },
+        ]);
+        (lineupRepository.getForMatch as jest.Mock).mockResolvedValueOnce(lineup);
+        (statsRepository.getForMatch as jest.Mock).mockResolvedValueOnce([
+            { playerId: 'P1', minutesPlayed: 90, goals: 3 },
+            { playerId: 'P2', minutesPlayed: 90, goals: 0 },
+        ]);
+
+        useStatsStore.getState().markStatsDirty('M1');
+        expect(useStatsStore.getState().dirtyMatchIds).toEqual(['M1']);
+
+        const reloaded = await useStatsStore.getState().refreshIfDirty('S1');
+        expect(reloaded).toBe(true);
+        expect(aggregationRepository.getDetailedContext).not.toHaveBeenCalled();
+        expect(eventRepository.getForMatch).toHaveBeenCalledWith('M1', 'S1', 'U1');
+        expect(goalsOf('P1')).toBe(3);
+        expect(useStatsStore.getState().statsDirty).toBe(false);
+        expect(useStatsStore.getState().dirtyMatchIds).toEqual([]);
     });
 
     it('dopo una scrittura il contesto e\' sporco e refreshIfDirty ricarica', async () => {

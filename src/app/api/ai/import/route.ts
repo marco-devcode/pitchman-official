@@ -87,16 +87,6 @@ export async function POST(request: Request) {
 
   const cached = await cacheGet<unknown>(cacheKey);
   if (cached.hit) {
-    await logUsage({
-      uid: guard.uid,
-      seasonId: guard.seasonId,
-      route: `import_${body.operation}`,
-      model: 'gemini',
-      inputTokens: 0,
-      outputTokens: 0,
-      cached: true,
-      durationMs: Date.now() - started,
-    });
     return NextResponse.json({ ...(cached.value as Record<string, unknown>), cacheHit: true });
   }
 

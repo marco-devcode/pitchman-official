@@ -154,7 +154,7 @@ export function ExerciseViewDialog({ open, onOpenChange, exercise }: ExerciseVie
                               m.type === 'image' ? "bg-blue-500/10 text-blue-500" : m.type === 'video' ? "bg-rose-500/10 text-rose-500" : "bg-amber-500/10 text-amber-500"
                             )}>
                               {m.type === 'image' ? (
-                                <img src={m.url} className="h-full w-full object-cover" onError={(e) => {
+                                <img src={m.url} alt={exercise.name || 'Immagine esercizio'} className="h-full w-full object-cover" onError={(e) => {
                                   (e.target as any).src = 'https://placehold.co/100x100?text=IMG';
                                 }} />
                               ) : m.type === 'video' ? <Video className="h-4 w-4" /> : <LinkIcon className="h-4 w-4" />}

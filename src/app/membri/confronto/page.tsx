@@ -197,7 +197,7 @@ function ConfrontoContent() {
       if (isP1Goalkeeper) return getPrimaryRole(p) === 'POR';
       return getPrimaryRole(p) !== 'POR'; // Outfield players compared with outfield
     });
-  }, [players, p1]);
+  }, [players, p1, isP1Goalkeeper]);
 
   const handleChangeP2 = (v: string) => {
     router.replace(`/membri/confronto?p1=${p1Id}&p2=${v}`);
