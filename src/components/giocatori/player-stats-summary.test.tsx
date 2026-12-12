@@ -47,12 +47,16 @@ const baseBenchmarks: PlayerStatsBenchmarks = {
 };
 
 describe("PlayerStatsSummary", () => {
-  it("renders all 3 sections and all 18 stats with formatted values inside one unified card", () => {
+  it("renders all 4 separate cards and all 18 stats with formatted values", () => {
     render(<PlayerStatsSummary stats={baseStats} benchmarks={baseBenchmarks} />);
 
     expect(screen.getByText("Riepilogo")).toBeInTheDocument();
-    expect(screen.getByText("Attacco e Squadra")).toBeInTheDocument();
+    expect(screen.getByText("Attacco")).toBeInTheDocument();
+    expect(
+      screen.getByText("Gol fatti/subiti dalla squadra mentre in campo"),
+    ).toBeInTheDocument();
     expect(screen.getByText("Disciplina e Allenamento")).toBeInTheDocument();
+    expect(screen.queryByText("Attacco e Squadra")).not.toBeInTheDocument();
 
     expect(screen.getByText("Partite giocate")).toBeInTheDocument();
     expect(screen.getByText("14")).toBeInTheDocument();
@@ -74,9 +78,9 @@ describe("PlayerStatsSummary", () => {
     expect(screen.getByText("Gol / 80'")).toBeInTheDocument();
     expect(screen.getByText("Assist / 80'")).toBeInTheDocument();
     expect(screen.getByText("G+A / 80'")).toBeInTheDocument();
-    expect(screen.getByText("Gol squadra in campo")).toBeInTheDocument();
+    expect(screen.getByText("Gol fatti")).toBeInTheDocument();
     expect(screen.getByText("24")).toBeInTheDocument();
-    expect(screen.getByText("Gol subiti in campo")).toBeInTheDocument();
+    expect(screen.getByText("Gol subiti")).toBeInTheDocument();
     expect(screen.getByText("12")).toBeInTheDocument();
 
     expect(screen.getByText("Ammonizioni")).toBeInTheDocument();

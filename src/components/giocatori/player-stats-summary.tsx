@@ -139,11 +139,14 @@ export function PlayerStatsSummary({
         )
       : 0;
 
+  const cardClassName =
+    "rounded-3xl bg-card dark:bg-black/40 backdrop-blur-sm border border-border dark:border-brand-green/20 shadow-sm dark:shadow-themesoft overflow-hidden";
+
   return (
-    <Card className="rounded-3xl bg-card dark:bg-black/40 backdrop-blur-sm border border-border dark:border-brand-green/20 shadow-sm dark:shadow-themesoft overflow-hidden">
-      <CardContent className="p-5 sm:p-6 divide-y divide-border/60 dark:divide-white/10">
-        {/* Sezione 1: Riepilogo */}
-        <section className="pt-0 pb-4">
+    <div className="space-y-3">
+      {/* Sezione 1: Riepilogo */}
+      <Card className={cardClassName}>
+        <CardContent className="p-5 sm:p-6">
           <h3 className="text-sm font-black tracking-tight text-foreground dark:text-white mb-3">
             Riepilogo
           </h3>
@@ -195,12 +198,14 @@ export function PlayerStatsSummary({
               percent={clampPercent(stats.minutesPerAppearance, stats.matchDuration)}
             />
           </div>
-        </section>
+        </CardContent>
+      </Card>
 
-        {/* Sezione 2: Attacco e Squadra */}
-        <section className="py-4">
+      {/* Sezione 2: Attacco */}
+      <Card className={cardClassName}>
+        <CardContent className="p-5 sm:p-6">
           <h3 className="text-sm font-black tracking-tight text-foreground dark:text-white mb-3">
-            Attacco e Squadra
+            Attacco
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2">
             <StatBarRow
@@ -247,9 +252,19 @@ export function PlayerStatsSummary({
                 Math.max(benchmarks.maxGaPer90, stats.gaPer90),
               )}
             />
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Sezione 3: Gol fatti/subiti dalla squadra mentre in campo */}
+      <Card className={cardClassName}>
+        <CardContent className="p-5 sm:p-6">
+          <h3 className="text-sm font-black tracking-tight text-foreground dark:text-white mb-3">
+            Gol fatti/subiti dalla squadra mentre in campo
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2">
             <StatBarRow
-              label="Gol squadra in campo"
-              hint="fatti"
+              label="Gol fatti"
               value={stats.goalsScoredOnPitch}
               percent={clampPercent(
                 stats.goalsScoredOnPitch,
@@ -257,7 +272,7 @@ export function PlayerStatsSummary({
               )}
             />
             <StatBarRow
-              label="Gol subiti in campo"
+              label="Gol subiti"
               value={stats.goalsConcededOnPitch}
               percent={clampPercent(
                 stats.goalsConcededOnPitch,
@@ -266,10 +281,12 @@ export function PlayerStatsSummary({
               tone="danger"
             />
           </div>
-        </section>
+        </CardContent>
+      </Card>
 
-        {/* Sezione 3: Disciplina e Allenamento */}
-        <section className="pt-4 pb-0">
+      {/* Sezione 4: Disciplina e Allenamento */}
+      <Card className={cardClassName}>
+        <CardContent className="p-5 sm:p-6">
           <h3 className="text-sm font-black tracking-tight text-foreground dark:text-white mb-3">
             Disciplina e Allenamento
           </h3>
@@ -298,8 +315,8 @@ export function PlayerStatsSummary({
               showZeroStub={stats.trainingAttendanceRate !== null}
             />
           </div>
-        </section>
-      </CardContent>
-    </Card>
+        </CardContent>
+      </Card>
+    </div>
   );
 }
