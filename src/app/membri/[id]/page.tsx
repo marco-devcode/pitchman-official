@@ -328,9 +328,8 @@ function computePlayerStats(
     if (!details) continue;
     // Unica definizione di presenza: titolare o entrato. Essere in panchina
     // NON conta (nè come presenza né per W/D/L e minuti).
-    const u = getMatchUsage(details, playerId, match.isHome);
+    const u = getMatchUsage(details, playerId, match.isHome, match);
     const isStarter = u.isStarter;
-    const stat = details.stats.find((s) => s.playerId === playerId);
 
     if (!u.appeared && (u.isOnBench || u.isStarter)) bench++;
     // Stessa regola del tab Giocatori: senza lineup non sappiamo chi era in
@@ -347,7 +346,7 @@ function computePlayerStats(
       // (vedi il file).
       const onPitch = computeOnPitchGoals(
         details.events, playerId, match.isHome, isStarter,
-        stat?.minutesPlayed, match.duration,
+        u.minutesPlayed, match.duration,
       );
       goalsScoredOnPitch += onPitch.goalsScoredOnPitch;
       goalsConcededOnPitch += onPitch.goalsConcededOnPitch;
@@ -413,7 +412,7 @@ function computePlayerStats(
     if (!details || !details.lineup) return { match, status: "non_convocato", minutesPlayed: 0 };
 
     // stesso criterio dell aggregatore: entrare conta, anche con 0 minuti
-    const u = getMatchUsage(details, playerId, match.isHome);
+    const u = getMatchUsage(details, playerId, match.isHome, match);
 
     if (u.isStarter) return { match, status: "titolare", minutesPlayed: Math.max(0, Math.round(u.minutesPlayed || 0)) };
     if (u.isOnBench) {

@@ -55,6 +55,83 @@ export interface SeasonDataContext {
     };
 }
 
+function computeGoalsByIntervalFromContext(
+    context: SeasonDataContext,
+    mode: 'scored' | 'conceded',
+) {
+    const completedMatches = context.matches.filter(m => m.status === 'completed');
+
+    let duration = 90;
+    if (context.matches.length > 0) {
+        const lastMatch = completedMatches[completedMatches.length - 1] || context.matches[context.matches.length - 1];
+        if (lastMatch && lastMatch.duration) {
+            duration = lastMatch.duration;
+        }
+    }
+
+    const int1Limit = Math.round(duration / 3);
+    const int2Limit = Math.round((duration * 2) / 3);
+
+    const int1Key = `1-${int1Limit}`;
+    const int2Key = `${int1Limit + 1}-${int2Limit}`;
+    const int3Key = `${int2Limit + 1}-${duration}+`;
+
+    const intervals: Record<string, number> = {
+        [int1Key]: 0,
+        [int2Key]: 0,
+        [int3Key]: 0,
+    };
+
+    for (const match of completedMatches) {
+        const details = context.matchesDetails[match.id];
+        if (!details) continue;
+
+        const matchDuration = match.duration || 90;
+        const halfTime = Math.floor(matchDuration / 2);
+
+        const ourTeam = match.isHome ? 'home' : 'away';
+        const oppTeam = match.isHome ? 'away' : 'home';
+
+        const goals = details.events.filter(e =>
+            mode === 'scored'
+                ? (e.type === 'goal' && e.team === ourTeam) || (e.type === 'own_goal' && e.team === oppTeam)
+                : (e.type === 'goal' && e.team === oppTeam) || (e.type === 'own_goal' && e.team === ourTeam),
+        );
+
+        goals.forEach(event => {
+            if (event.minute == null) {
+                intervals[int3Key]++;
+                return;
+            }
+
+            const min = event.minute;
+            let absMin = 0;
+
+            if (event.period === '1T') {
+                absMin = Math.min(min, halfTime);
+            } else if (event.period === '2T') {
+                absMin = halfTime + Math.min(min, halfTime);
+            } else {
+                absMin = matchDuration + min;
+            }
+
+            if (absMin <= int1Limit) intervals[int1Key]++;
+            else if (absMin <= int2Limit) intervals[int2Key]++;
+            else intervals[int3Key]++;
+        });
+    }
+
+    const fills = mode === 'scored'
+        ? ['#ace504', 'rgba(172, 229, 4, 0.6)', 'rgba(172, 229, 4, 0.3)']
+        : ['#f43f5e', '#fb7185', '#fda4af'];
+
+    return [
+        { name: `${int1Key}'`, value: intervals[int1Key], fill: fills[0] },
+        { name: `${int2Key}'`, value: intervals[int2Key], fill: fills[1] },
+        { name: `${int2Limit + 1}-${duration}'+`, value: intervals[int3Key], fill: fills[2] },
+    ];
+}
+
 export const aggregationRepository = {
     /**
      * Carica solo i dati necessari per il riepilogo (vittorie/sconfitte).
@@ -252,67 +329,11 @@ export const aggregationRepository = {
     },
 
     getGoalsByIntervalFromContext(context: SeasonDataContext) {
-        const completedMatches = context.matches.filter(m => m.status === 'completed');
+        return computeGoalsByIntervalFromContext(context, 'scored');
+    },
 
-        let duration = 90;
-        if (context.matches.length > 0) {
-            const lastMatch = completedMatches[completedMatches.length - 1] || context.matches[context.matches.length - 1];
-            if (lastMatch && lastMatch.duration) {
-                duration = lastMatch.duration;
-            }
-        }
-
-        const int1Limit = Math.round(duration / 3);
-        const int2Limit = Math.round((duration * 2) / 3);
-
-        const int1Key = `1-${int1Limit}`;
-        const int2Key = `${int1Limit + 1}-${int2Limit}`;
-        const int3Key = `${int2Limit + 1}-${duration}+`;
-
-        const intervals: Record<string, number> = {
-            [int1Key]: 0,
-            [int2Key]: 0,
-            [int3Key]: 0,
-        };
-
-        for (const match of completedMatches) {
-            const details = context.matchesDetails[match.id];
-            if (!details) continue;
-
-            const matchDuration = match.duration || 90;
-            const halfTime = Math.floor(matchDuration / 2);
-
-            const isPitchManTeam = match.isHome ? 'home' : 'away';
-            const goals = details.events.filter(e => e.type === 'goal' && e.team === isPitchManTeam);
-
-            goals.forEach(event => {
-                if (event.minute == null) {
-                    intervals[int3Key]++;
-                    return;
-                }
-
-                const min = event.minute;
-                let absMin = 0;
-
-                if (event.period === '1T') {
-                    absMin = Math.min(min, halfTime);
-                } else if (event.period === '2T') {
-                    absMin = halfTime + Math.min(min, halfTime);
-                } else {
-                    absMin = matchDuration + min;
-                }
-
-                if (absMin <= int1Limit) intervals[int1Key]++;
-                else if (absMin <= int2Limit) intervals[int2Key]++;
-                else intervals[int3Key]++;
-            });
-        }
-
-        return [
-            { name: `${int1Key}'`, value: intervals[int1Key], fill: "#ace504" },
-            { name: `${int2Key}'`, value: intervals[int2Key], fill: "rgba(172, 229, 4, 0.6)" },
-            { name: `${int2Limit + 1}-${duration}'+`, value: intervals[int3Key], fill: "rgba(172, 229, 4, 0.3)" }
-        ];
+    getGoalsConcededByIntervalFromContext(context: SeasonDataContext) {
+        return computeGoalsByIntervalFromContext(context, 'conceded');
     },
 
     getPlayersAggregatedStatsFromContext(context: SeasonDataContext) {
@@ -335,7 +356,7 @@ export const aggregationRepository = {
                 // Unica fonte della definizione di presenza/usaggio: essere in
                 // panchina NON e' una presenza, e i minuti non la provano
                 // (un subentrato nell'ultimo recupero ha 0 minuti ma gioca).
-                const u = getMatchUsage(details, player.id, isPitchManSide === 'home');
+                const u = getMatchUsage(details, player.id, match.isHome, match);
 
                 if (u.isStarter) usage.starts++;
                 if (u.cameOn && !u.isStarter) usage.subAppearances++;
@@ -345,13 +366,13 @@ export const aggregationRepository = {
                 // partita senza lineup registrata non sappiamo chi era in rosa.
                 else if (details.lineup) usage.notConvoked++;
 
+                // Cartellini derivati sempre dagli eventi (anche dalla panchina)
+                // cosi' restano allineati a cronaca e syncAndPersistMinutes.
+                yellowCards += details.events.filter(e => e.type === 'yellow_card' && e.playerId === player.id && e.team === isPitchManSide).length;
+                redCards += details.events.filter(e => e.type === 'red_card' && e.playerId === player.id && e.team === isPitchManSide).length;
+
                 if (u.appeared) {
                     totalMinutes += u.minutesPlayed;
-                    const playerStats = details.stats.find(s => s.playerId === player.id);
-                    if (playerStats) {
-                        yellowCards += playerStats.yellowCards || 0;
-                        redCards += playerStats.redCards || 0;
-                    }
 
                     // Nota: own_goal NON viene conteggiato come gol personale del giocatore
                     goals += details.events.filter(e => e.type === 'goal' && e.playerId === player.id && e.team === isPitchManSide).length;

@@ -331,39 +331,51 @@ export const useMatchDetailStore = create<MatchDetailState>()(
 
         const duration = match.duration || 90;
         const pitchManTeam = match.isHome ? 'home' : 'away';
+        const teamEvents = sortMatchEvents(events.filter(e => e.team === pitchManTeam));
 
-        // NB: qui NON c'e' piu' nessun "minuto assoluto con recupero". Il
-        // minutaggio e' delegato a computeMinutesPlayed, dove il recupero non
-        // sposta il clock: la fine partita per i minuti e' `duration`, punto.
-        // Sotto il calcolo non serve ne' `halfTime` ne' `addedTime`: il primo
-        // e' dentro computeMinutesPlayed, il secondo riguarda solo la
-        // cronologia degli eventi, che non guarda qui.
+        const starterIds = new Set<string>(
+            (lineup?.starters ?? [])
+                .map(p => (typeof p === 'string' ? p : p.playerId))
+                .filter((id): id is string => Boolean(id) && id !== 'none')
+        );
+        const subIds = (lineup?.substitutes ?? [])
+            .map(p => (typeof p === 'string' ? p : p.playerId))
+            .filter((id): id is string => Boolean(id) && id !== 'none');
 
-        const newStats: PlayerMatchStats[] = allPlayers.map(player => {
-            const playerId = player.id;
-            const teamEvents = events.filter(e => e.team === pitchManTeam);
-            
+        const candidatePlayerIds = new Set<string>();
+        for (const p of allPlayers) {
+            if (p.id && p.id !== 'none') candidatePlayerIds.add(p.id);
+        }
+        for (const id of starterIds) candidatePlayerIds.add(id);
+        for (const id of subIds) candidatePlayerIds.add(id);
+        for (const e of teamEvents) {
+            if (e.playerId && e.playerId !== 'none') candidatePlayerIds.add(e.playerId);
+            if (e.assistPlayerId && e.assistPlayerId !== 'none') candidatePlayerIds.add(e.assistPlayerId);
+            if (e.subOutPlayerId && e.subOutPlayerId !== 'none') candidatePlayerIds.add(e.subOutPlayerId);
+        }
+        for (const s of previousStats) {
+            if (s.playerId && s.playerId !== 'none') candidatePlayerIds.add(s.playerId);
+        }
+
+        const stoppageActive = stoppagePeriodsActive(match);
+
+        const newStats: PlayerMatchStats[] = Array.from(candidatePlayerIds).map(playerId => {
             const yellowCards = teamEvents.filter(e => e.type === 'yellow_card' && e.playerId === playerId).length;
             const redCards = teamEvents.filter(e => e.type === 'red_card' && e.playerId === playerId).length;
             const goals = teamEvents.filter(e => e.type === 'goal' && e.playerId === playerId).length;
             const assists = teamEvents.filter(e => e.type === 'goal' && e.assistPlayerId === playerId).length;
             // Nota: own_goal NON viene conteggiato come gol del giocatore
 
-            const isStarter = lineup?.starters.some(p => (typeof p === 'string' ? p : p.playerId) === playerId);
-            const isSubstitute = lineup?.substitutes.some(p => (typeof p === 'string' ? p : p.playerId) === playerId);
+            const isStarter = starterIds.has(playerId);
 
             // Modello dei minuti in src/lib/player-minutes.ts: il recupero NON
-            // conta e NON esiste piu' il "minuto forzato a 1" (un ingresso nel
-            // supplementare vale tutto quello che resta, vedi la sezione
-            // "Perche' non esiste piu' il minuto forzato a 1" in quel file).
-            // Qui il calcolo e' delegato, non reimplementato.
-            const minutesPlayed = lineup && (isStarter || isSubstitute)
+            // conta e NON esiste piu' il "minuto forzato a 1".
+            // computeMinutesPlayed restituisce 0 se !isStarter && !subIn.
+            const minutesPlayed = lineup
                 ? computeMinutesPlayed({
                     duration,
-                    // I tempi supplementari esistono solo se attivati e solo
-                    // nelle partite di torneo: unico punto che lo decide.
-                    stoppageActive: stoppagePeriodsActive(match),
-                    isStarter: !!isStarter,
+                    stoppageActive,
+                    isStarter,
                     events: teamEvents,
                     playerId,
                 })
@@ -378,7 +390,8 @@ export const useMatchDetailStore = create<MatchDetailState>()(
 
         // Diff sui giocatori: scrive su Firestore solo chi ha cambiato almeno un valore.
         const prevByPlayer = new Map(previousStats.map((s) => [s.playerId, s]));
-        const changedStats = newStats.filter((stat) => {
+        const newByPlayer = new Map(newStats.map((s) => [s.playerId, s]));
+        const changedStats: PlayerMatchStats[] = newStats.filter((stat) => {
             const prev = prevByPlayer.get(stat.playerId);
             if (!prev) return true;
             return (
@@ -389,6 +402,30 @@ export const useMatchDetailStore = create<MatchDetailState>()(
                 prev.redCards !== stat.redCards
             );
         });
+
+        // Se un giocatore aveva statistiche non nulle e ora e' sceso a 0
+        // (es. evento eliminato o formazione cambiata), azzeriamo il documento
+        // su Firestore per evitare residui stantii.
+        for (const prev of previousStats) {
+            if (newByPlayer.has(prev.playerId)) continue;
+            const hadNonZero =
+                (prev.minutesPlayed ?? 0) > 0 ||
+                (prev.goals ?? 0) > 0 ||
+                (prev.assists ?? 0) > 0 ||
+                (prev.yellowCards ?? 0) > 0 ||
+                (prev.redCards ?? 0) > 0;
+            if (!hadNonZero) continue;
+            changedStats.push({
+                matchId,
+                playerId: prev.playerId,
+                minutesPlayed: 0,
+                goals: 0,
+                assists: 0,
+                yellowCards: 0,
+                redCards: 0,
+                teamOwnerId: user.id,
+            });
+        }
 
         if (changedStats.length > 0) {
             await Promise.all(
@@ -487,7 +524,7 @@ export const useMatchDetailStore = create<MatchDetailState>()(
             console.error("Errore nel salvataggio dell'evento:", e);
         }
 
-        get().syncAndPersistMinutes();
+        await get().syncAndPersistMinutes();
     },
 
     addEvents: async (eventsData) => {
@@ -566,7 +603,7 @@ export const useMatchDetailStore = create<MatchDetailState>()(
             console.error("Errore nel salvataggio degli eventi:", e);
         }
 
-        get().syncAndPersistMinutes();
+        await get().syncAndPersistMinutes();
     },
 
     updateEvent: async (eventId, eventData) => {
@@ -623,7 +660,7 @@ export const useMatchDetailStore = create<MatchDetailState>()(
         } catch (e) {
             console.error("Errore nell'aggiornamento dell'evento:", e);
         }
-        get().syncAndPersistMinutes();
+        await get().syncAndPersistMinutes();
     },
 
     deleteEvent: async (eventId) => {
@@ -669,7 +706,7 @@ export const useMatchDetailStore = create<MatchDetailState>()(
             console.error("Errore nella cancellazione dell'evento:", e);
         }
 
-        get().syncAndPersistMinutes();
+        await get().syncAndPersistMinutes();
     },
     
     updateMatch: async (data) => {
@@ -702,7 +739,7 @@ export const useMatchDetailStore = create<MatchDetailState>()(
         await matchRepository.update(matchId, match.seasonId, updates);
         
         if (updates.duration !== undefined || updates.addedTime !== undefined || updates.status === 'completed') {
-            get().syncAndPersistMinutes();
+            await get().syncAndPersistMinutes();
         }
     },
 
@@ -735,8 +772,8 @@ export const useMatchDetailStore = create<MatchDetailState>()(
           return;
         }
 
-        lineupRepository.save({ ...lineupData, matchId }, match.seasonId, user.id);
-        get().syncAndPersistMinutes();
+        await lineupRepository.save({ ...lineupData, matchId }, match.seasonId, user.id);
+        await get().syncAndPersistMinutes();
     }
   }),
   {

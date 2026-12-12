@@ -79,9 +79,8 @@ function calculatePlayerStats(playerId: string, context: any, player: Player, pS
     if (!details) continue;
     // Stessa definizione degli altri aggregatori: entrare in campo e' la
     // presenza, la panchina no (nè come presenza né per W/D/L e minuti).
-    const u = getMatchUsage(details, playerId, match.isHome);
+    const u = getMatchUsage(details, playerId, match.isHome, match);
     const isStarter = u.isStarter;
-    const stat = details.stats.find((s: any) => s.playerId === playerId);
 
     if (u.appeared) {
       totalMinutes += u.minutesPlayed;
@@ -89,7 +88,7 @@ function calculatePlayerStats(playerId: string, context: any, player: Player, pS
       // Gol in campo: calcolo unico, in src/lib/on-pitch.ts.
       const onPitch = computeOnPitchGoals(
         details.events, playerId, match.isHome, isStarter,
-        stat?.minutesPlayed, match.duration,
+        u.minutesPlayed, match.duration,
       );
       goalsScoredOnPitch += onPitch.goalsScoredOnPitch;
       goalsConcededOnPitch += onPitch.goalsConcededOnPitch;

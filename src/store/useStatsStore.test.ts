@@ -86,7 +86,7 @@ beforeEach(() => {
     // Stato iniziale pulito, come dopo un boot.
     useStatsStore.setState({
         teamRecord: null, homeRecord: null, awayRecord: null,
-        playerLeaderboard: [], teamTrend: [], goalsIntervals: [],
+        playerLeaderboard: [], teamTrend: [], goalsIntervals: [], goalsConcededIntervals: [],
         advancedLeaderboard: null, loading: false, error: null,
         matchFilter: 'all', matchFilterFromUser: false,
         detailedContext: null, statsDirty: false, dirtyMatchIds: [], fullReloadRequired: false, loadedSeasonId: null,

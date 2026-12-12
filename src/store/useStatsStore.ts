@@ -58,6 +58,7 @@ interface StatsState {
     playerLeaderboard: PlayerLeaderboardEntry[];
     teamTrend: TrendEntry[];
     goalsIntervals: IntervalEntry[];
+    goalsConcededIntervals: IntervalEntry[];
     advancedLeaderboard: AdvancedStatsLeaderboard | null;
     loading: boolean;
     error: string | null;
@@ -103,6 +104,7 @@ function reaggregate(ctx: SeasonDataContext, seasonId: string) {
     const playerLeaderboard = aggregationRepository.getPlayersAggregatedStatsFromContext(ctx);
     const teamTrend = aggregationRepository.getTeamTrendFromContext(ctx);
     const goalsIntervals = aggregationRepository.getGoalsByIntervalFromContext(ctx);
+    const goalsConcededIntervals = aggregationRepository.getGoalsConcededByIntervalFromContext(ctx);
     const advancedLeaderboard = aggregationRepository.getAdvancedStatsFromContext(ctx, seasonId);
     const sorted = [...playerLeaderboard].sort((a, b) => {
         if (b.stats.goals !== a.stats.goals) return b.stats.goals - a.stats.goals;
@@ -116,6 +118,7 @@ function reaggregate(ctx: SeasonDataContext, seasonId: string) {
         playerLeaderboard: sorted as PlayerLeaderboardEntry[],
         teamTrend: teamTrend as TrendEntry[],
         goalsIntervals,
+        goalsConcededIntervals,
         advancedLeaderboard,
     };
 }
@@ -129,6 +132,7 @@ export const useStatsStore = create<StatsState>((set, get) => ({
     playerLeaderboard: [],
     teamTrend: [],
     goalsIntervals: [],
+    goalsConcededIntervals: [],
     advancedLeaderboard: null,
     loading: true,
     error: null,

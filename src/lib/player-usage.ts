@@ -20,6 +20,29 @@
  */
 
 import type { MatchLineup, MatchEvent, PlayerMatchStats } from '@/lib/types';
+import {
+    computeMinutesPlayed,
+    stoppagePeriodsActive,
+    type StoppageMatchLike,
+} from '@/lib/player-minutes';
+
+export type MatchTimingLike = StoppageMatchLike & { duration?: number };
+
+const PERIOD_ORDER: Record<string, number> = {
+    '1T': 1,
+    '2T': 2,
+    '1TS': 3,
+    '2TS': 4,
+};
+
+function sortTeamEventsChronologically(events: MatchEvent[]): MatchEvent[] {
+    return [...events].sort((a, b) => {
+        const pA = PERIOD_ORDER[a.period] || 0;
+        const pB = PERIOD_ORDER[b.period] || 0;
+        if (pA !== pB) return pA - pB;
+        return (a.minute ?? 0) - (b.minute ?? 0);
+    });
+}
 
 export type MatchDetailsLike = {
     events: MatchEvent[];
@@ -50,6 +73,7 @@ export function getMatchUsage(
     playerId: string,
     /** true = la squadra gestita da PitchMan e' quella di casa */
     isHome: boolean,
+    match?: MatchTimingLike,
 ): MatchUsage {
     const empty: MatchUsage = {
         isStarter: false,
@@ -70,13 +94,29 @@ export function getMatchUsage(
         (e) => e.type === 'substitution' && e.team === ourTeam && e.playerId === playerId,
     );
 
-    const stats = details.stats.find((s) => s.playerId === playerId);
-    const minutesPlayed = stats?.minutesPlayed ?? 0;
-
     // Un documento stats con 0 minuti puo' comunque essere la prova di un
     // ingresso (gol/assist/ammonizione nel recupero): quindi non usare
     // "minuti > 0" come unico segnale, e sufficiente usare l'ingresso.
     const appeared = isStarter || cameOn;
+
+    let minutesPlayed = 0;
+    if (details.lineup && match) {
+        if (appeared) {
+            const sortedTeamEvents = sortTeamEventsChronologically(
+                details.events.filter((e) => e.team === ourTeam),
+            );
+            minutesPlayed = computeMinutesPlayed({
+                duration: match.duration || 90,
+                stoppageActive: stoppagePeriodsActive(match),
+                isStarter,
+                events: sortedTeamEvents,
+                playerId,
+            });
+        }
+    } else {
+        const stats = details.stats.find((s) => s.playerId === playerId);
+        minutesPlayed = stats?.minutesPlayed ?? 0;
+    }
 
     return { isStarter, isOnBench, cameOn, appeared, minutesPlayed };
 }

@@ -449,4 +449,49 @@ describe('useMatchDetailStore - eventi senza minutaggio e sincronizzazione punte
             'U1',
         );
     });
+
+    it('syncAndPersistMinutes calcola i minuti anche con allPlayers vuoto e azzera stats rimosse', async () => {
+        useMatchDetailStore.setState({
+            allPlayers: [],
+            match: {
+                id: 'M1', seasonId: 'S1', isHome: true, status: 'completed',
+                type: 'Campionato', duration: 80, opponent: 'X', date: '2026-01-01',
+            } as any,
+            lineup: {
+                matchId: 'M1',
+                starters: ['P1'],
+                substitutes: ['P2'],
+            } as any,
+            stats: [
+                { matchId: 'M1', playerId: 'P1', minutesPlayed: 80, goals: 0, assists: 0, yellowCards: 0, redCards: 0 } as any,
+                // P3 aveva un giallo poi eliminato dalla cronaca: deve essere azzerato su Firestore
+                { matchId: 'M1', playerId: 'P3', minutesPlayed: 0, goals: 0, assists: 0, yellowCards: 1, redCards: 0 } as any,
+            ],
+            events: [
+                {
+                    id: 'SUB1', matchId: 'M1', type: 'substitution', team: 'home',
+                    playerId: 'P2', subOutPlayerId: 'P1', minute: 40, period: '1T',
+                } as any,
+            ],
+        });
+
+        await useMatchDetailStore.getState().syncAndPersistMinutes();
+
+        expect(statsRepository.upsert).toHaveBeenCalledTimes(3);
+        expect(statsRepository.upsert).toHaveBeenCalledWith(
+            'M1', 'S1', 'P1',
+            expect.objectContaining({ minutesPlayed: 40 }),
+            'U1',
+        );
+        expect(statsRepository.upsert).toHaveBeenCalledWith(
+            'M1', 'S1', 'P2',
+            expect.objectContaining({ minutesPlayed: 40 }),
+            'U1',
+        );
+        expect(statsRepository.upsert).toHaveBeenCalledWith(
+            'M1', 'S1', 'P3',
+            expect.objectContaining({ minutesPlayed: 0, goals: 0, assists: 0, yellowCards: 0, redCards: 0 }),
+            'U1',
+        );
+    });
 });

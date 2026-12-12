@@ -154,3 +154,112 @@ describe('aggregationRepository - presenze dei giocatori', () => {
         expect(p3.stats.goals).toBe(0);
     });
 });
+
+describe('aggregationRepository - gol per intervallo', () => {
+    it('conta gol fatti e gol subiti (inclusi autogol e minute null) negli intervalli corretti', () => {
+        const eventsHome: MatchEvent[] = [
+            // Nostri gol (home)
+            { id: 'G1', type: 'goal', team: 'home', minute: 10, period: '1T' } as MatchEvent,
+            { id: 'G2', type: 'own_goal', team: 'away', minute: 40, period: '1T' } as MatchEvent, // autogol avversario = gol fatto
+            { id: 'G3', type: 'goal', team: 'home', minute: null, period: '2T' } as MatchEvent, // senza minuto -> 3° intervallo
+            // Gol subiti (home)
+            { id: 'C1', type: 'goal', team: 'away', minute: 20, period: '1T' } as MatchEvent,
+            { id: 'C2', type: 'own_goal', team: 'home', minute: 10, period: '2T' } as MatchEvent, // absMin = 55 -> 2° intervallo
+            { id: 'C3', type: 'goal', team: 'away', minute: 45, period: '2T' } as MatchEvent, // absMin = 90 -> 3° intervallo
+        ];
+
+        const eventsAway: MatchEvent[] = [
+            // Trasferta: nostra squadra = away
+            { id: 'G4', type: 'goal', team: 'away', minute: 5, period: '2T' } as MatchEvent, // absMin = 50 -> 2° intervallo
+            { id: 'C4', type: 'goal', team: 'home', minute: 15, period: '1T' } as MatchEvent, // absMin = 15 -> 1° intervallo
+        ];
+
+        const context = ctx(
+            [
+                mkMatch('M1', true, 3, 3, 'completed'),
+                mkMatch('M2', false, 1, 1, 'completed'),
+                mkMatch('M3', true, 2, 2, 'scheduled'),
+            ],
+            [],
+            {
+                M1: { events: eventsHome, stats: [] },
+                M2: { events: eventsAway, stats: [] },
+                M3: {
+                    events: [
+                        { id: 'IGN1', type: 'goal', team: 'home', minute: 5, period: '1T' } as MatchEvent,
+                        { id: 'IGN2', type: 'goal', team: 'away', minute: 5, period: '1T' } as MatchEvent,
+                    ],
+                    stats: [],
+                },
+            },
+        );
+
+        const scored = aggregationRepository.getGoalsByIntervalFromContext(context);
+        const conceded = aggregationRepository.getGoalsConcededByIntervalFromContext(context);
+
+        expect(scored.map((e) => ({ name: e.name, value: e.value }))).toEqual([
+            { name: "1-30'", value: 1 },
+            { name: "31-60'", value: 2 },
+            { name: "61-90'+", value: 1 },
+        ]);
+        expect(conceded.map((e) => ({ name: e.name, value: e.value }))).toEqual([
+            { name: "1-30'", value: 2 },
+            { name: "31-60'", value: 1 },
+            { name: "61-90'+", value: 1 },
+        ]);
+    });
+});
+
+describe('aggregationRepository - minuti e cartellini derivati dagli eventi', () => {
+    it('ignora stats stantie in Firestore e ricalcola minuti e cartellini da lineup + eventi', () => {
+        const players = [mkPlayer('P1', 'Uscente'), mkPlayer('P2', 'Subentrante')];
+        const match: Match = {
+            ...mkMatch('M80', true, 1, 0, 'completed'),
+            type: 'Campionato',
+            duration: 80,
+        };
+        const lineup: MatchLineup = {
+            matchId: 'M80',
+            starters: ['P1'],
+            substitutes: ['P2'],
+        };
+        const events: MatchEvent[] = [
+            {
+                id: 'SUB1',
+                type: 'substitution',
+                team: 'home',
+                playerId: 'P2',
+                subOutPlayerId: 'P1',
+                period: '1T',
+                minute: 40,
+            } as MatchEvent,
+            {
+                id: 'YC1',
+                type: 'yellow_card',
+                team: 'home',
+                playerId: 'P2',
+                period: '2T',
+                minute: 10,
+            } as MatchEvent,
+        ];
+        // Stats stantie salvate in Firestore: P1 con 80' e 1 giallo mai avvenuto,
+        // P2 mancante del tutto.
+        const staleStats: PlayerMatchStats[] = [
+            { playerId: 'P1', minutesPlayed: 80, yellowCards: 1, redCards: 0 } as PlayerMatchStats,
+        ];
+
+        const results = aggregationRepository.getPlayersAggregatedStatsFromContext(
+            ctx([match], players, { M80: { events, lineup, stats: staleStats } }),
+        );
+        const p1 = results.find((r) => r.playerId === 'P1')!;
+        const p2 = results.find((r) => r.playerId === 'P2')!;
+
+        expect(p1.usage.appearances).toBe(1);
+        expect(p1.stats.avgMinutes).toBe(40);
+        expect(p1.stats.yellowCards).toBe(0);
+
+        expect(p2.usage.appearances).toBe(1);
+        expect(p2.stats.avgMinutes).toBe(40);
+        expect(p2.stats.yellowCards).toBe(1);
+    });
+});

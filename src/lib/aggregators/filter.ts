@@ -48,22 +48,20 @@ export function computePlayerStats(ctx: SeasonDataContext): PlayerStatsRow[] {
       const side = m.isHome ? 'home' : 'away';
       // Stessa fonte di verita' degli altri aggregatori: la panchina non e'
       // una presenza, l'ingresso in campo si'.
-      const u = getMatchUsage(details, p.id, m.isHome);
+      const u = getMatchUsage(details, p.id, m.isHome, m);
       if (u.isStarter) usage.starts++;
       if (u.cameOn && !u.isStarter) usage.subAppearances++;
       if (u.appeared) usage.appearances++;
       else if (u.isOnBench || u.isStarter) usage.bench++;
       else if (details.lineup) usage.notConvoked++;
 
+      yellowCards += details.events.filter((e) => e.type === 'yellow_card' && e.playerId === p.id && e.team === side).length;
+      redCards += details.events.filter((e) => e.type === 'red_card' && e.playerId === p.id && e.team === side).length;
+
       if (u.appeared) {
         minutes += u.minutesPlayed;
-        const stats = details.stats.find((s: any) => s.playerId === p.id);
-        if (stats) {
-          yellowCards += stats.yellowCards || 0;
-          redCards += stats.redCards || 0;
-        }
-        goals += details.events.filter((e: any) => e.type === 'goal' && e.playerId === p.id && e.team === side).length;
-        assists += details.events.filter((e: any) => e.type === 'goal' && e.assistPlayerId === p.id && e.team === side).length;
+        goals += details.events.filter((e) => e.type === 'goal' && e.playerId === p.id && e.team === side).length;
+        assists += details.events.filter((e) => e.type === 'goal' && e.assistPlayerId === p.id && e.team === side).length;
       }
     }
     rows.push({
