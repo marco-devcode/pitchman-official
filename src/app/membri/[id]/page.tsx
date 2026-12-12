@@ -21,7 +21,8 @@ import { filterContextByType, type FilterType } from "@/lib/aggregators/filter";
 import { getMatchUsage } from "@/lib/player-usage";
 import { useSettingsStore } from "@/store/useSettingsStore";
 import { MatchTypeFilters } from "@/components/statistiche/match-type-filters";
-import type { Player, TrainingSession, TrainingAttendance, TrainingStatus, Match, PlayerRole } from "@/lib/types";
+import { MatchHeatmap, type MatchRecord } from "@/components/giocatori/match-heatmap";
+import type { Player, TrainingSession, TrainingAttendance, TrainingStatus, PlayerRole } from "@/lib/types";
 import { getPrimaryRole } from "@/lib/types";
 import { parseISO, isAfter, startOfDay } from "date-fns";
 
@@ -159,11 +160,6 @@ interface TrainingRecord {
   status: TrainingStatus | null;
 }
 
-interface MatchRecord {
-  match: Match;
-  status: "titolare" | "entrato" | "inutilizzato" | "non_convocato" | "da_giocare" | "infortunato";
-}
-
 const roleLabel: Record<string, string> = {
   Portiere: "POR",
   Difensore: "DIF",
@@ -271,83 +267,6 @@ function TrainingHeatmap({ records }: { records: TrainingRecord[] }) {
           <div className="h-2.5 w-2.5 rounded-sm bg-muted" />
           <span className="text-[9px] text-muted-foreground font-medium">N/A</span>
         </div>
-      </div>
-    </div>
-  );
-}
-
-// ─── Componente HeatMap presenza partite ───────────────────────────────────────
-function MatchHeatmap({ records }: { records: MatchRecord[] }) {
-  const statusColor: Record<string, string> = {
-    titolare: "bg-emerald-500",
-    entrato: "bg-amber-400",
-    inutilizzato: "bg-orange-500",
-    non_convocato: "bg-red-500",
-    da_giocare: "bg-muted",
-    infortunato: "bg-fuchsia-500"
-  };
-  const statusLabel: Record<string, string> = {
-    titolare: "Titolare",
-    entrato: "Subentrato",
-    inutilizzato: "Panchina",
-    non_convocato: "Non convoc.",
-    da_giocare: "Da giocare",
-    infortunato: "Infortunato"
-  };
-
-  if (records.length === 0) {
-    return (
-      <div className="text-center py-8 text-muted-foreground text-xs border-2 border-dashed rounded-xl">
-        Nessuna partita in calendario.
-      </div>
-    );
-  }
-
-  const presenze = records.filter(r => r.status === "titolare" || r.status === "entrato").length;
-  const matchDisputati = records.filter(r => r.status !== "da_giocare").length;
-  const pct = matchDisputati > 0 ? Math.round((presenze / matchDisputati) * 100) : 0;
-
-  return (
-    <div className="space-y-3">
-      {/* Progress bar */}
-      <div className="flex items-center gap-3">
-        <div className="flex-1 bg-muted dark:bg-black/40 rounded-full h-2.5 overflow-hidden border border-border dark:border-white/5">
-          <div
-            className="h-full bg-primary dark:bg-brand-green rounded-full transition-all duration-700 shadow-sm dark:shadow-theme-bright"
-            style={{ width: `${pct}%` }}
-          />
-        </div>
-        <span className="text-xs font-black text-primary dark:text-brand-green min-w-[3rem] text-right">{pct}%</span>
-      </div>
-      <p className="text-[9px] text-muted-foreground dark:text-white/30 font-black uppercase tracking-widest mt-1">
-        Presenza in campo nel {pct}% dei match disputati
-      </p>
-
-      {/* Griglia dot */}
-      <div className="flex flex-wrap gap-1.5 pt-1">
-        {records.slice(0, 60).map((r, idx) => (
-          <div
-            key={r.match.id}
-            title={`Giornata ${idx + 1} - ${r.match.opponent} — ${statusLabel[r.status]}`}
-            className={`h-3.5 w-3.5 rounded-sm ${statusColor[r.status]} cursor-default transition-transform hover:scale-125`}
-          />
-        ))}
-        {records.length > 60 && (
-          <span className="text-[9px] text-muted-foreground self-center">+{records.length - 60}</span>
-        )}
-      </div>
-
-      {/* Legenda */}
-      <div className="flex flex-wrap items-center gap-3 pt-1">
-        {Object.entries(statusColor).map(([key, cls]) => {
-          if (key === "da_giocare") return null;
-          return (
-            <div key={key} className="flex items-center gap-1">
-              <div className={`h-2.5 w-2.5 rounded-sm ${cls}`} />
-              <span className="text-[9px] text-muted-foreground font-medium capitalize">{statusLabel[key]}</span>
-            </div>
-          );
-        })}
       </div>
     </div>
   );
@@ -489,23 +408,23 @@ function computePlayerStats(
   // Storico presenze partite
   const allMatches = [...context.matches].sort((a, b) => a.date.localeCompare(b.date));
   const matchRecords: MatchRecord[] = allMatches.map(match => {
-    if (match.status !== "completed") return { match, status: "da_giocare" };
+    if (match.status !== "completed") return { match, status: "da_giocare", minutesPlayed: 0 };
     const details = context.matchesDetails[match.id];
-    if (!details || !details.lineup) return { match, status: "non_convocato" };
+    if (!details || !details.lineup) return { match, status: "non_convocato", minutesPlayed: 0 };
 
     // stesso criterio dell aggregatore: entrare conta, anche con 0 minuti
     const u = getMatchUsage(details, playerId, match.isHome);
 
-    if (u.isStarter) return { match, status: "titolare" };
+    if (u.isStarter) return { match, status: "titolare", minutesPlayed: Math.max(0, Math.round(u.minutesPlayed || 0)) };
     if (u.isOnBench) {
-      if (u.cameOn) return { match, status: "entrato" };
-      return { match, status: "inutilizzato" };
+      if (u.cameOn) return { match, status: "entrato", minutesPlayed: Math.max(0, Math.round(u.minutesPlayed || 0)) };
+      return { match, status: "inutilizzato", minutesPlayed: 0 };
     }
 
     if (isInjuredAtDate(match.date, player?.injuries)) {
-      return { match, status: "infortunato" };
+      return { match, status: "infortunato", minutesPlayed: 0 };
     }
-    return { match, status: "non_convocato" };
+    return { match, status: "non_convocato", minutesPlayed: 0 };
   });
 
   return { playerStats, matchRecords };
