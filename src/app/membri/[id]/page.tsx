@@ -4,9 +4,7 @@ import { useEffect, useState, useMemo, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { ArrowLeft, User, Shield, Sword, Zap, Clock, AlertTriangle, Target, Calendar, TrendingUp, ArrowRightLeft, CalendarCheck } from "lucide-react";
-import { GiSoccerBall, GiSoccerKick } from "react-icons/gi";
-import { IoSquare } from "react-icons/io5";
+import { ArrowLeft, User, Sword, Calendar, TrendingUp, ArrowRightLeft } from "lucide-react";
 
 import { usePlayersStore } from "@/store/usePlayersStore";
 import { useSeasonsStore } from "@/store/useSeasonsStore";
@@ -22,6 +20,11 @@ import { getMatchUsage } from "@/lib/player-usage";
 import { useSettingsStore } from "@/store/useSettingsStore";
 import { MatchTypeFilters } from "@/components/statistiche/match-type-filters";
 import { MatchHeatmap, type MatchRecord } from "@/components/giocatori/match-heatmap";
+import {
+  PlayerStatsSummary,
+  type PlayerDetailStats,
+  type PlayerStatsBenchmarks,
+} from "@/components/giocatori/player-stats-summary";
 import type { Player, TrainingSession, TrainingAttendance, TrainingStatus, PlayerRole } from "@/lib/types";
 import { getPrimaryRole } from "@/lib/types";
 import { parseISO, isAfter, startOfDay } from "date-fns";
@@ -125,36 +128,6 @@ const BarChartComponent = dynamic<{ data: BarData[]; colors: ChartColors }>(
 );
 
 // ─── Tipi interni ─────────────────────────────────────────────────────────────
-interface PlayerDetailStats {
-  appearances: number;
-  goals: number;
-  assists: number;
-  avgMinutes: number;
-  yellowCards: number;
-  redCards: number;
-  totalMinutes: number;
-  wins: number;
-  losses: number;
-  draws: number;
-  cleanSheets: number;
-  goalsConcededOnPitch: number;
-  goalsScoredOnPitch: number;
-  starts: number;
-  subs: number;
-  /** In panchina senza mai entrare: NON e' una presenza */
-  bench: number;
-  /** Completate con lineup in cui non era convocato (stessa regola del tab Giocatori) */
-  notConvoked: number;
-  goalsPer90: number;
-  /** Media minuti per PRESENZA: totale minuti / numero di presenze */
-  minutesPerAppearance: number;
-  /** Durata media reale delle partite: il denominatore delle metriche per 90' */
-  matchDuration: number;
-  assistsPer90: number;
-  gaPer90: number;
-  trainingAttendanceRate: number | null;
-}
-
 interface TrainingRecord {
   session: TrainingSession;
   status: TrainingStatus | null;
@@ -173,24 +146,6 @@ const roleBg: Record<string, string> = {
   Centrocampista: "bg-blue-100 dark:bg-brand-green/10 text-blue-700 dark:text-brand-green border-blue-200 dark:border-brand-green/30 shadow-sm dark:shadow-theme",
   Attaccante: "bg-red-100 dark:bg-red-500/10 text-red-700 dark:text-red-500 border-red-200 dark:border-red-500/30 shadow-sm dark:shadow-[0_0_10px_rgba(239,68,68,0.1)]",
 };
-
-// ─── Componente StatCard ───────────────────────────────────────────────────────
-function StatCard({ icon: Icon, label, value, sub, color = "text-primary dark:text-brand-green" }: {
-  icon: React.ElementType;
-  label: string;
-  value: string | number;
-  sub?: string;
-  color?: string;
-}) {
-  return (
-    <div className="flex flex-col items-center justify-center gap-1 bg-card dark:bg-black/40 backdrop-blur-sm border border-border dark:border-brand-green/20 rounded-2xl p-4 text-center shadow-sm dark:shadow-themesoft hover:border-primary/50 dark:hover:border-brand-green/40 transition-all">
-      <Icon className={`h-5 w-5 ${color} mb-1 opacity-80`} />
-      <span className="text-[9px] font-black uppercase tracking-[0.1em] text-muted-foreground dark:text-white/30">{label}</span>
-      <span className={`text-2xl font-black text-foreground dark:text-white`}>{value}</span>
-      {sub && <span className="text-[8px] text-muted-foreground dark:text-white/40 font-black uppercase tracking-tighter">{sub}</span>}
-    </div>
-  );
-}
 
 // ─── Componente HeatMap presenza allenamenti ───────────────────────────────────
 function TrainingHeatmap({ records }: { records: TrainingRecord[] }) {
@@ -306,7 +261,7 @@ function computePlayerStats(
   isInjuredAtDate: (dateStr: string, injuries?: { startDate: string; endDate: string }[]) => boolean,
   /** Durata partita dalle Impostazioni: denominatore delle metriche per 90' */
   matchDurationSetting?: number | null,
-): { playerStats: PlayerDetailStats; matchRecords: MatchRecord[] } {
+): { playerStats: PlayerDetailStats; matchRecords: MatchRecord[]; benchmarks: PlayerStatsBenchmarks } {
   const avgMatchDuration = resolveMatchDuration(matchDurationSetting);
   const allStats = aggregationRepository.getPlayersAggregatedStatsFromContext(context);
   const pStats = allStats.find((s) => s.playerId === playerId);
@@ -321,9 +276,15 @@ function computePlayerStats(
   let subs = 0;
   let bench = 0;
   let notConvoked = 0;
+  let teamGoalsFor = 0;
+  let teamGoalsAgainst = 0;
 
   const completedMatches = context.matches.filter((m) => m.status === "completed");
   for (const match of completedMatches) {
+    if (match.result) {
+      teamGoalsFor += match.isHome ? match.result.home : match.result.away;
+      teamGoalsAgainst += match.isHome ? match.result.away : match.result.home;
+    }
     const details = context.matchesDetails[match.id];
     if (!details) continue;
     // Unica definizione di presenza: titolare o entrato. Essere in panchina
@@ -426,7 +387,51 @@ function computePlayerStats(
     return { match, status: "non_convocato", minutesPlayed: 0 };
   });
 
-  return { playerStats, matchRecords };
+  let maxGoals = 0;
+  let maxAssists = 0;
+  let maxYellowCards = 0;
+  let maxRedCards = 0;
+  let maxGoalsPer90 = 0;
+  let maxAssistsPer90 = 0;
+  let maxGaPer90 = 0;
+
+  for (const s of allStats) {
+    const g = s.stats.goals;
+    const a = s.stats.assists;
+    const y = s.stats.yellowCards ?? 0;
+    const r = s.stats.redCards ?? 0;
+    const mins = s.stats.appearances * s.stats.avgMinutes;
+    const ninety = mins > 0 ? mins / avgMatchDuration : 0;
+
+    if (g > maxGoals) maxGoals = g;
+    if (a > maxAssists) maxAssists = a;
+    if (y > maxYellowCards) maxYellowCards = y;
+    if (r > maxRedCards) maxRedCards = r;
+
+    if (ninety > 0) {
+      const g90 = Math.round((g / ninety) * 100) / 100;
+      const a90 = Math.round((a / ninety) * 100) / 100;
+      const ga90 = Math.round(((g + a) / ninety) * 100) / 100;
+      if (g90 > maxGoalsPer90) maxGoalsPer90 = g90;
+      if (a90 > maxAssistsPer90) maxAssistsPer90 = a90;
+      if (ga90 > maxGaPer90) maxGaPer90 = ga90;
+    }
+  }
+
+  const benchmarks: PlayerStatsBenchmarks = {
+    completedMatches: completedMatches.length,
+    teamGoalsFor,
+    teamGoalsAgainst,
+    maxGoals,
+    maxAssists,
+    maxYellowCards,
+    maxRedCards,
+    maxGoalsPer90,
+    maxAssistsPer90,
+    maxGaPer90,
+  };
+
+  return { playerStats, matchRecords, benchmarks };
 }
 
 // ─── Pagina principale ─────────────────────────────────────────────────────────
@@ -569,8 +574,27 @@ export default function PlayerDetailPage() {
 
   // Statistiche e heatmap partite ricalcolate sul contesto FILTRATO per tipo partita.
   // Il filtro agisce sui dati, non solo sull'etichetta della tab.
-  const { playerStats, matchRecords } = useMemo(() => {
-    if (!playerContext) return { playerStats: null, matchRecords: [] as MatchRecord[] };
+  const emptyBenchmarks: PlayerStatsBenchmarks = {
+    completedMatches: 0,
+    teamGoalsFor: 0,
+    teamGoalsAgainst: 0,
+    maxGoals: 0,
+    maxAssists: 0,
+    maxYellowCards: 0,
+    maxRedCards: 0,
+    maxGoalsPer90: 0,
+    maxAssistsPer90: 0,
+    maxGaPer90: 0,
+  };
+
+  const { playerStats, matchRecords, benchmarks } = useMemo(() => {
+    if (!playerContext) {
+      return {
+        playerStats: null,
+        matchRecords: [] as MatchRecord[],
+        benchmarks: emptyBenchmarks,
+      };
+    }
     const filtered = filterContextByType(playerContext, statsFilter);
     return computePlayerStats(filtered, playerId, player, isInjuredAtDate, defaultDuration);
   }, [playerContext, statsFilter, playerId, player, defaultDuration]);
@@ -721,87 +745,20 @@ export default function PlayerDetailPage() {
       />
 
       {/* Statistiche principali e avanzate */}
-      <div className="space-y-2">
-        {loadingData ? (
-          <div className="grid grid-cols-3 gap-2">
-            {[...Array(9)].map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-xl" />)}
-          </div>
-        ) : displayStats ? (
-          <>
-            {/* 1^ riga: Presenze totali, da titolare e da subentrato */}
-            <div className="grid grid-cols-3 gap-2">
-              <StatCard icon={Calendar} label="Presenze Totali" value={displayStats.appearances} />
-              <StatCard icon={User} label="Da Titolare" value={displayStats.starts} />
-              <StatCard icon={Zap} label="Da Subentrato" value={displayStats.subs} />
+      {loadingData ? (
+        <Card className="rounded-3xl bg-card dark:bg-black/40 border border-border dark:border-brand-green/20 overflow-hidden">
+          <CardContent className="p-5 sm:p-6 space-y-4">
+            <Skeleton className="h-5 w-28 bg-muted dark:bg-white/5" />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3">
+              {[...Array(8)].map((_, i) => (
+                <Skeleton key={i} className="h-10 w-full rounded-xl bg-muted dark:bg-white/5" />
+              ))}
             </div>
-
-            {/* 1b: panchina e non convocato. La panchina NON e' una presenza:
-                per questo sta fuori dai totali di sopra. */}
-            <div className="grid grid-cols-2 gap-2">
-              <StatCard
-                icon={User}
-                label="In Panchina"
-                value={displayStats.bench}
-                sub="non entrato"
-                color="text-orange-500"
-              />
-              <StatCard
-                icon={User}
-                label="Non Convocato"
-                value={displayStats.notConvoked}
-                sub="partite"
-                color="text-muted-foreground"
-              />
-            </div>
-
-            {/* 2^ riga: Gol, Assist, Gol ogni xx minuti */}
-            <div className="grid grid-cols-3 gap-2">
-              <StatCard icon={GiSoccerBall} label="Gol" value={displayStats.goals} />
-              <StatCard icon={GiSoccerKick} label="Assist" value={displayStats.assists} />
-              <StatCard 
-                icon={Clock} 
-                label="Un Gol Ogni..." 
-                value={displayStats.goals > 0 ? Math.round(displayStats.totalMinutes / displayStats.goals) : "---"} 
-                sub="minuti" 
-              />
-            </div>
-
-            {/* 3^ riga: minuti giocati totali, ammonizioni, espulsioni */}
-            <div className="grid grid-cols-3 gap-2">
-              <StatCard icon={Clock} label="Minuti Totali" value={displayStats.totalMinutes} sub="minuti" />
-              <StatCard icon={IoSquare} label="Ammonizioni" value={displayStats.yellowCards} color="text-yellow-400" />
-              <StatCard icon={IoSquare} label="Espulsioni" value={displayStats.redCards} color="text-red-600" />
-            </div>
-
-            {/* 4^ riga: gol fatti/subiti mentre è in campo */}
-            <div className="grid grid-cols-2 gap-2">
-              <StatCard icon={GiSoccerBall} label="Gol Fatti" value={displayStats.goalsScoredOnPitch} sub="in campo" color="text-primary dark:text-brand-green" />
-              <StatCard icon={GiSoccerBall} label="Gol Subiti" value={displayStats.goalsConcededOnPitch} sub="in campo" color="text-rose-500" />
-            </div>
-
-            {/* 5^ riga: efficienza per partita piena. Il "90'" segue la
-                durata reale impostata in Gestione Squadra, non e' fisso. */}
-            <div className="grid grid-cols-3 gap-2">
-              <StatCard icon={Clock} label="Minuti / Presenza" value={displayStats.minutesPerAppearance} sub="media" />
-              <StatCard icon={GiSoccerBall} label={`Gol / ${displayStats.matchDuration}'`} value={displayStats.goalsPer90} sub="media" color="text-primary dark:text-brand-green" />
-              <StatCard icon={GiSoccerKick} label={`Assist / ${displayStats.matchDuration}'`} value={displayStats.assistsPer90} sub="media" />
-            </div>
-            <div className="grid grid-cols-3 gap-2">
-              <StatCard icon={Target} label={`G+A / ${displayStats.matchDuration}'`} value={displayStats.gaPer90} sub="media" color="text-primary dark:text-brand-green" />
-            </div>
-
-            {/* 6^ riga: presenze allenamento (da trainingRecords già caricati) */}
-            <div className="grid grid-cols-1 gap-2">
-              <StatCard
-                icon={CalendarCheck}
-                label="Presenze Allenamento"
-                value={displayStats.trainingAttendanceRate != null ? `${displayStats.trainingAttendanceRate}%` : "---"}
-                sub="su sessioni valutate"
-              />
-            </div>
-          </>
-        ) : null}
-      </div>
+          </CardContent>
+        </Card>
+      ) : displayStats ? (
+        <PlayerStatsSummary stats={displayStats} benchmarks={benchmarks} />
+      ) : null}
 
       {/* Grafici rendimento */}
       <div className="grid md:grid-cols-2 gap-4">
