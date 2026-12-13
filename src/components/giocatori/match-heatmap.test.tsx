@@ -118,4 +118,46 @@ describe("MatchHeatmap", () => {
     fireEvent.click(dot);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
+
+  it("renders compact personal results bar and opens popover with V/N/P counts and percentages", () => {
+    render(
+      <MatchHeatmap
+        records={sampleRecords}
+        personalResults={{ wins: 6, draws: 2, losses: 2 }}
+      />,
+    );
+
+    const barButton = screen.getByRole("button", {
+      name: "Risultati personali: V 6 (60%), N 2 (20%), P 2 (20%)",
+    });
+    expect(screen.getByText("V 60%")).toBeInTheDocument();
+    expect(screen.getByText("N 20%")).toBeInTheDocument();
+    expect(screen.getByText("P 20%")).toBeInTheDocument();
+
+    fireEvent.click(barButton);
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveTextContent("10 partite");
+    expect(dialog).toHaveTextContent("V: 6 (60%)");
+    expect(dialog).toHaveTextContent("N: 2 (20%)");
+    expect(dialog).toHaveTextContent("P: 2 (20%)");
+  });
+
+  it("handles zero personal results cleanly without NaN", () => {
+    render(
+      <MatchHeatmap
+        records={sampleRecords}
+        personalResults={{ wins: 0, draws: 0, losses: 0 }}
+      />,
+    );
+
+    const barButton = screen.getByRole("button", {
+      name: "Risultati personali: V 0 (0%), N 0 (0%), P 0 (0%)",
+    });
+    fireEvent.click(barButton);
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveTextContent("0 partite");
+    expect(dialog).toHaveTextContent("V: 0 (0%)");
+    expect(dialog).toHaveTextContent("N: 0 (0%)");
+    expect(dialog).toHaveTextContent("P: 0 (0%)");
+  });
 });

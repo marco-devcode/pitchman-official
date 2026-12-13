@@ -3,8 +3,7 @@
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import dynamic from "next/dynamic";
-import { ArrowLeft, User, Sword, Calendar, TrendingUp, ArrowRightLeft } from "lucide-react";
+import { ArrowLeft, User, Sword, Calendar, ArrowRightLeft } from "lucide-react";
 
 import { usePlayersStore } from "@/store/usePlayersStore";
 import { useSeasonsStore } from "@/store/useSeasonsStore";
@@ -12,7 +11,6 @@ import { useStatsStore } from "@/store/useStatsStore";
 import { useTrainingStore } from "@/store/useTrainingStore";
 import { PhysicalTab } from "@/components/allenamento/physical-tab";
 import { useAuthStore } from "@/store/useAuthStore";
-import { useThemeStore } from "@/store/useThemeStore";
 import { aggregationRepository, type SeasonDataContext } from "@/lib/repositories/aggregation-repository";
 import { trainingRepository } from "@/lib/repositories/training-repository";
 import { filterContextByType, type FilterType } from "@/lib/aggregators/filter";
@@ -34,98 +32,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
-import { useThemeChartPalette } from "@/lib/design-tokens";
 import { computeOnPitchGoals } from "@/lib/on-pitch";
-
-// ─── Helper colori chart adattivi ─────────────────────────────────────────────
-/**
- * I colori dei grafici di questa pagina.
- *
- * Era una copia locale con il verde neon scritto a mano, che non seguiva i
- * colori scelti dall'utente: con un tema viola i grafici restavano verdi.
- * Ora legge i due colori dal tema.
- */
-function useChartColors() {
-  // Un solo posto legge i colori del tema, e li rilette quando l'utente li
-  // cambia. La copia locale chiamava `readThemeChartPalette` dentro
-  // `useMemo([isDark])`, quindi i grafici restavano indietro: `isDark` non
-  // cambia quando cambiano i due colori.
-  return useThemeChartPalette();
-}
-
-// ─── Tipi grafici ─────────────────────────────────────────────────────────────
-interface RadarData {
-  subject: string;
-  score: number;
-  rawValue: number;
-}
-
-interface BarData {
-  name: string;
-  value: number;
-  color: string;
-}
-
-interface ChartColors {
-  primary: string;
-  primaryFill: string;
-  grid: string;
-  tick: string;
-  tooltipBg: string;
-  tooltipBorder: string;
-  tooltipColor: string;
-  cursorFill: string;
-}
-
-// Lazy-load grafici per ottimizzare LCP
-const RadarChart = dynamic<{ data: RadarData[]; colors: ChartColors }>(
-  () => import("recharts").then((mod) => {
-    const { RadarChart: RC, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, ResponsiveContainer, Tooltip } = mod;
-    const Chart = ({ data, colors }: { data: RadarData[]; colors: ChartColors }) => (
-      <ResponsiveContainer width="100%" height={240}>
-        <RC data={data} margin={{ top: 10, right: 20, bottom: 10, left: 20 }}>
-          <PolarGrid stroke={colors.grid} />
-          <PolarAngleAxis dataKey="subject" tick={{ fontSize: 10, fill: colors.tick, fontWeight: 900 }} />
-          <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
-          <Radar dataKey="score" stroke={colors.primary} fill={colors.primary} fillOpacity={0.15} strokeWidth={2} />
-          <Tooltip
-            contentStyle={{ backgroundColor: colors.tooltipBg, border: `1px solid ${colors.tooltipBorder}`, borderRadius: 16, fontSize: 11, color: colors.tooltipColor }}
-            itemStyle={{ color: colors.tooltipColor }}
-            formatter={(val: number, name: string, props: any) => [props.payload.rawValue, ""]}
-          />
-        </RC>
-      </ResponsiveContainer>
-    );
-    return { default: Chart };
-  }),
-  { ssr: false, loading: () => <Skeleton className="h-60 w-full" /> }
-);
-
-const BarChartComponent = dynamic<{ data: BarData[]; colors: ChartColors }>(
-  () => import("recharts").then((mod) => {
-    const { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } = mod;
-    const Chart = ({ data, colors }: { data: BarData[]; colors: ChartColors }) => (
-      <ResponsiveContainer width="100%" height={160}>
-        <BarChart data={data} barSize={28}>
-          <XAxis dataKey="name" tick={{ fontSize: 9, fill: colors.tick, fontWeight: 900 }} axisLine={false} tickLine={false} />
-          <YAxis tick={{ fontSize: 9, fill: colors.tick }} axisLine={false} tickLine={false} allowDecimals={false} />
-          <Tooltip
-            contentStyle={{ backgroundColor: colors.tooltipBg, border: `1px solid ${colors.tooltipBorder}`, borderRadius: 16, fontSize: 11, color: colors.tooltipColor }}
-            itemStyle={{ color: colors.tooltipColor }}
-            cursor={{ fill: colors.cursorFill }}
-          />
-          <Bar dataKey="value" radius={[6, 6, 0, 0]}>
-            {data.map((entry, index) => (
-              <Cell key={`cell-${index}`} fill={entry.color} />
-            ))}
-          </Bar>
-        </BarChart>
-      </ResponsiveContainer>
-    );
-    return { default: Chart };
-  }),
-  { ssr: false, loading: () => <Skeleton className="h-40 w-full" /> }
-);
 
 // ─── Tipi interni ─────────────────────────────────────────────────────────────
 interface TrainingRecord {
@@ -443,7 +350,6 @@ export default function PlayerDetailPage() {
   const { players, fetchAll: fetchPlayers } = usePlayersStore();
   const { activeSeason, fetchAll: fetchSeasons } = useSeasonsStore();
   const { user } = useAuthStore();
-  const chartColors = useChartColors();
 
   const initialStatsState = useStatsStore.getState();
   const initialContext =
@@ -599,33 +505,6 @@ export default function PlayerDetailPage() {
     return computePlayerStats(filtered, playerId, player, isInjuredAtDate, defaultDuration);
   }, [playerContext, statsFilter, playerId, player, defaultDuration]);
 
-  const radarData = useMemo(() => {
-    if (!playerStats) return [];
-    const maxApps = Math.max(playerStats.appearances, 1);
-    const maxGoals = Math.max(playerStats.goals, 10);
-    const maxAssists = Math.max(playerStats.assists, 10);
-    const maxWins = maxApps;
-    // Scala del radar = durata REALE media delle partite, non 90 fisso
-    const maxMins = playerStats.matchDuration;
-
-    return [
-      { subject: "Presenze", score: (playerStats.appearances / maxApps) * 100, rawValue: playerStats.appearances },
-      { subject: "Gol", score: (playerStats.goals / maxGoals) * 100, rawValue: playerStats.goals },
-      { subject: "Assist", score: (playerStats.assists / maxAssists) * 100, rawValue: playerStats.assists },
-      { subject: "Vittorie", score: (playerStats.wins / maxWins) * 100, rawValue: playerStats.wins },
-      { subject: "Min/Medi", score: (playerStats.avgMinutes / maxMins) * 100, rawValue: playerStats.avgMinutes },
-    ];
-  }, [playerStats]);
-
-  const barData = useMemo(() => {
-    if (!playerStats) return [];
-    return [
-      { name: "Vittorie", value: playerStats.wins, color: chartColors.primary },
-      { name: "Pareggi", value: playerStats.draws, color: chartColors.muted },
-      { name: "Sconfitte", value: playerStats.losses, color: "#ef4444" },
-    ];
-  }, [playerStats, chartColors]);
-
   // Presenze allenamento %: (presente + ritardo) / sessioni valutate (esclusi infortunati)
   const trainingRate = useMemo(() => {
     if (!trainingRecords.length) return null;
@@ -760,40 +639,6 @@ export default function PlayerDetailPage() {
         <PlayerStatsSummary stats={displayStats} benchmarks={benchmarks} />
       ) : null}
 
-      {/* Grafici rendimento */}
-      <div className="grid md:grid-cols-2 gap-4">
-        {/* Radar */}
-        <Card className="rounded-3xl bg-card dark:bg-black/40 backdrop-blur-sm border-border dark:border-brand-green/20 shadow-sm dark:shadow-themesoft overflow-hidden">
-          <CardHeader className="pb-0 px-6 pt-6">
-            <CardTitle className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground dark:text-white/30 flex items-center gap-2">
-              <TrendingUp className="h-3.5 w-3.5 text-primary dark:text-brand-green" /> Profilo Tecnico
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pt-2 px-6">
-            {loadingData ? <Skeleton className="h-60 w-full bg-muted dark:bg-white/5" /> : <RadarChart data={radarData} colors={chartColors} />}
-          </CardContent>
-        </Card>
-
-        {/* Barchart W/D/L */}
-        <Card className="rounded-3xl bg-card dark:bg-black/40 backdrop-blur-sm border-border dark:border-brand-green/20 shadow-sm dark:shadow-themesoft overflow-hidden">
-          <CardHeader className="pb-0 px-6 pt-6">
-            <CardTitle className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground dark:text-white/30 flex items-center gap-2">
-              <Sword className="h-3.5 w-3.5 text-primary dark:text-brand-green" /> Risultati Personali
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="pt-4 px-6 pb-6">
-            {loadingData ? <Skeleton className="h-40 w-full bg-muted dark:bg-white/5" /> : (
-              <>
-                <BarChartComponent data={barData} colors={chartColors} />
-                <p className="text-[9px] text-center text-muted-foreground dark:text-white/20 mt-2 font-black uppercase tracking-widest">
-                  Partite giocate: <strong className="text-foreground dark:text-white/60">{playerStats?.appearances ?? 0}</strong> · Minuti totali: <strong className="text-foreground dark:text-white/60">{playerStats?.totalMinutes ?? 0}'</strong>
-                </p>
-              </>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-
       {/* Heatmap presenze */}
       <div className="grid md:grid-cols-2 gap-4">
         <Card className="rounded-3xl bg-card dark:bg-black/40 backdrop-blur-sm border border-border dark:border-brand-green/20 shadow-sm dark:shadow-themesoft overflow-hidden">
@@ -809,7 +654,18 @@ export default function PlayerDetailPage() {
                 <Skeleton className="h-16 w-full bg-muted dark:bg-white/5" />
               </div>
             ) : (
-              <MatchHeatmap records={matchRecords} />
+              <MatchHeatmap
+                records={matchRecords}
+                personalResults={
+                  playerStats
+                    ? {
+                        wins: playerStats.wins,
+                        draws: playerStats.draws,
+                        losses: playerStats.losses,
+                      }
+                    : undefined
+                }
+              />
             )}
           </CardContent>
         </Card>

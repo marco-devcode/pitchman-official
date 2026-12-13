@@ -20,6 +20,12 @@ export interface MatchRecord {
   minutesPlayed: number;
 }
 
+export interface PersonalResultsSummary {
+  wins: number;
+  draws: number;
+  losses: number;
+}
+
 const statusColor: Record<MatchPresenceStatus, string> = {
   titolare: "bg-emerald-500",
   entrato: "bg-amber-400",
@@ -67,7 +73,101 @@ function formatMatchShortDate(dateStr: string): string {
   }
 }
 
-export function MatchHeatmap({ records }: { records: MatchRecord[] }) {
+function PersonalResultsBar({ results }: { results: PersonalResultsSummary }) {
+  const wins = Math.max(0, results.wins);
+  const draws = Math.max(0, results.draws);
+  const losses = Math.max(0, results.losses);
+  const total = wins + draws + losses;
+  const winPct = total > 0 ? Math.round((wins / total) * 100) : 0;
+  const drawPct = total > 0 ? Math.round((draws / total) * 100) : 0;
+  const lossPct = total > 0 ? Math.round((losses / total) * 100) : 0;
+
+  return (
+    <div className="space-y-2">
+      <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground dark:text-white/30">
+        Risultati Personali
+      </p>
+      <Popover>
+        <PopoverTrigger asChild>
+          <button
+            type="button"
+            aria-label={`Risultati personali: V ${wins} (${winPct}%), N ${draws} (${drawPct}%), P ${losses} (${lossPct}%)`}
+            className="group w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary dark:focus-visible:ring-brand-green rounded-full cursor-pointer"
+          >
+            <div className="h-3 w-full rounded-full overflow-hidden flex bg-muted dark:bg-black/40 border border-border dark:border-white/10 transition-opacity group-hover:opacity-90">
+              {total > 0 && wins > 0 ? (
+                <div
+                  className="h-full bg-emerald-500 dark:bg-brand-green transition-all duration-500"
+                  style={{ flexGrow: wins }}
+                />
+              ) : null}
+              {total > 0 && draws > 0 ? (
+                <div
+                  className="h-full bg-slate-400 dark:bg-slate-500 transition-all duration-500"
+                  style={{ flexGrow: draws }}
+                />
+              ) : null}
+              {total > 0 && losses > 0 ? (
+                <div
+                  className="h-full bg-rose-500 transition-all duration-500"
+                  style={{ flexGrow: losses }}
+                />
+              ) : null}
+            </div>
+          </button>
+        </PopoverTrigger>
+        <PopoverContent
+          side="top"
+          align="end"
+          sideOffset={8}
+          className="w-auto min-w-[175px] rounded-2xl border border-black/10 dark:border-white/10 bg-white/95 dark:bg-black/95 backdrop-blur-sm px-3.5 py-2.5 text-[11px] shadow-xl"
+        >
+          <div className="flex items-center justify-between gap-4 border-b border-black/10 dark:border-white/10 pb-1.5 mb-2">
+            <p className="text-[10px] font-black uppercase tracking-widest text-black/50 dark:text-white/50">
+              Risultati personali
+            </p>
+            <span className="text-[9px] font-black uppercase text-black/40 dark:text-white/40 tabular-nums">
+              {total} {total === 1 ? "partita" : "partite"}
+            </span>
+          </div>
+          <div className="space-y-1.5 text-xs font-black tabular-nums">
+            <div className="flex items-center gap-2">
+              <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 dark:bg-brand-green shrink-0" />
+              <span className="text-emerald-600 dark:text-brand-green">
+                V: {wins} ({winPct}%)
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="h-2.5 w-2.5 rounded-full bg-slate-400 dark:bg-slate-500 shrink-0" />
+              <span className="text-slate-600 dark:text-slate-300">
+                N: {draws} ({drawPct}%)
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="h-2.5 w-2.5 rounded-full bg-rose-500 shrink-0" />
+              <span className="text-rose-500">
+                P: {losses} ({lossPct}%)
+              </span>
+            </div>
+          </div>
+        </PopoverContent>
+      </Popover>
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[9px] font-black uppercase tracking-wider tabular-nums">
+        <span className="text-emerald-600 dark:text-brand-green">V {winPct}%</span>
+        <span className="text-slate-500 dark:text-slate-400">N {drawPct}%</span>
+        <span className="text-rose-500">P {lossPct}%</span>
+      </div>
+    </div>
+  );
+}
+
+export function MatchHeatmap({
+  records,
+  personalResults,
+}: {
+  records: MatchRecord[];
+  personalResults?: PersonalResultsSummary;
+}) {
   const [openMatchId, setOpenMatchId] = useState<string | null>(null);
 
   if (records.length === 0) {
@@ -84,8 +184,8 @@ export function MatchHeatmap({ records }: { records: MatchRecord[] }) {
   const matchDisputati = records.filter((r) => r.status !== "da_giocare").length;
   const pct = matchDisputati > 0 ? Math.round((presenze / matchDisputati) * 100) : 0;
 
-  return (
-    <div className="space-y-3">
+  const heatmapContent = (
+    <div className="space-y-3 min-w-0">
       {/* Progress bar */}
       <div className="flex items-center gap-3">
         <div className="flex-1 bg-muted dark:bg-black/40 rounded-full h-2.5 overflow-hidden border border-border dark:border-white/5">
@@ -194,6 +294,17 @@ export function MatchHeatmap({ records }: { records: MatchRecord[] }) {
             </div>
           );
         })}
+      </div>
+    </div>
+  );
+
+  if (!personalResults) return heatmapContent;
+
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-[1fr_minmax(150px,0.75fr)] gap-4 items-start">
+      {heatmapContent}
+      <div className="sm:border-l sm:border-border/60 sm:dark:border-white/10 sm:pl-4 space-y-2">
+        <PersonalResultsBar results={personalResults} />
       </div>
     </div>
   );
