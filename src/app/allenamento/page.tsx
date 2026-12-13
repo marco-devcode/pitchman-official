@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, Plus, PlusCircle, Trash2, Loader2, Eraser, ClipboardCheck, Target, Users, Filter, CalendarRange, Archive, Clock, UserX } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, PlusCircle, Trash2, Loader2, Eraser, ClipboardCheck, Target, Users, Filter, CalendarRange, Archive, Clock, UserX, Pencil } from "lucide-react";
 import { PiTrafficCone } from "react-icons/pi";
 import { useTrainingStore } from "@/store/useTrainingStore";
 import { useSettingsStore } from "@/store/useSettingsStore";
@@ -168,100 +168,97 @@ export default function AllenamentoPage() {
   }
 
   return (
-    <div className="w-full space-y-6 pb-20">
+    <div className="w-full space-y-2.5 pb-20">
       {!hasPageError && (
         <div className="w-full px-1">
-          <div className="flex flex-col gap-2 w-full">
-            {/* Riga 1 - Azioni principali con gerarchia visiva */}
-            <div className="grid grid-cols-4 gap-2 w-full">
-              <Button
-                variant="ghost"
-                className="w-full rounded-xl px-0 h-10 bg-card dark:bg-white/[0.04] border border-border dark:border-white/10 hover:bg-muted dark:hover:bg-white/[0.08] flex flex-col sm:flex-row items-center justify-center gap-1 group transition-all active:scale-95"
+          <div className="flex flex-col gap-1.5 w-full">
+            {/* Riga 1 - Azioni principali uniformi e compatte */}
+            <div className="grid grid-cols-4 gap-1.5 w-full">
+              <button
+                type="button"
+                className="w-full h-11 rounded-xl px-1 py-1 bg-card dark:bg-black/60 border border-primary/35 dark:border-brand-green/40 text-foreground dark:text-white hover:bg-muted dark:hover:bg-white/[0.06] flex flex-col items-center justify-center gap-0.5 transition-all active:scale-95"
                 onClick={() => setIsStatsOpen(true)}
               >
-                <ClipboardCheck className="h-4 w-4 text-primary dark:text-brand-green group-hover:scale-110 transition-transform" />
-                <span className="text-[8px] sm:text-[9px] font-black uppercase tracking-tighter text-muted-foreground group-hover:text-foreground transition-colors">Report</span>
-              </Button>
+                <ClipboardCheck className="h-3.5 w-3.5 text-primary dark:text-brand-green shrink-0" />
+                <span className="text-[9px] font-black uppercase tracking-tight leading-none truncate max-w-full">Report</span>
+              </button>
 
-              <Button
-                className="w-full rounded-xl px-0 h-10 bg-primary dark:bg-brand-green border border-transparent text-white dark:text-black hover:opacity-90 flex flex-col sm:flex-row items-center justify-center gap-1 group transition-all active:scale-95 shadow-sm dark:shadow-theme"
+              <button
+                type="button"
+                className="w-full h-11 rounded-xl px-1 py-1 bg-card dark:bg-black/60 border border-primary/35 dark:border-brand-green/40 text-foreground dark:text-white hover:bg-muted dark:hover:bg-white/[0.06] flex flex-col items-center justify-center gap-0.5 transition-all active:scale-95"
                 onClick={() => setIsGeneratorOpen(true)}
               >
-                <PlusCircle className="h-4 w-4 group-hover:scale-110 transition-transform" />
-                <span className="text-[8px] sm:text-[9px] font-black uppercase tracking-tighter">Genera</span>
-              </Button>
+                <PlusCircle className="h-3.5 w-3.5 text-primary dark:text-brand-green shrink-0" />
+                <span className="text-[9px] font-black uppercase tracking-tight leading-none truncate max-w-full">Genera</span>
+              </button>
 
-              <Button
-                variant="ghost"
-                className="w-full rounded-xl px-0 h-10 bg-card dark:bg-white/[0.04] border border-border dark:border-white/10 hover:bg-muted dark:hover:bg-white/[0.08] flex flex-col sm:flex-row items-center justify-center gap-1 group transition-all active:scale-95"
+              <button
+                type="button"
+                className="w-full h-11 rounded-xl px-1 py-1 bg-card dark:bg-black/60 border border-primary/35 dark:border-brand-green/40 text-foreground dark:text-white hover:bg-muted dark:hover:bg-white/[0.06] flex flex-col items-center justify-center gap-0.5 transition-all active:scale-95"
                 onClick={() => setIsArchiveOpen(true)}
               >
-                <Archive className="h-4 w-4 text-primary dark:text-brand-green group-hover:scale-110 transition-transform" />
-                <span className="text-[8px] sm:text-[9px] font-black uppercase tracking-tighter text-muted-foreground group-hover:text-foreground transition-colors">Archivio</span>
-              </Button>
+                <Archive className="h-3.5 w-3.5 text-primary dark:text-brand-green shrink-0" />
+                <span className="text-[9px] font-black uppercase tracking-tight leading-none truncate max-w-full">Archivio</span>
+              </button>
 
-              <Button
-                variant="ghost"
+              <button
+                type="button"
                 aria-pressed={isDeleteMode}
                 className={cn(
-                  "w-full rounded-xl px-0 h-10 border flex flex-col sm:flex-row items-center justify-center gap-1 group transition-all active:scale-95",
+                  "w-full h-11 rounded-xl px-1 py-1 border flex flex-col items-center justify-center gap-0.5 transition-all active:scale-95",
                   isDeleteMode
-                    ? "bg-rose-500/15 border-rose-500/50 text-rose-500"
-                    : "bg-card dark:bg-white/[0.02] border-border dark:border-white/10 text-muted-foreground hover:text-rose-500 hover:border-rose-500/40 hover:bg-rose-500/5"
+                    ? "bg-primary/15 dark:bg-brand-green/15 border-primary dark:border-brand-green text-primary dark:text-brand-green"
+                    : "bg-card dark:bg-black/60 border-primary/35 dark:border-brand-green/40 text-foreground dark:text-white hover:bg-muted dark:hover:bg-white/[0.06]"
                 )}
                 onClick={() => setIsDeleteMode((prev) => !prev)}
               >
-                <Trash2 className="h-4 w-4 group-hover:scale-110 transition-transform" />
-                <span className="text-[8px] sm:text-[9px] font-black uppercase tracking-tighter">
-                  {isDeleteMode ? "Fine" : "Elimina"}
+                <Pencil className="h-3.5 w-3.5 text-primary dark:text-brand-green shrink-0" />
+                <span className="text-[9px] font-black uppercase tracking-tight leading-none truncate max-w-full">
+                  {isDeleteMode ? "Fine" : "Modifica"}
                 </span>
-              </Button>
+              </button>
             </div>
 
             {/* Riga 2 - Navigazione rapida Esercizi + Test */}
-            <div className="grid grid-cols-2 gap-2 w-full">
-              <Button
-                variant="ghost"
-                className="w-full rounded-xl px-3 h-10 bg-card dark:bg-black/50 border border-border dark:border-white/10 hover:border-primary/40 dark:hover:border-brand-green/40 hover:bg-muted/50 dark:hover:bg-white/[0.04] flex items-center justify-between gap-2 group transition-all active:scale-95"
+            <div className="grid grid-cols-2 gap-1.5 w-full">
+              <button
+                type="button"
+                className="w-full rounded-xl px-2.5 h-9 bg-card dark:bg-black/60 border border-primary/35 dark:border-brand-green/40 hover:bg-muted/50 dark:hover:bg-white/[0.06] flex items-center justify-between gap-2 group transition-all active:scale-95"
                 onClick={() => router.push('/allenamento/libreria')}
               >
-                <span className="flex items-center gap-2">
-                  <span className="h-6 w-6 rounded-lg bg-primary/10 dark:bg-brand-green/10 flex items-center justify-center">
-                    <PiTrafficCone className="h-3.5 w-3.5 text-primary dark:text-brand-green" />
-                  </span>
-                  <span className="text-[10px] font-black uppercase tracking-wider text-foreground dark:text-white">Esercizi</span>
+                <span className="flex items-center gap-2 min-w-0">
+                  <PiTrafficCone className="h-3.5 w-3.5 text-primary dark:text-brand-green shrink-0" />
+                  <span className="text-[10px] font-black uppercase tracking-wider text-foreground dark:text-white truncate">Esercizi</span>
                 </span>
-                <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50 group-hover:translate-x-0.5 transition-transform" />
-              </Button>
+                <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50 group-hover:translate-x-0.5 transition-transform shrink-0" />
+              </button>
 
-              <Button
-                variant="ghost"
-                className="w-full rounded-xl px-3 h-10 bg-card dark:bg-black/50 border border-border dark:border-white/10 hover:border-primary/40 dark:hover:border-brand-green/40 hover:bg-muted/50 dark:hover:bg-white/[0.04] flex items-center justify-between gap-2 group transition-all active:scale-95"
+              <button
+                type="button"
+                className="w-full rounded-xl px-2.5 h-9 bg-card dark:bg-black/60 border border-primary/35 dark:border-brand-green/40 hover:bg-muted/50 dark:hover:bg-white/[0.06] flex items-center justify-between gap-2 group transition-all active:scale-95"
                 onClick={() => router.push('/allenamento/test')}
               >
-                <span className="flex items-center gap-2">
-                  <span className="h-6 w-6 rounded-lg bg-primary/10 dark:bg-brand-green/10 flex items-center justify-center">
-                    <Target className="h-3.5 w-3.5 text-primary dark:text-brand-green" />
-                  </span>
-                  <span className="text-[10px] font-black uppercase tracking-wider text-foreground dark:text-white">Test</span>
+                <span className="flex items-center gap-2 min-w-0">
+                  <Target className="h-3.5 w-3.5 text-primary dark:text-brand-green shrink-0" />
+                  <span className="text-[10px] font-black uppercase tracking-wider text-foreground dark:text-white truncate">Test</span>
                 </span>
-                <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50 group-hover:translate-x-0.5 transition-transform" />
-              </Button>
+                <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50 group-hover:translate-x-0.5 transition-transform shrink-0" />
+              </button>
             </div>
 
             {isDeleteMode && (
-              <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-rose-500/5 border border-rose-500/25">
-                <span className="text-[10px] font-black uppercase tracking-widest text-rose-500 px-1">
-                  Modalità elimina
+              <div className="flex flex-wrap items-center justify-between gap-1.5 p-2 rounded-xl bg-rose-500/5 border border-rose-500/25">
+                <span className="text-[9px] font-black uppercase tracking-widest text-rose-500 px-1">
+                  Modalità modifica
                 </span>
-                <div className="flex flex-wrap items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1">
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     disabled={weekSessions.length === 0}
                     onClick={() => setIsClearWeekOpen(true)}
-                    className="h-7 px-2.5 text-[9px] font-black uppercase rounded-lg border-border dark:border-white/10 text-foreground dark:text-white"
+                    className="h-7 px-2 text-[9px] font-black uppercase rounded-lg border-border dark:border-white/10 text-foreground dark:text-white"
                   >
                     <Eraser className="h-3 w-3 mr-1 text-primary dark:text-brand-green" />
                     Elimina Settimana
@@ -272,7 +269,7 @@ export default function AllenamentoPage() {
                     size="sm"
                     disabled={sessions.length === 0}
                     onClick={() => setIsClearAllOpen(true)}
-                    className="h-7 px-2.5 text-[9px] font-black uppercase rounded-lg border-rose-500/40 text-rose-500 hover:bg-rose-500 hover:text-white"
+                    className="h-7 px-2 text-[9px] font-black uppercase rounded-lg border-rose-500/40 text-rose-500 hover:bg-rose-500 hover:text-white"
                   >
                     <Trash2 className="h-3 w-3 mr-1" />
                     Elimina Tutto
@@ -305,27 +302,27 @@ export default function AllenamentoPage() {
           />
         </div>
       ) : (
-        <div className="w-full px-1 space-y-6">
-          <div className="flex items-center justify-between border-b border-white/5 pb-4">
+        <div className="w-full px-1 space-y-2">
+          <div className="flex items-center justify-between border-b border-border/60 dark:border-white/10 pb-1.5">
             <Button
               variant="ghost"
               size="icon"
               onClick={prevWeek}
-              className="h-10 w-10 text-foreground/50 dark:text-white/50 hover:bg-primary/10 dark:hover:bg-brand-green/10 hover:text-primary dark:hover:text-brand-green rounded-xl transition-all"
+              className="h-8 w-8 text-foreground/60 dark:text-white/60 hover:bg-primary/10 dark:hover:bg-brand-green/10 hover:text-primary dark:hover:text-brand-green rounded-lg transition-all"
             >
-              <ChevronLeft className="h-6 w-6" />
+              <ChevronLeft className="h-5 w-5" />
             </Button>
 
             <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
               <PopoverTrigger asChild>
-                <Button variant="ghost" className="flex flex-col items-center h-auto hover:bg-transparent px-2 transition-opacity active:opacity-70">
-                  <div className="flex items-center gap-1.5 translate-y-0.5">
-                    <CalendarRange className="h-3 w-3 text-primary/40 dark:text-brand-green/40" />
-                    <span className="text-[10px] font-black uppercase text-muted-foreground dark:text-muted-foreground/50 tracking-widest leading-tight">Settimana del</span>
+                <Button variant="ghost" className="flex flex-col items-center h-auto hover:bg-transparent px-1.5 py-0.5 leading-tight transition-opacity active:opacity-70">
+                  <div className="flex items-center gap-1">
+                    <CalendarRange className="h-2.5 w-2.5 text-primary/60 dark:text-brand-green/60" />
+                    <span className="text-[9px] font-black uppercase text-muted-foreground tracking-widest leading-none">Settimana del</span>
                   </div>
-                  <span className="text-sm font-black uppercase text-foreground tracking-tight mt-0.5">
+                  <span className="text-xs font-black uppercase text-foreground tracking-tight mt-0.5 leading-none">
                     {format(currentWeekStart, "dd MMM yyyy", { locale: it })}
-                    <span className="text-muted-foreground mx-1.5 opacity-50">-</span>
+                    <span className="text-muted-foreground mx-1 opacity-50">-</span>
                     {format(addDays(currentWeekStart, 6), "dd MMM yyyy", { locale: it })}
                   </span>
                 </Button>
@@ -361,16 +358,16 @@ export default function AllenamentoPage() {
               variant="ghost"
               size="icon"
               onClick={nextWeek}
-              className="h-10 w-10 text-foreground/50 dark:text-white/50 hover:bg-primary/10 dark:hover:bg-brand-green/10 hover:text-primary dark:hover:text-brand-green rounded-xl transition-all"
+              className="h-8 w-8 text-foreground/60 dark:text-white/60 hover:bg-primary/10 dark:hover:bg-brand-green/10 hover:text-primary dark:hover:text-brand-green rounded-lg transition-all"
             >
-              <ChevronRight className="h-6 w-6" />
+              <ChevronRight className="h-5 w-5" />
             </Button>
           </div>
 
           {/* Strip visiva (non interattiva) dei giorni di allenamento configurati nelle impostazioni */}
           <div
             aria-label="Giorni di allenamento configurati"
-            className="grid grid-cols-7 gap-1.5 pointer-events-none select-none"
+            className="grid grid-cols-7 gap-1 pointer-events-none select-none"
           >
             {WEEK_DAYS.map((day) => {
               const isTrainingDay = trainingDays?.includes(day.value);
@@ -378,7 +375,7 @@ export default function AllenamentoPage() {
                 <div
                   key={day.value}
                   className={cn(
-                    "h-7 rounded-lg flex items-center justify-center gap-1 text-[10px] font-black uppercase border",
+                    "h-5 rounded-md flex items-center justify-center gap-1 text-[9px] font-black uppercase border leading-none",
                     isTrainingDay
                       ? "bg-primary/15 dark:bg-brand-green/15 border-primary/40 dark:border-brand-green/50 text-primary dark:text-brand-green"
                       : "bg-muted/30 dark:bg-white/[0.03] border-transparent text-muted-foreground/40"
@@ -393,38 +390,38 @@ export default function AllenamentoPage() {
             })}
           </div>
 
-          <div className="w-full space-y-4">
+          <div className="w-full space-y-2">
             {weekSessions.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-12 px-4 text-center space-y-4 bg-muted/20 dark:bg-white/5 rounded-3xl border border-dashed border-border/50 dark:border-brand-green/10">
-                <div className="h-16 w-16 rounded-2xl bg-primary/10 dark:bg-brand-green/10 flex items-center justify-center">
-                  <CalendarRange className="h-8 w-8 text-primary dark:text-brand-green opacity-50" />
+              <div className="flex flex-col items-center justify-center py-8 px-4 text-center space-y-3 bg-muted/20 dark:bg-white/5 rounded-2xl border border-dashed border-border/50 dark:border-brand-green/10">
+                <div className="h-12 w-12 rounded-2xl bg-primary/10 dark:bg-brand-green/10 flex items-center justify-center">
+                  <CalendarRange className="h-6 w-6 text-primary dark:text-brand-green opacity-50" />
                 </div>
-                <div className="space-y-1">
+                <div className="space-y-0.5">
                   <h3 className="text-sm font-black uppercase tracking-wider text-foreground">Nessun allenamento</h3>
                   <p className="text-[11px] text-muted-foreground uppercase font-medium">Non ci sono sessioni programmate per questa settimana.</p>
                 </div>
                 <Button 
                   onClick={() => setIsGeneratorOpen(true)}
-                  className="rounded-xl h-9 bg-primary dark:bg-brand-green text-primary-foreground dark:text-black font-black uppercase text-[10px] tracking-widest px-6 hover:opacity-90 transition-all active:scale-95"
+                  className="rounded-xl h-8 bg-primary dark:bg-brand-green text-primary-foreground dark:text-black font-black uppercase text-[10px] tracking-widest px-5 hover:opacity-90 transition-all active:scale-95"
                 >
                   Genera ora
                 </Button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                 {weekSessions.map((session) => (
                   <Card 
                     key={session.id} 
-                    className="group overflow-hidden border-border/50 dark:border-white/10 bg-card dark:bg-black/40 hover:border-primary/30 dark:hover:border-brand-green/30 transition-all cursor-pointer active:scale-[0.98] rounded-3xl"
+                    className="group overflow-hidden border-border dark:border-white/10 bg-card dark:bg-black/60 hover:border-primary/40 dark:hover:border-brand-green/40 transition-all cursor-pointer active:scale-[0.99] rounded-2xl"
                     onClick={() => router.push(`/allenamento/${session.id}`)}
                   >
-                    <CardContent className="p-4">
-                      <div className="flex justify-between items-start mb-3">
-                        <div className="space-y-0.5">
-                          <div className="text-[10px] font-black uppercase text-primary dark:text-brand-green tracking-widest">
+                    <CardContent className="p-2.5 sm:p-3 space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="text-[9px] font-black uppercase text-primary dark:text-brand-green tracking-wider leading-none">
                             {format(session.date.includes('T') ? parseISO(session.date) : new Date(session.date), "EEEE d MMMM", { locale: it })}
                           </div>
-                          <h3 className="text-lg font-black uppercase tracking-tight text-foreground dark:text-white leading-tight">
+                          <h3 className="text-sm font-black uppercase tracking-tight text-foreground dark:text-white leading-tight truncate mt-0.5">
                             {session.focus || "Sessione di Allenamento"}
                           </h3>
                         </div>
@@ -433,31 +430,31 @@ export default function AllenamentoPage() {
                             variant="ghost"
                             size="icon"
                             aria-label="Elimina sessione"
-                            className="h-8 w-8 rounded-xl text-rose-500 bg-rose-500/10 hover:text-white hover:bg-rose-500 transition-all shrink-0"
+                            className="h-7 w-7 rounded-lg text-rose-500 bg-rose-500/10 hover:text-white hover:bg-rose-500 transition-all shrink-0"
                             onClick={(e) => {
                               e.stopPropagation();
                               setSessionToDelete(session.id);
                             }}
                           >
-                            <Trash2 className="h-4 w-4" />
+                            <Trash2 className="h-3.5 w-3.5" />
                           </Button>
                         )}
                       </div>
 
-                      <div className="space-y-2 mt-3 pt-3 border-t border-border/50 dark:border-white/5">
+                      <div className="space-y-1 pt-1.5 border-t border-border/50 dark:border-white/10">
                         <div className="flex items-center justify-between">
-                          <span className="text-[10px] font-black uppercase text-foreground tracking-widest">
+                          <span className="text-[9px] font-black uppercase text-foreground tracking-wider">
                             {(() => {
                               const att = (session.attendances as Array<{ status: string }> | undefined) || [];
                               const present = att.filter(a => a.status === 'presente' || a.status === 'ritardo').length;
                               return `${present} / ${players.length} ATLETI`;
                             })()}
                           </span>
-                          <span className="text-[10px] font-black uppercase text-primary dark:text-brand-green tracking-widest">
+                          <span className="text-[9px] font-black uppercase text-primary dark:text-brand-green tracking-wider">
                             {session.exercises?.length || 0} ESERCIZI
                           </span>
                         </div>
-                        <div className="h-2 w-full bg-muted dark:bg-zinc-900 rounded-full overflow-hidden border border-border/30 dark:border-brand-green/10 relative">
+                        <div className="h-1.5 w-full bg-muted dark:bg-zinc-900 rounded-full overflow-hidden border border-border/30 dark:border-brand-green/10 relative">
                           {(() => {
                             const att = (session.attendances as Array<{ status: string }> | undefined) || [];
                             const present = att.filter(a => a.status === 'presente' || a.status === 'ritardo').length;

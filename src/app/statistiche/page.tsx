@@ -2,6 +2,9 @@
 
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState } from "@/components/ui/error-state";
@@ -45,6 +48,7 @@ const PlayerLeaderboard = dynamic(
 );
 
 export default function StatistichePage() {
+  const router = useRouter();
   const { activeSeason, error: seasonsError, fetchAll: fetchSeasons } = useSeasonsStore();
   const {
     loading,
@@ -97,8 +101,32 @@ export default function StatistichePage() {
   }
 
   return (
-    <div className="space-y-4">
-      {/* Top filter: 4 tabs for match type */}
+    <div className="space-y-3 pb-24">
+      {/* Compact top header (Statistiche resta assente dalla bottom-nav mobile) */}
+      <div className="flex items-center justify-between gap-2 pt-1">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => router.push('/')}
+            className="h-8 px-2 rounded-xl text-muted-foreground hover:text-foreground flex items-center gap-1 font-black uppercase text-[10px] tracking-widest"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            <span>Dashboard</span>
+          </Button>
+          <span className="text-muted-foreground/30">/</span>
+          <h1 className="text-xs font-black uppercase tracking-widest text-foreground dark:text-white truncate">
+            Statistiche
+          </h1>
+        </div>
+        {activeSeason?.name && (
+          <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary/10 dark:bg-brand-green/15 text-primary dark:text-brand-green shrink-0">
+            {activeSeason.name}
+          </span>
+        )}
+      </div>
+
+      {/* Top filter: Totale / Campionato / Torneo / Amichevole */}
       <MatchTypeFilters
         context={detailedContext || undefined}
         loadingContext={loading || !detailedContext}
@@ -107,42 +135,44 @@ export default function StatistichePage() {
       />
 
       <Tabs value={activeMainTab} onValueChange={setActiveMainTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-4 mb-6 h-12 bg-muted dark:bg-black/40 border border-border dark:border-brand-green/20 p-1 rounded-2xl transition-colors">
-          <TabsTrigger value="record" className="text-[10px] font-black uppercase rounded-xl data-[state=active]:bg-background dark:data-[state=active]:bg-black data-[state=active]:text-primary dark:data-[state=active]:text-brand-green data-[state=active]:border data-[state=active]:border-primary/50 dark:data-[state=active]:border-brand-green data-[state=active]:shadow-sm dark:data-[state=active]:shadow-theme text-muted-foreground transition-all">Record</TabsTrigger>
-          <TabsTrigger value="leaderboard" className="text-[10px] font-black uppercase rounded-xl data-[state=active]:bg-background dark:data-[state=active]:bg-black data-[state=active]:text-primary dark:data-[state=active]:text-brand-green data-[state=active]:border data-[state=active]:border-primary/50 dark:data-[state=active]:border-brand-green data-[state=active]:shadow-sm dark:data-[state=active]:shadow-theme text-muted-foreground transition-all">Giocatori</TabsTrigger>
-          <TabsTrigger value="utilizzo" className="text-[10px] font-black uppercase rounded-xl data-[state=active]:bg-background dark:data-[state=active]:bg-black data-[state=active]:text-primary dark:data-[state=active]:text-brand-green data-[state=active]:border data-[state=active]:border-primary/50 dark:data-[state=active]:border-brand-green data-[state=active]:shadow-sm dark:data-[state=active]:shadow-theme text-muted-foreground transition-all">Utilizzo</TabsTrigger>
-          <TabsTrigger value="grafici" className="text-[10px] font-black uppercase rounded-xl data-[state=active]:bg-background dark:data-[state=active]:bg-black data-[state=active]:text-primary dark:data-[state=active]:text-brand-green data-[state=active]:border data-[state=active]:border-primary/50 dark:data-[state=active]:border-brand-green data-[state=active]:shadow-sm dark:data-[state=active]:shadow-theme text-muted-foreground transition-all">Grafici</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-4 h-10 bg-transparent border-b border-border dark:border-white/10 rounded-none p-0 mb-3">
+          <TabsTrigger value="record" className="h-10 text-[10px] font-black uppercase tracking-wider rounded-none bg-transparent border-b-2 border-transparent text-muted-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-primary dark:data-[state=active]:border-brand-green data-[state=active]:text-foreground dark:data-[state=active]:text-white transition-colors">Record</TabsTrigger>
+          <TabsTrigger value="leaderboard" className="h-10 text-[10px] font-black uppercase tracking-wider rounded-none bg-transparent border-b-2 border-transparent text-muted-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-primary dark:data-[state=active]:border-brand-green data-[state=active]:text-foreground dark:data-[state=active]:text-white transition-colors">Giocatori</TabsTrigger>
+          <TabsTrigger value="utilizzo" className="h-10 text-[10px] font-black uppercase tracking-wider rounded-none bg-transparent border-b-2 border-transparent text-muted-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-primary dark:data-[state=active]:border-brand-green data-[state=active]:text-foreground dark:data-[state=active]:text-white transition-colors">Utilizzo</TabsTrigger>
+          <TabsTrigger value="grafici" className="h-10 text-[10px] font-black uppercase tracking-wider rounded-none bg-transparent border-b-2 border-transparent text-muted-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:border-primary dark:data-[state=active]:border-brand-green data-[state=active]:text-foreground dark:data-[state=active]:text-white transition-colors">Grafici</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="record">
+        <TabsContent value="record" className="mt-0">
           {loading ? (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              <Skeleton className="h-28 w-full" />
-              <Skeleton className="h-28 w-full" />
-              <Skeleton className="h-28 w-full" />
+            <div className="space-y-3">
+              <Skeleton className="h-44 w-full rounded-2xl" />
+              <div className="grid gap-3 md:grid-cols-2">
+                <Skeleton className="h-24 w-full rounded-2xl" />
+                <Skeleton className="h-24 w-full rounded-2xl" />
+              </div>
             </div>
           ) : (
             <TeamRecord />
           )}
         </TabsContent>
 
-        <TabsContent value="leaderboard">
+        <TabsContent value="leaderboard" className="mt-0">
           {loading ? (
-            <Skeleton className="h-96 w-full" />
+            <Skeleton className="h-96 w-full rounded-2xl" />
           ) : (
             <PlayerLeaderboard />
           )}
         </TabsContent>
 
-        <TabsContent value="utilizzo">
+        <TabsContent value="utilizzo" className="mt-0">
           {loading ? (
-            <Skeleton className="h-[420px] w-full" />
+            <Skeleton className="h-[420px] w-full rounded-2xl" />
           ) : (
             <Tabs defaultValue="rosa" className="w-full">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
-                <TabsList className="bg-muted dark:bg-black/40 border border-border dark:border-brand-green/20 p-1 rounded-xl h-10 transition-colors">
-                  <TabsTrigger value="rosa" className="text-[9px] font-black uppercase rounded-lg px-6 data-[state=active]:bg-background dark:data-[state=active]:bg-black data-[state=active]:text-primary dark:data-[state=active]:text-brand-green transition-all">ROSA</TabsTrigger>
-                  <TabsTrigger value="formazione" className="text-[9px] font-black uppercase rounded-lg px-6 data-[state=active]:bg-background dark:data-[state=active]:bg-black data-[state=active]:text-primary dark:data-[state=active]:text-brand-green transition-all">FORMAZIONE</TabsTrigger>
+              <div className="flex items-center justify-between mb-3">
+                <TabsList className="bg-muted dark:bg-black/40 border border-border dark:border-white/10 p-0.5 rounded-lg h-8 transition-colors">
+                  <TabsTrigger value="rosa" className="h-7 text-[9px] font-black uppercase rounded-md px-4 data-[state=active]:bg-background dark:data-[state=active]:bg-black data-[state=active]:text-primary dark:data-[state=active]:text-brand-green transition-all">ROSA</TabsTrigger>
+                  <TabsTrigger value="formazione" className="h-7 text-[9px] font-black uppercase rounded-md px-4 data-[state=active]:bg-background dark:data-[state=active]:bg-black data-[state=active]:text-primary dark:data-[state=active]:text-brand-green transition-all">FORMAZIONE</TabsTrigger>
                 </TabsList>
               </div>
               <TabsContent value="rosa" className="mt-0">
@@ -155,19 +185,24 @@ export default function StatistichePage() {
           )}
         </TabsContent>
 
-        <TabsContent value="grafici">
+        <TabsContent value="grafici" className="mt-0">
           {loading ? (
-            <div className="space-y-6">
-              <Skeleton className="h-80 w-full" />
-              <Skeleton className="h-80 w-full" />
-              <Skeleton className="h-80 w-full" />
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              <Skeleton className="h-48 w-full rounded-2xl" />
+              <Skeleton className="h-48 w-full rounded-2xl" />
+              <Skeleton className="h-52 w-full rounded-2xl" />
+              <Skeleton className="h-52 w-full rounded-2xl" />
             </div>
           ) : (
-            <div className="space-y-6">
-              <VenueStatsCharts />
-              <GoalVenueCharts />
-              <TeamPerformanceChart />
-              <GoalsIntervalChart />
+            <div className="space-y-3">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                <VenueStatsCharts />
+                <GoalVenueCharts />
+              </div>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                <TeamPerformanceChart />
+                <GoalsIntervalChart />
+              </div>
             </div>
           )}
         </TabsContent>

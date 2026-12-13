@@ -5,112 +5,124 @@ export interface FAQItem {
 }
 
 export const FAQ_DATA: FAQItem[] = [
-  // 🚀 Primo Avvio
+  // Primo Avvio
   {
     category: "Primo Avvio",
     question: "Come configuro la mia squadra per la prima volta?",
-    answer: "Vai nelle Impostazioni (icona ingranaggio in basso) e cerca la sezione \"Gestione Squadra\". Da lì puoi impostare il nome della squadra, la categoria e le tue preferenze. Questo è il primo passo per iniziare a usare l'app."
+    answer: "Vai in Impostazioni (icona ingranaggio in basso) e apri \"Gestione Squadra\". Da lì puoi impostare nome squadra, durata delle partite, giorni di allenamento settimanali, filtro iniziale predefinito e gestione delle stagioni."
   },
   {
     category: "Primo Avvio",
     question: "Come inserisco la rosa dei giocatori?",
-    answer: "Hai due opzioni:\n\n• Manuale: Vai nella sezione \"Rosa\" e premi \"+\" per aggiungere i giocatori uno alla volta.\n• Import AI (Premium): Usa il bottone \"Importa\" per incollare del testo (es. da un PDF o una foto) e l'AI estrarrà automaticamente nomi, ruoli e numeri di maglia.\n\nAssicurati di assegnare i ruoli (Portiere, Difensore, Centrocampista, Attaccante) per sbloccare le analisi tattiche."
+    answer: "Hai tre opzioni:\n\n• Manuale: vai nella sezione \"Rosa\" e premi \"+\" per aggiungere un giocatore alla volta.\n• Import Smart / AI (da testo o PDF): dal modale giocatore scegli l'importazione smart per incollare l'elenco e far estrarre automaticamente nomi e ruoli.\n• Import da TuttoCampo: importa direttamente la rosa dal testo copiato.\n\nAssegna il ruolo principale (e gli eventuali secondari) per sbloccare statistiche per reparto e coperture."
   },
   {
     category: "Primo Avvio",
     question: "Come inserisco il calendario delle partite?",
-    answer: "Hai tre opzioni:\n\n• Import da TuttoCampo: Nella sezione \"Partite\", usa \"Importa da TuttoCampo\" per sincronizzare il calendario.\n• Import AI (Premium): Incolla il testo del calendario e l'AI lo trasformerà in partite strutturate.\n• Manuale: Premi \"NUOVA\" per aggiungere singole partite (amichevoli, recuperi, tornei)."
+    answer: "Dalla sezione \"Calendario\" trovi nella riga in alto i filtri (Tutte, Campionato, Torneo, Amichevole) e le azioni rapide:\n\n• + Partita: inserimento manuale di singole gare.\n• Importazione Smart (icona appunti): incolla il calendario da TuttoCampo o testo libero per creare più partite insieme."
+  },
+  // Calendario & Partite
+  {
+    category: "Calendario & Partite",
+    question: "Come funziona il box Ultimi Incontri?",
+    answer: "Nel box \"Ultimi Incontri\" del Calendario trovi i pallini V (vittoria), N (pareggio) e P (sconfitta) degli ultimi 5 incontri: tocca qualsiasi pallino per vedere subito avversario, data, casa/trasferta e risultato. Cliccando la riga apri il dettaglio completo della gara."
   },
   {
-    category: "Primo Avvio",
-    question: "Come genero le sessioni di allenamento?",
-    answer: "Nella sezione \"Allenamento\", premi \"+\" per generare le giornate. Puoi scegliere se generare tutto il periodo o settimana per settimana. Nelle schede puoi poi segnare le presenze settimanali dei giocatori."
-  },
-  // ⚽ Partite
-  {
-    category: "Partite",
-    question: "Come registro il risultato di una partita?",
-    answer: "Apri la partita dalla sezione \"Partite\", vai nella tab \"Risultato\" e inserisci il punteggio finale. Da lì puoi anche segnare marcatori, assist e voti individuali."
+    category: "Calendario & Partite",
+    question: "Come registro risultato, gol, cartellini e sostituzioni?",
+    answer: "Apri una partita dal Calendario o dalla Dashboard. Nello scoreboard vedi competizione, giornata, esito, data, durata e modulo. Nella tab \"Cronaca\" puoi usare \"Aggiungi eventi\" oppure avviare la modalità \"LIVE\" per segnare gol (azione, rigore, punizione, calcio d'angolo), assist, ammonizioni, espulsioni, sostituzioni e note. Le etichette mostrano subito anche \"GOL · PUNIZIONE\" e \"GOL · ANGOLO\" con la classica icona del pallone."
   },
   {
-    category: "Partite",
-    question: "Come inserisco gol, cartellini e sostituzioni?",
-    answer: "Nella scheda della partita, usa la tab \"Cronaca\" per aggiungere gli eventi in ordine cronologico: gol, assist, cartellini gialli/rossi, sostituzioni e note tattiche."
+    category: "Calendario & Partite",
+    question: "Come elimino o modifico una partita?",
+    answer: "Per modificare data, avversario, durata o luogo apri la partita e premi \"Modifica\" in alto a destra. Per eliminare una o più gare usa il tasto \"Modifica\" sopra la lista in Calendario (con possibilità di confermare le rimozioni o svuotare l'intero calendario)."
+  },
+  // Allenamento
+  {
+    category: "Allenamento",
+    question: "Come genero e gestisco le sessioni di allenamento?",
+    answer: "Dalla barra superiore di \"Allenamento\" premi \"Genera\" e scegli il periodo: le sessioni vengono create automaticamente nei giorni configurati in Impostazioni -> Gestione Squadra. Sotto la barra \"Settimana del\" vedi la striscia L-M-M-G-V-S-D con i giorni di allenamento evidenziati. Apri una sessione per segnare presenze, ritardi, assenze ed esercizi."
   },
   {
-    category: "Partite",
-    question: "Posso aggiungere amichevoli o partite fuori calendario?",
-    answer: "Sì! Nella sezione \"Partite\", premi \"NUOVA\" e seleziona il tipo di partita. Le amichevoli vengono tracciate separatamente nelle statistiche."
+    category: "Allenamento",
+    question: "Come elimino una singola sessione, una settimana o tutto?",
+    answer: "Per evitare tocchi accidentali, i cestini sulle card sono nascosti di default. Premi \"Modifica\" nella barra superiore di Allenamento per mostrare il cestino su ogni sessione e la barra rapida con \"Elimina Settimana\" ed \"Elimina Tutto\". Al termine premi \"Fine\" o \"Annulla\"."
   },
-  // 👥 Rosa
+  {
+    category: "Allenamento",
+    question: "Dove trovo Report, Archivio, Libreria Esercizi e Test Fisici?",
+    answer: "Sono tutti nella parte alta della schermata \"Allenamento\": \"Report\" mostra i riepiloghi presenze, \"Archivio\" elenca tutte le sedute, mentre nella seconda riga accedi rapidamente a \"Esercizi\" (libreria ed editor) e \"Test\" (prove fisiche con grafici evolutivi e posizionamento rispetto alla squadra)."
+  },
+  // Rosa & Giocatori
   {
     category: "Rosa & Giocatori",
-    question: "Come segnalo un infortunio?",
-    answer: "Nella scheda del giocatore, c'è la sezione \"Infortuni\". Premi \"+\" per registrare un nuovo infortunio con data, tipo e tempo di recupero. I giocatori infortunati vengono evidenziati nella rosa e esclusi dai suggerimenti formazione."
+    question: "Come filtro i giocatori per reparto?",
+    answer: "Sotto la barra di ricerca in \"Rosa\" trovi i quattro riquadri compatti POR, DIF, CEN e ATT. Funzionano in logica opt-in: senza alcuna selezione vedi tutta la squadra; toccando un reparto filtri subito la lista (puoi attivarne più di uno) e toccando di nuovo deselezioni. I numeri sui riquadri mostrano sempre il totale reale del reparto."
   },
   {
     category: "Rosa & Giocatori",
-    question: "Come funziona lo Scouting?",
-    answer: "Dalla sezione \"Rosa\", tocca l'icona della lente d'ingrandimento per accedere allo Scout. Puoi aggiungere giocatori osservati, assegnare categorie di priorità (\"Priorità Alta\", \"Da Seguire\") e prendere appunti."
+    question: "A cosa servono Sondaggi Spogliatoio, Infortuni e Scout?",
+    answer: "Da \"Rosa\" puoi gestire gli infortuni dei giocatori (evidenziati in lista e nelle statistiche presenze), accedere allo \"Scout\" per monitorare profili esterni e creare \"Sondaggi Spogliatoio\" condivisibili tramite link su WhatsApp."
   },
-  // 📊 Statistiche
+  {
+    category: "Rosa & Giocatori",
+    question: "Cosa trovo nella scheda di un singolo giocatore?",
+    answer: "Apri un giocatore dalla Rosa per vedere: statistiche compatte in stile SofaScore (sezioni Attacco e Squadra separate), storico presenze con pallini cliccabili (avversario, stato titolare/subentrato/panchina/non convocato e minuti giocati), barra percentuale V/N/P dei risultati personali e i grafici dei test fisici."
+  },
+  // Statistiche
   {
     category: "Statistiche",
-    question: "Quali statistiche sono disponibili?",
-    answer: "La sezione \"Statistiche\" offre: classifica marcatori e assistman, andamento risultati (grafico V/P/S), minutaggio medio per giocatore, cartellini e sanzioni, presenze allenamento e rendimento per ruolo."
+    question: "Dove si trova la schermata Statistiche e come è organizzata?",
+    answer: "Puoi aprirla dalla Dashboard tramite \"Vedi Statistiche\" oppure toccando direttamente lo snapshot V/N/P. In alto mantieni il filtro per competizione (Totale, Campionato, Torneo, Amichevole) e hai quattro tab:\n\n• Record: riepilogo stagione compatto con barra V/N/P, GF/GS, medie per gara, Casa/Trasferta e Statistiche Avanzate (Muro Difensivo, Impatto da Titolare, Risolutore, Amuleto Squadra).\n• Giocatori: classifica stagionale completa.\n• Utilizzo: distribuzione in tabella Rosa e Formazione.\n• Grafici: Risultati, Differenza Reti (verde chiaro/scuro per gol fatti, rosso chiaro/scuro per gol subiti), Andamento Risultati (V/N/P) e Gol per Intervallo a barre."
   },
   {
     category: "Statistiche",
     question: "Le statistiche si aggiornano automaticamente?",
-    answer: "Sì! Le statistiche si aggiornano ogni volta che inserisci un risultato, degli eventi di partita o delle presenze. Non devi fare nulla di manuale."
+    answer: "Sì. Ogni volta che salvi un risultato, un evento in cronaca o una sostituzione, i minuti giocati, le statistiche dei giocatori, lo snapshot V/N/P in Dashboard e i grafici vengono aggiornati automaticamente."
   },
-  // 🤖 AI
+  // AI Assistant
   {
     category: "AI Assistant",
     question: "Cosa può fare l'assistente AI?",
-    answer: "L'AI può: analizzare le statistiche e fornirti insight tattici, suggerire formazioni basate su rendimento e presenze, rispondere a domande come \"Chi è il mio miglior marcatore?\" o \"Come stiamo andando in trasferta?\", e aiutarti a usare l'app."
+    answer: "L'AI può analizzare i dati reali della tua squadra, rispondere a domande sui risultati o sui giocatori, suggerire idee tattiche e aiutarti a capire come usare ogni funzione dell'app."
   },
   {
     category: "AI Assistant",
     question: "L'AI inventa dati?",
-    answer: "No. L'AI è programmata per basarsi esclusivamente sui dati reali della tua squadra. Se non ha abbastanza dati, te lo dirà. Non inventerà mai statistiche."
+    answer: "No. L'AI si basa esclusivamente sui dati reali salvati nella tua stagione. Se mancano informazioni sufficienti, te lo segnala chiaramente senza inventare statistiche."
   },
-  // 🔗 Collaborazione
+  // Collaborazione
   {
     category: "Collaborazione",
     question: "Come condivido la stagione con un collaboratore?",
-    answer: "Nelle Impostazioni, cerca \"Condivisione\" e copia il tuo \"Codice Stagione\". Condividilo con il collaboratore: potrà inserirlo nella sua app per accedere ai dati della tua squadra."
+    answer: "Vai in Impostazioni -> Gestione Squadra e usa la funzione di condivisione della stagione per generare un codice invito temporaneo. Il collaboratore può inserirlo dalla propria app per accedere ai dati condivisi. Il codice può essere revocato in qualsiasi momento."
   },
-  // 💎 Pro
+  // Impostazioni & Tema
+  {
+    category: "Impostazioni & Tema",
+    question: "Dove vedo stagione attiva, durata gare, notifiche e colori?",
+    answer: "Nella schermata \"Impostazioni\" le voci sono raggruppate in Squadra & Stagione, Preferenze App e Account & Sicurezza. Vedi subito inline la stagione attiva, la durata delle partite e se le notifiche sono attive o spente. Nella riga \"Tema\" puoi passare tra Chiaro e Scuro oppure premere \"scegli\" per personalizzare i colori dell'app."
+  },
+  // Piano Pro
   {
     category: "Piano Pro",
-    question: "Cosa include il piano gratuito?",
-    answer: "Il piano Free include: gestione completa della rosa, inserimento manuale partite e risultati, presenze allenamento e note, libreria esercizi privata."
-  },
-  {
-    category: "Piano Pro",
-    question: "Cosa include il piano Pro?",
-    answer: "Il piano Pro aggiunge: AI Assistant illimitato, Import AI (da testo, foto o PDF), statistiche avanzate (grafici, trend, medie), export PDF/CSV e libreria esercizi sociale."
+    question: "Cosa include il piano gratuito e cosa aggiunge il Pro?",
+    answer: "Il piano Free include gestione completa di rosa, calendario, partite, presenze allenamento e libreria esercizi privata. Il piano Pro aggiunge AI Assistant esteso, Import Smart/AI, statistiche avanzate ed export CSV."
   },
   {
     category: "Piano Pro",
     question: "C'è un periodo di prova?",
-    answer: "Sì! Ogni nuovo account riceve 24 ore di accesso completo a tutte le funzionalità Pro. Puoi importare la rosa, il calendario, provare l'AI e vedere le statistiche prima di decidere."
+    answer: "Sì! Ogni nuovo account riceve 24 ore di accesso completo a tutte le funzionalità Pro per testare importazione, analisi e AI prima di decidere."
   },
-  // 🔒 Privacy
+  // Privacy & Sicurezza
   {
     category: "Privacy & Sicurezza",
-    question: "I miei dati sono al sicuro?",
-    answer: "Sì. PitchMan usa Firebase di Google per autenticazione e database. I tuoi dati sono criptati in transito e a riposo. Ogni utente vede solo i dati della propria squadra."
-  },
-  {
-    category: "Privacy & Sicurezza",
-    question: "Chi può vedere i dati della mia squadra?",
-    answer: "Solo tu e le persone con cui hai condiviso il Codice Stagione. Il Direttore Sportivo (se presente) può vedere risultati e statistiche in sola lettura, ma non può modificare nulla."
+    question: "I miei dati sono al sicuro e chi può vederli?",
+    answer: "PitchMan usa Firebase di Google per autenticazione e database, con cifratura in transito e a riposo. Solo tu e le persone a cui hai fornito un codice invito valido potete accedere ai dati della stagione. Da Impostazioni -> Privacy & Sicurezza puoi anche esportare i dati in CSV."
   },
 ];
 
-const APP_HELP_INTENT_RE = /\b(come|dove|posso|app|pitchman|impostazion|condivid|codice|import|tuttocampo|allenament|infortuni|scout|piano|pro|free|prova|sicur|privacy|account|stagion|pdf|csv|funzion|aiuto|supporto)\b/i;
+const APP_HELP_INTENT_RE = /\b(come|dove|posso|app|pitchman|impostazion|condivid|codice|import|tuttocampo|allenament|infortuni|scout|sondagg|piano|pro|free|prova|sicur|privacy|account|stagion|pdf|csv|tema|notific|funzion|aiuto|supporto|modifica|elimina|filtra)\b/i;
 const STOP_WORDS = new Set(['come', 'dove', 'cosa', 'chi', 'sono', 'della', 'delle', 'degli', 'dalla', 'nella', 'sulla', 'con', 'per', 'una', 'uno', 'gli', 'che', 'non', 'piu', 'puo', 'fare', 'suo', 'mia', 'miei', 'tuo', 'nel', 'sul', 'dal']);
 
 /**
@@ -155,7 +167,6 @@ export function selectRelevantFaqs(message: string, maxItems = 4): FAQItem[] {
     return APP_HELP_INTENT_RE.test(normalized) ? FAQ_DATA.slice(0, maxItems) : [];
   }
 
-  // Senza un intento esplicito sull'uso dell'app, servono almeno 2 parole chiave nella domanda/categoria (score >= 6)
   const hasAppIntent = APP_HELP_INTENT_RE.test(normalized);
   const filtered = hasAppIntent ? scored : scored.filter((s) => s.score >= 6);
 

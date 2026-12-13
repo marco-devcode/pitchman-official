@@ -10,9 +10,14 @@ jest.mock("recharts", () => {
     return {
         ...actual,
         ResponsiveContainer: ({ children }: { children: ReactNode }) => <div>{children}</div>,
-        PieChart: ({ children }: { children: ReactNode }) => (
-            <div data-testid="pie-chart">{children}</div>
+        BarChart: ({ children }: { children: ReactNode }) => (
+            <div data-testid="bar-chart">{children}</div>
         ),
+        Bar: () => null,
+        XAxis: () => null,
+        YAxis: () => null,
+        CartesianGrid: () => null,
+        Tooltip: () => null,
     };
 });
 
@@ -42,22 +47,21 @@ beforeEach(() => {
 });
 
 describe("GoalsIntervalChart", () => {
-    it("renders both Gol Fatti and Gol Subiti side-by-side when both have data", () => {
+    it("renders grouped bar chart with totals when both scored and conceded goals exist", () => {
         useStatsStore.setState({
             goalsIntervals: scoredIntervals,
             goalsConcededIntervals: concededIntervals,
         });
 
-        const { container } = render(<GoalsIntervalChart />);
+        render(<GoalsIntervalChart />);
 
         expect(screen.getByText("Gol per Intervallo")).toBeInTheDocument();
-        expect(screen.getByText("Gol Fatti")).toBeInTheDocument();
-        expect(screen.getByText("Gol Subiti")).toBeInTheDocument();
-        expect(container.querySelector(".md\\:grid-cols-2")).not.toBeNull();
-        expect(screen.getAllByTestId("pie-chart")).toHaveLength(2);
+        expect(screen.getByText("Gol Fatti (6)")).toBeInTheDocument();
+        expect(screen.getByText("Gol Subiti (3)")).toBeInTheDocument();
+        expect(screen.getByTestId("bar-chart")).toBeInTheDocument();
     });
 
-    it("shows empty message for Gol Subiti when only scored goals exist", () => {
+    it("renders grouped bar chart when only scored goals exist", () => {
         useStatsStore.setState({
             goalsIntervals: scoredIntervals,
             goalsConcededIntervals: emptyIntervals,
@@ -65,13 +69,12 @@ describe("GoalsIntervalChart", () => {
 
         render(<GoalsIntervalChart />);
 
-        expect(screen.getByText("Gol Fatti")).toBeInTheDocument();
-        expect(screen.getByText("Gol Subiti")).toBeInTheDocument();
-        expect(screen.getByText("Nessun gol subito finora.")).toBeInTheDocument();
-        expect(screen.getAllByTestId("pie-chart")).toHaveLength(1);
+        expect(screen.getByText("Gol Fatti (6)")).toBeInTheDocument();
+        expect(screen.getByText("Gol Subiti (0)")).toBeInTheDocument();
+        expect(screen.getByTestId("bar-chart")).toBeInTheDocument();
     });
 
-    it("shows empty message for Gol Fatti when only conceded goals exist", () => {
+    it("renders grouped bar chart when only conceded goals exist", () => {
         useStatsStore.setState({
             goalsIntervals: emptyIntervals,
             goalsConcededIntervals: concededIntervals,
@@ -79,10 +82,9 @@ describe("GoalsIntervalChart", () => {
 
         render(<GoalsIntervalChart />);
 
-        expect(screen.getByText("Gol Fatti")).toBeInTheDocument();
-        expect(screen.getByText("Gol Subiti")).toBeInTheDocument();
-        expect(screen.getByText("Nessun gol segnato finora.")).toBeInTheDocument();
-        expect(screen.getAllByTestId("pie-chart")).toHaveLength(1);
+        expect(screen.getByText("Gol Fatti (0)")).toBeInTheDocument();
+        expect(screen.getByText("Gol Subiti (3)")).toBeInTheDocument();
+        expect(screen.getByTestId("bar-chart")).toBeInTheDocument();
     });
 
     it("shows global empty state when neither scored nor conceded goals exist", () => {
@@ -90,6 +92,6 @@ describe("GoalsIntervalChart", () => {
 
         expect(screen.getByText("Gol per Intervallo")).toBeInTheDocument();
         expect(screen.getByText("Nessun gol registrato finora.")).toBeInTheDocument();
-        expect(screen.queryByTestId("pie-chart")).not.toBeInTheDocument();
+        expect(screen.queryByTestId("bar-chart")).not.toBeInTheDocument();
     });
 });

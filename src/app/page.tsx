@@ -240,7 +240,7 @@ export default function HomePage() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2 mt-4">
         <Button
           onClick={() => nextMatch ? router.push(`/calendario/${nextMatch.id}?s=${nextMatch.seasonId}&tab=formazione`) : router.push('/calendario')}
-          className="h-auto flex-col items-center justify-center p-3 bg-card dark:bg-white/5 border-theme hover:bg-muted dark:hover:bg-white/10 hover:shadow-theme text-foreground dark:text-white rounded-2xl transition-all shadow-sm gap-2" style={{ borderWidth: 2 }}
+          className="h-auto flex-col items-center justify-center p-3 bg-card dark:bg-black/60 border border-primary/40 dark:border-brand-green/40 hover:border-primary dark:hover:border-brand-green hover:bg-muted dark:hover:bg-white/[0.06] text-foreground dark:text-white rounded-2xl transition-all shadow-sm gap-2"
         >
           <Shield className="h-5 w-5 text-primary dark:text-brand-green" />
           <span className="text-[11px] font-black uppercase text-center leading-tight">Prossima<br />Formazione</span>
@@ -248,7 +248,7 @@ export default function HomePage() {
 
         <Button
           onClick={() => nextTraining ? router.push(`/allenamento/${nextTraining.id}`) : router.push('/allenamento')}
-          className="h-auto flex-col items-center justify-center p-3 bg-card dark:bg-white/5 border-theme hover:bg-muted dark:hover:bg-white/10 hover:shadow-theme text-foreground dark:text-white rounded-2xl transition-all shadow-sm gap-2" style={{ borderWidth: 2 }}
+          className="h-auto flex-col items-center justify-center p-3 bg-card dark:bg-black/60 border border-primary/40 dark:border-brand-green/40 hover:border-primary dark:hover:border-brand-green hover:bg-muted dark:hover:bg-white/[0.06] text-foreground dark:text-white rounded-2xl transition-all shadow-sm gap-2"
         >
           <PiTrafficCone className="h-5 w-5 text-primary dark:text-brand-green" />
           <span className="text-[11px] font-black uppercase text-center leading-tight">
@@ -258,7 +258,7 @@ export default function HomePage() {
 
         <Button
           onClick={() => router.push('/allenamento/libreria')}
-          className="h-auto flex-col items-center justify-center p-3 bg-card dark:bg-white/5 border-theme hover:bg-muted dark:hover:bg-white/10 hover:shadow-theme text-foreground dark:text-white rounded-2xl transition-all shadow-sm gap-2" style={{ borderWidth: 2 }}
+          className="h-auto flex-col items-center justify-center p-3 bg-card dark:bg-black/60 border border-primary/40 dark:border-brand-green/40 hover:border-primary dark:hover:border-brand-green hover:bg-muted dark:hover:bg-white/[0.06] text-foreground dark:text-white rounded-2xl transition-all shadow-sm gap-2"
         >
           <Search className="h-5 w-5 text-primary dark:text-brand-green" />
           <span className="text-[11px] font-black uppercase text-center leading-tight">Libreria<br />Esercizi</span>
@@ -266,7 +266,7 @@ export default function HomePage() {
 
         <Button
           onClick={() => router.push('/scout?new=true')}
-          className="h-auto flex-col items-center justify-center p-3 bg-card dark:bg-white/5 border-theme hover:bg-muted dark:hover:bg-white/10 hover:shadow-theme text-foreground dark:text-white rounded-2xl transition-all shadow-sm gap-2" style={{ borderWidth: 2 }}
+          className="h-auto flex-col items-center justify-center p-3 bg-card dark:bg-black/60 border border-primary/40 dark:border-brand-green/40 hover:border-primary dark:hover:border-brand-green hover:bg-muted dark:hover:bg-white/[0.06] text-foreground dark:text-white rounded-2xl transition-all shadow-sm gap-2"
         >
           <PlusCircle className="h-5 w-5 text-primary dark:text-brand-green" />
           <span className="text-[11px] font-black uppercase text-center leading-tight">Nuovo<br />Osservato</span>
@@ -276,7 +276,7 @@ export default function HomePage() {
       {/* 4. Roster Status */}
       <div
         onClick={() => router.push('/membri')}
-        className="flex flex-wrap items-center justify-between p-3 px-4 bg-card dark:bg-black border-theme rounded-2xl cursor-pointer hover:bg-muted dark:hover:bg-white/5 transition-all shadow-sm group mt-4" style={{ borderWidth: 2 }}
+        className="flex flex-wrap items-center justify-between p-3 px-4 bg-card dark:bg-black/60 border border-primary/40 dark:border-brand-green/40 rounded-2xl cursor-pointer hover:border-primary dark:hover:border-brand-green hover:bg-muted dark:hover:bg-white/[0.06] transition-all shadow-sm group mt-4"
       >
         <div className="flex items-center gap-2 mb-2 sm:mb-0">
           <Users className="h-5 w-5 text-primary dark:text-brand-green group-hover:scale-110 transition-transform" />
@@ -320,7 +320,7 @@ export default function HomePage() {
         return (
           <div
             onClick={() => router.push('/statistiche')}
-            className="bg-card dark:bg-black/60 border border-border dark:border-white/10 rounded-2xl p-3 space-y-2 shadow-sm cursor-pointer hover:border-primary/40 dark:hover:border-brand-green/40 transition-colors"
+            className="bg-card dark:bg-black/60 border border-primary/40 dark:border-brand-green/40 rounded-2xl p-3 space-y-2 shadow-sm cursor-pointer hover:border-primary dark:hover:border-brand-green transition-colors"
           >
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-1.5">
@@ -386,7 +386,7 @@ export default function HomePage() {
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
         {/* Capocannoniere */}
-        <div className="bg-card dark:bg-black border border-border dark:border-yellow-500/30 rounded-2xl p-3 flex gap-3 items-center shadow-sm relative overflow-hidden">
+        <div className="bg-card dark:bg-black/60 border border-primary/40 dark:border-brand-green/40 rounded-2xl p-3 flex gap-3 items-center shadow-sm relative overflow-hidden">
           <div className="bg-yellow-500/10 dark:bg-yellow-500/20 p-2.5 rounded-xl text-yellow-600 dark:text-yellow-400 shrink-0">
             <GiSoccerBall className="h-4 w-4" />
           </div>
@@ -402,7 +402,7 @@ export default function HomePage() {
         </div>
 
         {/* Assistman */}
-        <div className="bg-card dark:bg-black border border-border dark:border-blue-500/30 rounded-2xl p-3 flex gap-3 items-center shadow-sm relative overflow-hidden">
+        <div className="bg-card dark:bg-black/60 border border-primary/40 dark:border-brand-green/40 rounded-2xl p-3 flex gap-3 items-center shadow-sm relative overflow-hidden">
           <div className="bg-blue-500/10 dark:bg-blue-500/20 p-2.5 rounded-xl text-blue-600 dark:text-blue-400 shrink-0">
             <GiSoccerKick className="h-4 w-4" />
           </div>
@@ -418,7 +418,7 @@ export default function HomePage() {
         </div>
 
         {/* Fedelissimo */}
-        <div className="bg-card dark:bg-black border border-border dark:border-green-500/30 rounded-2xl p-3 flex gap-3 items-center shadow-sm relative overflow-hidden">
+        <div className="bg-card dark:bg-black/60 border border-primary/40 dark:border-brand-green/40 rounded-2xl p-3 flex gap-3 items-center shadow-sm relative overflow-hidden">
           <div className="bg-green-500/10 dark:bg-green-500/20 p-2.5 rounded-xl text-green-600 dark:text-green-400 shrink-0">
             <Star className="h-4 w-4" />
           </div>

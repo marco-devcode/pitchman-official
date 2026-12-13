@@ -30,11 +30,13 @@ function groupByCategory(items: FAQItem[]): Record<string, FAQItem[]> {
 
 const CATEGORY_EMOJI: Record<string, string> = {
   "Primo Avvio": "🚀",
-  "Partite": "⚽",
+  "Calendario & Partite": "⚽",
+  "Allenamento": "🏃",
   "Rosa & Giocatori": "👥",
   "Statistiche": "📊",
   "AI Assistant": "🤖",
   "Collaborazione": "🔗",
+  "Impostazioni & Tema": "⚙️",
   "Piano Pro": "💎",
   "Privacy & Sicurezza": "🔒",
 };
@@ -55,9 +57,9 @@ export function GuideDialog() {
 
       <DialogContent className="max-w-2xl max-h-[85vh] p-0 overflow-hidden border-border dark:border-brand-green/30 dark:shadow-theme">
         <DialogHeader className="p-6 pb-0">
-          <DialogTitle className="flex items-center gap-2 text-2xl font-black italic uppercase tracking-tighter">
-            <Trophy className="h-6 w-6 text-brand-green" />
-            FAQ <span className="text-brand-green">PitchMan</span>
+          <DialogTitle className="flex items-center gap-2 text-2xl font-black uppercase tracking-tighter">
+            <Trophy className="h-6 w-6 text-primary dark:text-brand-green" />
+            FAQ <span className="text-primary dark:text-brand-green">PitchMan</span>
           </DialogTitle>
           <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mt-1">
             Domande frequenti e guida all&apos;utilizzo
@@ -80,9 +82,9 @@ export function GuideDialog() {
                     <AccordionItem
                       key={`${category}-${idx}`}
                       value={`${category}-${idx}`}
-                      className="border border-border dark:border-brand-green/10 rounded-xl px-4 overflow-hidden data-[state=open]:border-brand-green/30 transition-colors"
+                      className="border border-border dark:border-white/10 rounded-xl px-4 overflow-hidden data-[state=open]:border-primary/40 dark:data-[state=open]:border-brand-green/40 transition-colors"
                     >
-                      <AccordionTrigger className="text-sm font-semibold text-left py-3 hover:no-underline hover:text-brand-green transition-colors [&[data-state=open]]:text-brand-green">
+                      <AccordionTrigger className="text-sm font-semibold text-left py-3 hover:no-underline hover:text-primary dark:hover:text-brand-green transition-colors [&[data-state=open]]:text-primary dark:[&[data-state=open]]:text-brand-green">
                         {faq.question}
                       </AccordionTrigger>
                       <AccordionContent className="text-sm text-muted-foreground leading-relaxed pb-4 whitespace-pre-line">
@@ -95,12 +97,12 @@ export function GuideDialog() {
             ))}
 
             {/* Pro Tip */}
-            <div className="flex gap-4 p-5 rounded-2xl bg-brand-green/5 border border-brand-green/20 items-start">
-              <div className="p-2 rounded-lg bg-brand-green/10 shrink-0">
-                <Zap className="h-5 w-5 text-brand-green fill-brand-green" />
+            <div className="flex gap-4 p-4 rounded-2xl bg-primary/5 dark:bg-brand-green/5 border border-primary/20 dark:border-brand-green/20 items-start">
+              <div className="p-2 rounded-lg bg-primary/10 dark:bg-brand-green/10 shrink-0">
+                <Zap className="h-5 w-5 text-primary dark:text-brand-green fill-primary dark:fill-brand-green" />
               </div>
               <div className="space-y-1">
-                <p className="text-xs font-black uppercase tracking-tighter text-brand-green">Pro Tip</p>
+                <p className="text-xs font-black uppercase tracking-wider text-primary dark:text-brand-green">Pro Tip</p>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   Puoi anche chiedere all&apos;
                   <span className="font-bold text-foreground dark:text-white">AI Assistant</span> come usare

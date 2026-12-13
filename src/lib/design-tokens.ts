@@ -20,7 +20,7 @@ export const COLORS = {
     pink: "#EC4899",   // hsl(340 73% 55%)
   },
   functional: {
-    win: "#ACE504",
+    win: "#22c55e",
     loss: "#f43f5e",
     draw: "#94a3b8",
     cardYellow: "#FAC815",

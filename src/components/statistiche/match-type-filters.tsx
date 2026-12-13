@@ -25,16 +25,16 @@ export function MatchTypeFilters({ context, loadingContext, filter, onFilterChan
 
   if (loadingContext) {
     return (
-      <div className="grid w-full grid-cols-4 gap-2 h-12 bg-muted/40 dark:bg-black/30 border border-border dark:border-brand-green/10 p-1 rounded-2xl">
+      <div className="grid w-full grid-cols-4 gap-1.5 h-10 bg-muted/40 dark:bg-black/30 border border-border dark:border-white/10 p-1 rounded-xl">
         {MATCH_FILTERS.map(t => (
-          <div key={t} className="h-full rounded-xl bg-muted/30 dark:bg-black/20 animate-pulse" />
+          <div key={t} className="h-full rounded-lg bg-muted/30 dark:bg-white/5 animate-pulse" />
         ))}
       </div>
     );
   }
 
   return (
-    <div className="grid w-full grid-cols-4 gap-2 h-12 bg-muted/60 dark:bg-black/40 border border-border dark:border-brand-green/20 p-1 rounded-2xl transition-colors">
+    <div className="grid w-full grid-cols-4 gap-1 h-10 bg-muted/60 dark:bg-black/40 border border-border dark:border-white/10 p-1 rounded-xl transition-colors">
       {MATCH_FILTERS.map(type => {
         const active = filter === type;
         return (
@@ -42,14 +42,14 @@ export function MatchTypeFilters({ context, loadingContext, filter, onFilterChan
             key={type}
             type="button"
             onClick={() => onFilterChange(type)}
-            className={`flex items-center justify-center gap-1.5 text-[10px] font-black uppercase rounded-xl transition-all ${
+            className={`flex items-center justify-center gap-1 text-[9px] sm:text-[10px] font-black uppercase rounded-lg transition-all whitespace-nowrap px-1 ${
               active
-                ? 'bg-primary text-white dark:bg-brand-green/20 dark:text-brand-green border border-primary/60 dark:border-brand-green shadow-sm dark:shadow-theme'
-                : 'text-muted-foreground hover:bg-primary/5 dark:hover:bg-brand-green/5 border border-transparent'
+                ? 'bg-primary text-white dark:bg-brand-green/20 dark:text-brand-green border border-primary/60 dark:border-brand-green/70 shadow-sm dark:shadow-theme'
+                : 'text-muted-foreground hover:text-foreground hover:bg-primary/5 dark:hover:bg-white/5 border border-transparent'
             }`}
           >
-            <span>{type === 'all' ? 'Totale' : type}</span>
-            <span className={`text-[9px] font-black ${active ? 'opacity-80' : 'opacity-50'}`}>({counts[type]})</span>
+            <span className="truncate">{type === 'all' ? 'Totale' : type}</span>
+            <span className={`text-[9px] font-black tabular-nums ${active ? 'opacity-85' : 'opacity-50'}`}>({counts[type]})</span>
           </button>
         );
       })}
