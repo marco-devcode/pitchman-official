@@ -11,6 +11,7 @@ import { useTrainingStore } from "@/store/useTrainingStore";
 import { useSettingsStore } from "@/store/useSettingsStore";
 import { useSeasonsStore } from "@/store/useSeasonsStore";
 import { usePlayersStore } from "@/store/usePlayersStore";
+import { useAuthStore } from "@/store/useAuthStore";
 import { cn } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { format, startOfWeek, addWeeks, subWeeks, isSameWeek, parseISO, addDays } from "date-fns";
@@ -18,12 +19,6 @@ import { it } from "date-fns/locale";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import {
   Popover,
   PopoverContent,
@@ -45,8 +40,19 @@ const TrainingListDialog = dynamic(() => import("@/components/allenamento/traini
 import { ErrorState } from "@/components/ui/error-state";
 import { parseError, missingSeasonError } from "@/lib/error-utils";
 
+const WEEK_DAYS = [
+  { label: 'L', value: 1 },
+  { label: 'M', value: 2 },
+  { label: 'M', value: 3 },
+  { label: 'G', value: 4 },
+  { label: 'V', value: 5 },
+  { label: 'S', value: 6 },
+  { label: 'D', value: 0 },
+] as const;
+
 export default function AllenamentoPage() {
   const router = useRouter();
+  const user = useAuthStore((s) => s.user);
   const sessions = useTrainingStore((s) => s.sessions);
   const loading = useTrainingStore((s) => s.loading);
   const trainingError = useTrainingStore((s) => s.error);
@@ -56,6 +62,8 @@ export default function AllenamentoPage() {
   const deleteSessions = useTrainingStore((s) => s.deleteSessions);
   const clearAllSessions = useTrainingStore((s) => s.clearAllSessions);
   const sessionsPerWeek = useSettingsStore((s) => s.sessionsPerWeek);
+  const trainingDays = useSettingsStore((s) => s.trainingDays);
+  const fetchSettings = useSettingsStore((s) => s.fetchSettings);
   const activeSeason = useSeasonsStore((s) => s.activeSeason);
   const seasonsError = useSeasonsStore((s) => s.error);
   const players = usePlayersStore((s) => s.players);
@@ -71,6 +79,7 @@ export default function AllenamentoPage() {
   const [focusFilter, setFocusFilter] = useState<string | null>(null);
 
   // States for deletions
+  const [isDeleteMode, setIsDeleteMode] = useState(false);
   const [sessionToDelete, setSessionToDelete] = useState<string | null>(null);
   const [isClearAllOpen, setIsClearAllOpen] = useState(false);
   const [isClearWeekOpen, setIsClearWeekOpen] = useState(false);
@@ -81,6 +90,12 @@ export default function AllenamentoPage() {
       fetchPlayers();
     }
   }, [fetchAll, activeSeason, fetchPlayers]);
+
+  useEffect(() => {
+    if (user) {
+      fetchSettings(user.id);
+    }
+  }, [user, fetchSettings]);
 
   const weekSessions = useMemo(() => {
     return sessions.filter(s => {
@@ -128,11 +143,13 @@ export default function AllenamentoPage() {
   const handleDeleteWeek = async () => {
     const ids = weekSessions.map(s => s.id);
     setIsClearWeekOpen(false);
+    setIsDeleteMode(false);
     setTimeout(() => deleteSessions(ids), 150);
   };
 
   const handleDeleteAll = async () => {
     setIsClearAllOpen(false);
+    setIsDeleteMode(false);
     setTimeout(() => clearAllSessions(), 300);
   };
 
@@ -155,76 +172,123 @@ export default function AllenamentoPage() {
       {!hasPageError && (
         <div className="w-full px-1">
           <div className="flex flex-col gap-2 w-full">
-            {/* Riga 1 — Azioni principali */}
+            {/* Riga 1 - Azioni principali con gerarchia visiva */}
             <div className="grid grid-cols-4 gap-2 w-full">
               <Button
                 variant="ghost"
-                className="w-full rounded-xl px-0 h-10 bg-muted/30 dark:bg-white/5 border border-border/50 dark:border-brand-green/10 hover:bg-muted dark:hover:bg-brand-green/10 flex flex-col sm:flex-row items-center justify-center gap-1 group transition-all active:scale-95"
+                className="w-full rounded-xl px-0 h-10 bg-card dark:bg-white/[0.04] border border-border dark:border-white/10 hover:bg-muted dark:hover:bg-white/[0.08] flex flex-col sm:flex-row items-center justify-center gap-1 group transition-all active:scale-95"
                 onClick={() => setIsStatsOpen(true)}
               >
                 <ClipboardCheck className="h-4 w-4 text-primary dark:text-brand-green group-hover:scale-110 transition-transform" />
-                <span className="text-[8px] sm:text-[9px] font-black uppercase tracking-tighter text-muted-foreground group-hover:text-primary dark:group-hover:text-brand-green transition-colors">Report</span>
+                <span className="text-[8px] sm:text-[9px] font-black uppercase tracking-tighter text-muted-foreground group-hover:text-foreground transition-colors">Report</span>
               </Button>
 
               <Button
-                variant="ghost"
-                className="w-full rounded-xl px-0 h-10 bg-muted/30 dark:bg-white/5 border border-border/50 dark:border-brand-green/10 hover:bg-muted dark:hover:bg-brand-green/10 flex flex-col sm:flex-row items-center justify-center gap-1 group transition-all active:scale-95"
+                className="w-full rounded-xl px-0 h-10 bg-primary dark:bg-brand-green border border-transparent text-white dark:text-black hover:opacity-90 flex flex-col sm:flex-row items-center justify-center gap-1 group transition-all active:scale-95 shadow-sm dark:shadow-theme"
                 onClick={() => setIsGeneratorOpen(true)}
               >
-                <PlusCircle className="h-4 w-4 text-primary dark:text-brand-green group-hover:scale-110 transition-transform" />
-                <span className="text-[8px] sm:text-[9px] font-black uppercase tracking-tighter text-muted-foreground group-hover:text-primary dark:group-hover:text-brand-green transition-colors">Genera</span>
+                <PlusCircle className="h-4 w-4 group-hover:scale-110 transition-transform" />
+                <span className="text-[8px] sm:text-[9px] font-black uppercase tracking-tighter">Genera</span>
               </Button>
 
               <Button
                 variant="ghost"
-                className="w-full rounded-xl px-0 h-10 bg-muted/30 dark:bg-white/5 border border-border/50 dark:border-brand-green/10 hover:bg-muted dark:hover:bg-brand-green/10 flex flex-col sm:flex-row items-center justify-center gap-1 group transition-all active:scale-95"
+                className="w-full rounded-xl px-0 h-10 bg-card dark:bg-white/[0.04] border border-border dark:border-white/10 hover:bg-muted dark:hover:bg-white/[0.08] flex flex-col sm:flex-row items-center justify-center gap-1 group transition-all active:scale-95"
                 onClick={() => setIsArchiveOpen(true)}
               >
                 <Archive className="h-4 w-4 text-primary dark:text-brand-green group-hover:scale-110 transition-transform" />
-                <span className="text-[8px] sm:text-[9px] font-black uppercase tracking-tighter text-muted-foreground group-hover:text-primary dark:group-hover:text-brand-green transition-colors">Archivio</span>
+                <span className="text-[8px] sm:text-[9px] font-black uppercase tracking-tighter text-muted-foreground group-hover:text-foreground transition-colors">Archivio</span>
               </Button>
 
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    className="w-full rounded-xl px-0 h-10 bg-rose-500/5 border border-rose-500/20 hover:bg-rose-500/10 flex flex-col sm:flex-row items-center justify-center gap-1 group transition-all active:scale-95 text-rose-500"
-                  >
-                    <Trash2 className="h-4 w-4 group-hover:scale-110 transition-transform" />
-                    <span className="text-[8px] sm:text-[9px] font-black uppercase tracking-tighter">Elimina</span>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="rounded-2xl bg-card dark:bg-black border-border dark:border-brand-green/30 backdrop-blur-xl text-foreground dark:text-white p-2">
-                  <DropdownMenuItem className="text-[10px] font-black uppercase rounded-xl mb-1 focus:bg-primary/20 hover:bg-primary/10 dark:focus:bg-brand-green/20 dark:hover:bg-brand-green/10 transition-colors" onClick={() => setTimeout(() => setIsClearWeekOpen(true), 100)}>
-                    <Eraser className="mr-2 h-4 w-4 text-primary dark:text-brand-green" /> Elimina Settimana
-                  </DropdownMenuItem>
-                  <DropdownMenuItem className="text-[10px] font-black uppercase rounded-xl text-rose-500 focus:bg-rose-500/20 hover:bg-rose-500/10 transition-colors cursor-pointer" onClick={() => setTimeout(() => setIsClearAllOpen(true), 100)}>
-                    <Trash2 className="mr-2 h-4 w-4" /> Elimina Tutto
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <Button
+                variant="ghost"
+                aria-pressed={isDeleteMode}
+                className={cn(
+                  "w-full rounded-xl px-0 h-10 border flex flex-col sm:flex-row items-center justify-center gap-1 group transition-all active:scale-95",
+                  isDeleteMode
+                    ? "bg-rose-500/15 border-rose-500/50 text-rose-500"
+                    : "bg-card dark:bg-white/[0.02] border-border dark:border-white/10 text-muted-foreground hover:text-rose-500 hover:border-rose-500/40 hover:bg-rose-500/5"
+                )}
+                onClick={() => setIsDeleteMode((prev) => !prev)}
+              >
+                <Trash2 className="h-4 w-4 group-hover:scale-110 transition-transform" />
+                <span className="text-[8px] sm:text-[9px] font-black uppercase tracking-tighter">
+                  {isDeleteMode ? "Fine" : "Elimina"}
+                </span>
+              </Button>
             </div>
 
-            {/* Riga 2 — Esercizi + Test */}
+            {/* Riga 2 - Navigazione rapida Esercizi + Test */}
             <div className="grid grid-cols-2 gap-2 w-full">
               <Button
                 variant="ghost"
-                className="w-full rounded-xl px-0 h-10 bg-muted/30 dark:bg-white/5 border border-border/50 dark:border-brand-green/10 hover:bg-muted dark:hover:bg-brand-green/10 flex items-center justify-center gap-2 group transition-all active:scale-95"
+                className="w-full rounded-xl px-3 h-10 bg-card dark:bg-black/50 border border-border dark:border-white/10 hover:border-primary/40 dark:hover:border-brand-green/40 hover:bg-muted/50 dark:hover:bg-white/[0.04] flex items-center justify-between gap-2 group transition-all active:scale-95"
                 onClick={() => router.push('/allenamento/libreria')}
               >
-                <PiTrafficCone className="h-4 w-4 text-primary dark:text-brand-green group-hover:scale-110 transition-transform" />
-                <span className="text-[10px] font-black uppercase tracking-tighter text-muted-foreground group-hover:text-primary dark:group-hover:text-brand-green transition-colors">Esercizi</span>
+                <span className="flex items-center gap-2">
+                  <span className="h-6 w-6 rounded-lg bg-primary/10 dark:bg-brand-green/10 flex items-center justify-center">
+                    <PiTrafficCone className="h-3.5 w-3.5 text-primary dark:text-brand-green" />
+                  </span>
+                  <span className="text-[10px] font-black uppercase tracking-wider text-foreground dark:text-white">Esercizi</span>
+                </span>
+                <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50 group-hover:translate-x-0.5 transition-transform" />
               </Button>
 
               <Button
                 variant="ghost"
-                className="w-full rounded-xl px-0 h-10 bg-muted/30 dark:bg-white/5 border border-border/50 dark:border-brand-green/10 hover:bg-muted dark:hover:bg-brand-green/10 flex items-center justify-center gap-2 group transition-all active:scale-95"
+                className="w-full rounded-xl px-3 h-10 bg-card dark:bg-black/50 border border-border dark:border-white/10 hover:border-primary/40 dark:hover:border-brand-green/40 hover:bg-muted/50 dark:hover:bg-white/[0.04] flex items-center justify-between gap-2 group transition-all active:scale-95"
                 onClick={() => router.push('/allenamento/test')}
               >
-                <Plus className="h-4 w-4 text-primary dark:text-brand-green group-hover:scale-110 transition-transform" />
-                <span className="text-[10px] font-black uppercase tracking-tighter text-muted-foreground group-hover:text-primary dark:group-hover:text-brand-green transition-colors">Test</span>
+                <span className="flex items-center gap-2">
+                  <span className="h-6 w-6 rounded-lg bg-primary/10 dark:bg-brand-green/10 flex items-center justify-center">
+                    <Target className="h-3.5 w-3.5 text-primary dark:text-brand-green" />
+                  </span>
+                  <span className="text-[10px] font-black uppercase tracking-wider text-foreground dark:text-white">Test</span>
+                </span>
+                <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/50 group-hover:translate-x-0.5 transition-transform" />
               </Button>
             </div>
+
+            {isDeleteMode && (
+              <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-rose-500/5 border border-rose-500/25">
+                <span className="text-[10px] font-black uppercase tracking-widest text-rose-500 px-1">
+                  Modalità elimina
+                </span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={weekSessions.length === 0}
+                    onClick={() => setIsClearWeekOpen(true)}
+                    className="h-7 px-2.5 text-[9px] font-black uppercase rounded-lg border-border dark:border-white/10 text-foreground dark:text-white"
+                  >
+                    <Eraser className="h-3 w-3 mr-1 text-primary dark:text-brand-green" />
+                    Elimina Settimana
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={sessions.length === 0}
+                    onClick={() => setIsClearAllOpen(true)}
+                    className="h-7 px-2.5 text-[9px] font-black uppercase rounded-lg border-rose-500/40 text-rose-500 hover:bg-rose-500 hover:text-white"
+                  >
+                    <Trash2 className="h-3 w-3 mr-1" />
+                    Elimina Tutto
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setIsDeleteMode(false)}
+                    className="h-7 px-2 text-[9px] font-black uppercase rounded-lg text-muted-foreground"
+                  >
+                    Annulla
+                  </Button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -303,6 +367,32 @@ export default function AllenamentoPage() {
             </Button>
           </div>
 
+          {/* Strip visiva (non interattiva) dei giorni di allenamento configurati nelle impostazioni */}
+          <div
+            aria-label="Giorni di allenamento configurati"
+            className="grid grid-cols-7 gap-1.5 pointer-events-none select-none"
+          >
+            {WEEK_DAYS.map((day) => {
+              const isTrainingDay = trainingDays?.includes(day.value);
+              return (
+                <div
+                  key={day.value}
+                  className={cn(
+                    "h-7 rounded-lg flex items-center justify-center gap-1 text-[10px] font-black uppercase border",
+                    isTrainingDay
+                      ? "bg-primary/15 dark:bg-brand-green/15 border-primary/40 dark:border-brand-green/50 text-primary dark:text-brand-green"
+                      : "bg-muted/30 dark:bg-white/[0.03] border-transparent text-muted-foreground/40"
+                  )}
+                >
+                  <span>{day.label}</span>
+                  {isTrainingDay && (
+                    <span className="h-1 w-1 rounded-full bg-primary dark:bg-brand-green" />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
           <div className="w-full space-y-4">
             {weekSessions.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-12 px-4 text-center space-y-4 bg-muted/20 dark:bg-white/5 rounded-3xl border border-dashed border-border/50 dark:border-brand-green/10">
@@ -338,17 +428,20 @@ export default function AllenamentoPage() {
                             {session.focus || "Sessione di Allenamento"}
                           </h3>
                         </div>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 rounded-xl text-muted-foreground hover:text-rose-500 hover:bg-rose-500/10 transition-all"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSessionToDelete(session.id);
-                          }}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
+                        {isDeleteMode && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label="Elimina sessione"
+                            className="h-8 w-8 rounded-xl text-rose-500 bg-rose-500/10 hover:text-white hover:bg-rose-500 transition-all shrink-0"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSessionToDelete(session.id);
+                            }}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        )}
                       </div>
 
                       <div className="space-y-2 mt-3 pt-3 border-t border-border/50 dark:border-white/5">

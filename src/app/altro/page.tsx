@@ -423,137 +423,206 @@ export default function AltroPage() {
 
   if (!mounted) return null;
 
+  const activeSeasonLabel = activeSeason?.name || 'Nessuna stagione';
+  const notificationsOn = Boolean(matchNotificationEnabled || trainingNotificationEnabled);
+  const notificationsDetail =
+    matchNotificationEnabled && trainingNotificationEnabled
+      ? 'Partite & Allenamenti'
+      : matchNotificationEnabled
+        ? 'Solo Partite'
+        : trainingNotificationEnabled
+          ? 'Solo Allenamenti'
+          : 'Spente';
+
   return (
-    <div className="pb-24 pt-4 space-y-6 bg-background">
-      <div className="flex items-center gap-2 px-6 mb-2">
-        <h1 className="text-2xl font-black text-foreground uppercase tracking-tight">Impostazioni</h1>
+    <div className="pb-24 pt-2 space-y-4 bg-background">
+      <div className="flex items-center justify-between gap-2 px-1">
+        <h1 className="text-lg font-black text-foreground uppercase tracking-tight">Impostazioni</h1>
+        <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-primary/10 dark:bg-brand-green/15 text-primary dark:text-brand-green truncate max-w-[180px]">
+          {activeSeasonLabel}
+        </span>
       </div>
 
-      <div className="flex flex-col space-y-3 px-2">
-        {/* Accordion/Menu Items in the style of the screenshot */}
-
-        {/* Profilo Allenatore */}
-        <div
-          onClick={() => setIsAccountOpen(true)}
-          className="flex items-center gap-4 bg-card border border-border dark:bg-black/40 dark:border-brand-green/30 rounded-3xl p-3 cursor-pointer hover:bg-muted/50 dark:hover:bg-black/60 transition-all shadow-sm dark:shadow-themesoft active:scale-[0.98]"
-        >
-          <div className="w-14 h-14 rounded-2xl bg-muted dark:bg-black border border-border dark:border-brand-green flex items-center justify-center shadow-sm dark:shadow-theme">
-            <User className="h-6 w-6 text-primary dark:text-brand-green" />
-          </div>
-          <div className="flex flex-col flex-1">
-            <span className="text-foreground font-black text-lg tracking-wide uppercase">Profilo Allenatore</span>
-            <span className="text-foreground/40 text-[10px] font-bold uppercase tracking-widest">Dettagli account</span>
-          </div>
-        </div>
-
-        {/* Gestione Squadra */}
-        <div
-          onClick={() => setIsSquadraOpen(true)}
-          className="flex items-center gap-4 bg-card border border-border dark:bg-black/40 dark:border-brand-green/30 rounded-3xl p-3 cursor-pointer hover:bg-muted/50 dark:hover:bg-black/60 transition-all shadow-sm dark:shadow-themesoft active:scale-[0.98]"
-        >
-          <div className="w-14 h-14 rounded-2xl bg-muted dark:bg-black border border-border dark:border-brand-green flex items-center justify-center shadow-sm dark:shadow-theme">
-            <Shirt className="h-6 w-6 text-primary dark:text-brand-green" />
-          </div>
-          <div className="flex flex-col flex-1">
-            <span className="text-foreground font-black text-lg tracking-wide uppercase">Gestione Squadra</span>
-            <span className="text-foreground/40 text-[10px] font-bold uppercase tracking-widest">Archivio Stagioni & Allenamenti</span>
-          </div>
-        </div>
-
-        {/* Notifiche */}
-        <div
-          onClick={() => setIsNotificheOpen(true)}
-          className="flex items-center gap-4 bg-card border border-border dark:bg-black/40 dark:border-brand-green/30 rounded-3xl p-3 cursor-pointer hover:bg-muted/50 dark:hover:bg-black/60 transition-all shadow-sm dark:shadow-themesoft active:scale-[0.98]"
-        >
-          <div className="w-14 h-14 rounded-2xl bg-muted dark:bg-black border border-border dark:border-brand-green flex items-center justify-center shadow-sm dark:shadow-theme">
-            <Bell className="h-6 w-6 text-primary dark:text-brand-green" />
-          </div>
-          <div className="flex flex-col flex-1">
-            <span className="text-foreground font-black text-lg tracking-wide uppercase">Notifiche</span>
-            <span className="text-foreground/40 text-[10px] font-bold uppercase tracking-widest">Preferenze push</span>
-          </div>
-        </div>
-
-        {/*
-          Tema: tre stati invece di due.
-
-          Il terzo, "scegli", e' l'unico che apre il menu dei colori. Prima la
-          riga intera era cliccabile e bastava un tocco qualsiasi per aprire il
-          selettore: si apriva per sbaglio passando per cambiare il tema
-          chiaro/scuro, che e' un'azione diversa e di cui non si sapeva nulla.
-
-          I due icona-sola e icona-luna commutano solo il tema. Nessuno dei tre
-          e' un testo: l'icona dice gia' cosa fa, e "scegli" con una parola dice
-          che apre altro.
-        */}
-        <div className="flex items-center gap-4 bg-card border border-border dark:bg-black/40 dark:border-brand-green/30 rounded-3xl p-3 transition-all shadow-sm dark:shadow-themesoft">
+      {/* Sezione 1: Squadra & Stagione */}
+      <section className="space-y-1.5">
+        <h2 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground px-1">
+          Squadra &amp; Stagione
+        </h2>
+        <div className="bg-card dark:bg-black/60 border border-border dark:border-white/10 rounded-2xl overflow-hidden divide-y divide-border/70 dark:divide-white/[0.06] shadow-sm">
           <div
-            className="w-14 h-14 rounded-2xl bg-muted dark:bg-black border border-border dark:border-brand-green flex items-center justify-center shadow-sm dark:shadow-theme"
+            onClick={() => setIsSquadraOpen(true)}
+            className="flex items-center gap-3 px-3.5 py-3 cursor-pointer hover:bg-muted/50 dark:hover:bg-white/[0.04] transition-colors group"
           >
-            {theme === 'dark'
-              ? <Moon className="h-6 w-6 text-primary dark:text-brand-green" />
-              : <Sun className="h-6 w-6 text-primary dark:text-brand-green" />}
-          </div>
-          <div className="flex flex-col flex-1">
-            <span className="text-foreground font-black text-lg tracking-wide uppercase">Tema</span>
-            <span className="text-foreground/40 text-[10px] font-bold uppercase tracking-widest">
-              {theme === 'dark' ? 'Scuro' : 'Chiaro'}
-            </span>
-          </div>
-          <div className="bg-muted/80 rounded-full flex items-center p-1 mr-2 shadow-inner border border-white/10">
-            <button
-              type="button"
-              aria-label="Tema chiaro"
-              aria-pressed={theme !== 'dark'}
-              onClick={() => theme !== 'dark' && toggleTheme()}
-              className={cn(
-                "p-2 rounded-full flex items-center justify-center cursor-pointer transition-all",
-                theme !== 'dark' ? "bg-card/40 text-foreground" : "text-foreground/50 hover:text-foreground/80"
-              )}
-            >
-              <Sun className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              aria-label="Tema scuro"
-              aria-pressed={theme === 'dark'}
-              onClick={() => theme === 'dark' && toggleTheme()}
-              className={cn(
-                "p-2 rounded-full flex items-center justify-center cursor-pointer transition-all",
-                theme === 'dark' ? "bg-black border border-brand-green text-white shadow-theme" : "text-foreground/50 hover:text-foreground/80"
-              )}
-            >
-              <Moon className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsColorsOpen(true)}
-              className="px-3 py-1.5 rounded-full flex items-center justify-center cursor-pointer
-                         text-[10px] font-black uppercase tracking-widest transition-all
-                         border-theme text-theme bg-theme-fill-soft hover:bg-theme-fill
-                         shadow-theme active:scale-95"
-              style={{ borderWidth: 2 }}
-            >
-              scegli
-            </button>
+            <div className="w-9 h-9 rounded-xl bg-primary/10 dark:bg-brand-green/10 flex items-center justify-center shrink-0">
+              <Shirt className="h-4 w-4 text-primary dark:text-brand-green" />
+            </div>
+            <div className="flex flex-col flex-1 min-w-0">
+              <span className="text-foreground dark:text-white font-black text-xs sm:text-sm tracking-tight uppercase truncate">
+                Gestione Squadra
+              </span>
+              <span className="text-muted-foreground text-[10px] font-semibold truncate">
+                Archivio stagioni e parametri gara
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <span className="hidden sm:inline-flex text-[10px] font-bold px-2 py-0.5 rounded-md bg-muted dark:bg-white/10 text-foreground dark:text-white max-w-[120px] truncate">
+                {activeSeasonLabel}
+              </span>
+              <span className="text-[10px] font-black tabular-nums px-2 py-0.5 rounded-md bg-primary/10 dark:bg-brand-green/15 text-primary dark:text-brand-green">
+                {defaultDuration}&apos;
+              </span>
+              <ChevronRight className="h-4 w-4 text-muted-foreground/50 group-hover:translate-x-0.5 transition-transform shrink-0" />
+            </div>
           </div>
         </div>
+      </section>
 
-        {/* Privacy & Sicurezza */}
-        <div
-          onClick={() => setIsPrivacyOpen(true)}
-          className="flex items-center gap-4 bg-card border border-border dark:bg-black/40 dark:border-brand-green/30 rounded-3xl p-3 cursor-pointer hover:bg-muted/50 dark:hover:bg-black/60 transition-all shadow-sm dark:shadow-themesoft active:scale-[0.98]"
-        >
-          <div className="w-14 h-14 rounded-2xl bg-muted dark:bg-black border border-border dark:border-brand-green flex items-center justify-center shadow-sm dark:shadow-theme">
-            <Shield className="h-6 w-6 text-primary dark:text-brand-green" />
+      {/* Sezione 2: Preferenze App */}
+      <section className="space-y-1.5">
+        <h2 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground px-1">
+          Preferenze App
+        </h2>
+        <div className="bg-card dark:bg-black/60 border border-border dark:border-white/10 rounded-2xl overflow-hidden divide-y divide-border/70 dark:divide-white/[0.06] shadow-sm">
+          {/* Notifiche */}
+          <div
+            onClick={() => setIsNotificheOpen(true)}
+            className="flex items-center gap-3 px-3.5 py-3 cursor-pointer hover:bg-muted/50 dark:hover:bg-white/[0.04] transition-colors group"
+          >
+            <div className="w-9 h-9 rounded-xl bg-primary/10 dark:bg-brand-green/10 flex items-center justify-center shrink-0">
+              <Bell className="h-4 w-4 text-primary dark:text-brand-green" />
+            </div>
+            <div className="flex flex-col flex-1 min-w-0">
+              <span className="text-foreground dark:text-white font-black text-xs sm:text-sm tracking-tight uppercase truncate">
+                Notifiche
+              </span>
+              <span className="text-muted-foreground text-[10px] font-semibold truncate">
+                {notificationsDetail}
+              </span>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1 text-[10px] font-black uppercase px-2 py-0.5 rounded-md",
+                  notificationsOn
+                    ? "bg-[hsl(var(--win-deep)/0.14)] dark:bg-[hsl(var(--win)/0.16)] text-[hsl(var(--win-deep))] dark:text-[hsl(var(--win))]"
+                    : "bg-muted dark:bg-white/10 text-muted-foreground"
+                )}
+              >
+                <span
+                  className={cn(
+                    "h-1.5 w-1.5 rounded-full",
+                    notificationsOn
+                      ? "bg-[hsl(var(--win-deep))] dark:bg-[hsl(var(--win))]"
+                      : "bg-muted-foreground/50"
+                  )}
+                />
+                {notificationsOn ? 'Attive' : 'Spente'}
+              </span>
+              <ChevronRight className="h-4 w-4 text-muted-foreground/50 group-hover:translate-x-0.5 transition-transform shrink-0" />
+            </div>
           </div>
-          <div className="flex flex-col flex-1">
-            <span className="text-foreground font-black text-lg tracking-wide uppercase">Privacy & Sicurezza</span>
-            <span className="text-foreground/40 text-[10px] font-bold uppercase tracking-widest">Permessi & Dati</span>
+
+          {/* Tema: tre stati separati (Chiaro, Scuro, scegli) */}
+          <div className="flex items-center gap-3 px-3.5 py-3">
+            <div className="w-9 h-9 rounded-xl bg-primary/10 dark:bg-brand-green/10 flex items-center justify-center shrink-0">
+              {theme === 'dark'
+                ? <Moon className="h-4 w-4 text-primary dark:text-brand-green" />
+                : <Sun className="h-4 w-4 text-primary dark:text-brand-green" />}
+            </div>
+            <div className="flex flex-col flex-1 min-w-0">
+              <span className="text-foreground dark:text-white font-black text-xs sm:text-sm tracking-tight uppercase truncate">
+                Tema
+              </span>
+              <span className="text-muted-foreground text-[10px] font-semibold truncate">
+                {theme === 'dark' ? 'Scuro' : 'Chiaro'}
+              </span>
+            </div>
+            <div className="bg-muted/80 dark:bg-white/[0.06] rounded-full flex items-center p-1 border border-border dark:border-white/10 shrink-0">
+              <button
+                type="button"
+                aria-label="Tema chiaro"
+                aria-pressed={theme !== 'dark'}
+                onClick={() => theme !== 'dark' && toggleTheme()}
+                className={cn(
+                  "p-1.5 rounded-full flex items-center justify-center cursor-pointer transition-all",
+                  theme !== 'dark' ? "bg-background text-foreground shadow-sm" : "text-foreground/50 hover:text-foreground/80"
+                )}
+              >
+                <Sun className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                aria-label="Tema scuro"
+                aria-pressed={theme === 'dark'}
+                onClick={() => theme === 'dark' && toggleTheme()}
+                className={cn(
+                  "p-1.5 rounded-full flex items-center justify-center cursor-pointer transition-all",
+                  theme === 'dark' ? "bg-black border border-brand-green text-white shadow-theme" : "text-foreground/50 hover:text-foreground/80"
+                )}
+              >
+                <Moon className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsColorsOpen(true)}
+                className="px-2.5 py-1 rounded-full flex items-center justify-center cursor-pointer
+                           text-[10px] font-black uppercase tracking-wider transition-all
+                           border-theme text-theme bg-theme-fill-soft hover:bg-theme-fill
+                           shadow-theme active:scale-95 ml-0.5"
+                style={{ borderWidth: 1.5 }}
+              >
+                scegli
+              </button>
+            </div>
           </div>
         </div>
+      </section>
 
-      </div>
+      {/* Sezione 3: Account & Sicurezza */}
+      <section className="space-y-1.5">
+        <h2 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground px-1">
+          Account &amp; Sicurezza
+        </h2>
+        <div className="bg-card dark:bg-black/60 border border-border dark:border-white/10 rounded-2xl overflow-hidden divide-y divide-border/70 dark:divide-white/[0.06] shadow-sm">
+          {/* Profilo Allenatore */}
+          <div
+            onClick={() => setIsAccountOpen(true)}
+            className="flex items-center gap-3 px-3.5 py-3 cursor-pointer hover:bg-muted/50 dark:hover:bg-white/[0.04] transition-colors group"
+          >
+            <div className="w-9 h-9 rounded-xl bg-primary/10 dark:bg-brand-green/10 flex items-center justify-center shrink-0">
+              <User className="h-4 w-4 text-primary dark:text-brand-green" />
+            </div>
+            <div className="flex flex-col flex-1 min-w-0">
+              <span className="text-foreground dark:text-white font-black text-xs sm:text-sm tracking-tight uppercase truncate">
+                Profilo Allenatore
+              </span>
+              <span className="text-muted-foreground text-[10px] font-semibold truncate">
+                {user?.username || user?.email || 'Dettagli account'}
+              </span>
+            </div>
+            <ChevronRight className="h-4 w-4 text-muted-foreground/50 group-hover:translate-x-0.5 transition-transform shrink-0" />
+          </div>
+
+          {/* Privacy & Sicurezza */}
+          <div
+            onClick={() => setIsPrivacyOpen(true)}
+            className="flex items-center gap-3 px-3.5 py-3 cursor-pointer hover:bg-muted/50 dark:hover:bg-white/[0.04] transition-colors group"
+          >
+            <div className="w-9 h-9 rounded-xl bg-primary/10 dark:bg-brand-green/10 flex items-center justify-center shrink-0">
+              <Shield className="h-4 w-4 text-primary dark:text-brand-green" />
+            </div>
+            <div className="flex flex-col flex-1 min-w-0">
+              <span className="text-foreground dark:text-white font-black text-xs sm:text-sm tracking-tight uppercase truncate">
+                Privacy &amp; Sicurezza
+              </span>
+              <span className="text-muted-foreground text-[10px] font-semibold truncate">
+                Esportazione CSV, permessi e reset
+              </span>
+            </div>
+            <ChevronRight className="h-4 w-4 text-muted-foreground/50 group-hover:translate-x-0.5 transition-transform shrink-0" />
+          </div>
+        </div>
+      </section>
 
       {/* DIALOGS */}
 

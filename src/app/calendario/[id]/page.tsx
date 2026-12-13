@@ -1,8 +1,7 @@
 
 "use client";
 
-import { useEffect, useState, Suspense } from "react";
-import { PageHeader } from "@/components/layout/page-header";
+import { useEffect, useState, useMemo, Suspense } from "react";
 import { useParams, useSearchParams, useRouter } from "next/navigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -10,12 +9,20 @@ import { MatchLineupTab } from "@/components/partite/match-lineup-tab";
 import { MatchEventsTab } from "@/components/partite/match-events-tab";
 import { MatchNotesTab } from "@/components/partite/match-notes-tab";
 import { useMatchDetailStore } from "@/store/useMatchDetailStore";
+import { useMatchesStore } from "@/store/useMatchesStore";
 import { useSettingsStore } from "@/store/useSettingsStore";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { MatchFormDialog } from "@/components/partite/match-form-dialog";
-import { CalendarDays, Settings2, Users, Zap, FileText, Home, Plane, AlertCircle, ArrowLeft } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { CalendarDays, Settings2, Users, Zap, FileText, Home, Plane, AlertCircle, ArrowLeft, Clock, Shield } from 'lucide-react';
+import { format, parseISO, isValid } from 'date-fns';
+import { it } from 'date-fns/locale';
+import { cn } from '@/lib/utils';
+import {
+  buildRoundLabelMap,
+  getMatchOutcome,
+  getMatchRoundPrefix,
+} from '@/lib/calendario-helpers';
 
 function MatchDetailContent() {
   const params = useParams();
@@ -24,9 +31,25 @@ function MatchDetailContent() {
   const id = params.id as string;
   const urlSeasonId = searchParams.get('s');
 
-  const { match, loading, error, load, updateMatch } = useMatchDetailStore();
+  const { match, lineup, loading, error, load, updateMatch } = useMatchDetailStore();
+  const allMatches = useMatchesStore((state) => state.matches);
   const teamName = useSettingsStore((state) => state.teamName);
   const [isFormOpen, setIsFormOpen] = useState(false);
+
+  const roundLabel = useMemo(() => {
+    if (!match) return null;
+    if (allMatches.length > 0) {
+      const sorted = [...allMatches].sort(
+        (a, b) => parseISO(a.date).getTime() - parseISO(b.date).getTime()
+      );
+      const label = buildRoundLabelMap(sorted).get(match.id);
+      if (label) return label;
+    }
+    if (typeof match.round === 'number' && match.round > 0) {
+      return `${getMatchRoundPrefix(match.type)}${match.round}`;
+    }
+    return null;
+  }, [match, allMatches]);
 
   useEffect(() => {
     if (id) {
@@ -87,59 +110,116 @@ function MatchDetailContent() {
 
   if (!match) return null;
 
-  const matchDate = new Date(match.date);
+  const parsedDate = parseISO(match.date);
+  const formattedDate = isValid(parsedDate)
+    ? format(parsedDate, "dd MMM yyyy", { locale: it })
+    : new Date(match.date).toLocaleDateString('it-IT', { day: '2-digit', month: 'short', year: 'numeric' });
+  const hasResult = match.status === 'completed' || !!match.result;
+  const outcome = hasResult ? getMatchOutcome(match) : null;
+  const statusPill = outcome === 'V'
+    ? { label: 'Vittoria', className: 'bg-[hsl(var(--win-deep)/0.14)] dark:bg-[hsl(var(--win)/0.16)] text-[hsl(var(--win-deep))] dark:text-[hsl(var(--win))]' }
+    : outcome === 'N'
+      ? { label: 'Pareggio', className: 'bg-[hsl(var(--draw)/0.2)] text-muted-foreground dark:text-slate-300' }
+      : outcome === 'P'
+        ? { label: 'Sconfitta', className: 'bg-[hsl(var(--loss)/0.14)] dark:bg-[hsl(var(--loss)/0.16)] text-[hsl(var(--loss-deep))] dark:text-[hsl(var(--loss))]' }
+        : match.status === 'canceled'
+          ? { label: 'Annullata', className: 'bg-rose-500/10 text-rose-500 border border-rose-500/30' }
+          : { label: 'Programmata', className: 'bg-primary/15 dark:bg-brand-green/15 text-primary dark:text-brand-green' };
 
   return (
     <div className="max-w-4xl mx-auto space-y-4 pb-20">
       <div className="flex flex-col gap-3">
-        <PageHeader 
-          title={
-            <button 
-              onClick={() => setIsFormOpen(true)}
-              className="flex items-center gap-2.5 group hover:opacity-80 transition-all active:scale-[0.98] text-left"
-            >
-              <span className="text-foreground dark:text-white">Vs {match.opponent}</span>
-              <div className="p-1.5 rounded-xl bg-primary/10 dark:bg-brand-green/10 border border-primary/20 dark:border-brand-green/20 group-hover:border-primary/40 dark:group-hover:border-brand-green/40 transition-colors">
-                <Settings2 className="h-5 w-5 text-primary dark:text-brand-green group-hover:rotate-90 transition-transform duration-500" />
+        <div className="flex items-center justify-between gap-2 pt-1">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => router.push('/calendario')}
+            className="h-9 px-2.5 rounded-xl text-muted-foreground hover:text-foreground flex items-center gap-1.5 font-black uppercase text-[10px] tracking-widest"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            <span>Calendario</span>
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setIsFormOpen(true)}
+            className="h-9 px-3 rounded-xl bg-card dark:bg-black border-border dark:border-brand-green/30 text-foreground dark:text-white hover:bg-muted dark:hover:bg-brand-green/10 flex items-center gap-1.5 font-black uppercase text-[10px] tracking-widest"
+          >
+            <Settings2 className="h-3.5 w-3.5 text-primary dark:text-brand-green" />
+            <span>Modifica</span>
+          </Button>
+        </div>
+
+        <Card className="bg-card dark:bg-black/80 border border-border dark:border-brand-green/30 shadow-sm dark:shadow-theme overflow-hidden rounded-2xl text-foreground">
+          <CardContent className="p-4 sm:p-5 space-y-4">
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-border/70 dark:border-white/10">
+              <span className="text-[10px] font-black uppercase tracking-widest text-primary dark:text-brand-green truncate">
+                {match.type}{roundLabel ? ` · ${roundLabel}` : ''}
+              </span>
+              <span className={cn("px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wide shrink-0", statusPill.className)}>
+                {statusPill.label}
+              </span>
+            </div>
+
+            <div className="flex items-center justify-between w-full gap-2 sm:gap-4 py-1">
+              <div className="flex-1 text-center min-w-0 space-y-1">
+                <p
+                  className={cn(
+                    "text-[10px] sm:text-xs font-black uppercase tracking-wider truncate",
+                    match.isHome ? "text-primary dark:text-brand-green" : "text-muted-foreground"
+                  )}
+                >
+                  {match.isHome ? (teamName || "PITCHMAN") : match.opponent.toUpperCase()}
+                </p>
+                <p className="text-5xl md:text-6xl font-black tabular-nums leading-none text-foreground dark:text-white">
+                  {match.result?.home ?? "-"}
+                </p>
               </div>
-            </button>
-          } 
-          backAction={() => router.push('/calendario')}
-        />
 
-        <Card className="bg-card dark:bg-black border border-border dark:border-brand-green/30 shadow-sm dark:shadow-theme overflow-hidden rounded-3xl text-foreground">
-          <CardContent className="p-5 md:p-8">
-            <div className="flex flex-col items-center justify-center space-y-6">
-              <div className="flex items-center justify-between w-full gap-2 md:gap-4">
-                <div className="flex-1 text-center min-w-0">
-                  <p className="text-[9px] opacity-60 mb-1 font-black uppercase tracking-widest text-foreground dark:text-brand-green truncate">{match.isHome ? (teamName || "PITCHMAN") : match.opponent.toUpperCase()}</p>
-                  <p className="text-5xl md:text-7xl font-black tabular-nums text-foreground">{match.result?.home ?? "-"}</p>
-                </div>
-                
-                <div className="text-2xl md:text-4xl font-thin opacity-20 text-primary dark:text-brand-green px-2 self-center pt-6 shrink-0">VS</div>
-                
-                <div className="flex-1 text-center min-w-0">
-                  <p className="text-[9px] opacity-60 mb-1 font-black uppercase tracking-widest text-foreground dark:text-brand-green truncate">{!match.isHome ? (teamName || "PITCHMAN") : match.opponent.toUpperCase()}</p>
-                  <p className="text-5xl md:text-7xl font-black tabular-nums text-foreground dark:text-white">{match.result?.away ?? "-"}</p>
-                </div>
+              <div className="text-2xl md:text-3xl font-black text-muted-foreground/30 px-1 self-end pb-1 shrink-0">
+                {match.result ? "-" : "VS"}
               </div>
 
-              <div className="grid grid-cols-2 gap-4 w-full pt-5 border-t border-border dark:border-brand-green/20">
-                <div className="flex items-center gap-2 text-xs font-bold">
-                  <div className="p-1.5 bg-muted dark:bg-black border border-border dark:border-brand-green/30 rounded-lg text-primary dark:text-brand-green">
-                    <CalendarDays className="h-3.5 w-3.5" />
-                  </div>
-                  <span className="text-foreground dark:text-white">{matchDate.toLocaleDateString('it-IT', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
-                </div>
-                <div className="flex items-center gap-2 text-xs font-bold">
-                  <div className="p-1.5 bg-muted dark:bg-black border border-border dark:border-brand-green/30 rounded-lg text-primary dark:text-brand-green">
-                    {match.isHome ? <Home className="h-3.5 w-3.5" /> : <Plane className="h-3.5 w-3.5" />}
-                  </div>
-                  <span className="truncate uppercase tracking-wider text-foreground dark:text-white">{match.isHome ? 'Casa' : 'Trasferta'}</span>
-                </div>
+              <div className="flex-1 text-center min-w-0 space-y-1">
+                <p
+                  className={cn(
+                    "text-[10px] sm:text-xs font-black uppercase tracking-wider truncate",
+                    !match.isHome ? "text-primary dark:text-brand-green" : "text-muted-foreground"
+                  )}
+                >
+                  {!match.isHome ? (teamName || "PITCHMAN") : match.opponent.toUpperCase()}
+                </p>
+                <p className="text-5xl md:text-6xl font-black tabular-nums leading-none text-foreground dark:text-white">
+                  {match.result?.away ?? "-"}
+                </p>
               </div>
+            </div>
 
-
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 pt-3 border-t border-border/70 dark:border-white/10 text-[11px] font-bold text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5">
+                <CalendarDays className="h-3.5 w-3.5 text-primary dark:text-brand-green" />
+                <span className="text-foreground dark:text-white capitalize">{formattedDate}</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                {match.isHome ? (
+                  <Home className="h-3.5 w-3.5 text-primary dark:text-brand-green" />
+                ) : (
+                  <Plane className="h-3.5 w-3.5 text-primary dark:text-brand-green" />
+                )}
+                <span className="uppercase tracking-wider text-foreground dark:text-white">
+                  {match.isHome ? 'Casa' : 'Trasferta'}
+                </span>
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Clock className="h-3.5 w-3.5 text-primary dark:text-brand-green" />
+                <span className="tabular-nums text-foreground dark:text-white">{match.duration}&apos;</span>
+              </span>
+              {lineup?.formation && (
+                <span className="inline-flex items-center gap-1.5">
+                  <Shield className="h-3.5 w-3.5 text-primary dark:text-brand-green" />
+                  <span className="text-foreground dark:text-white">{lineup.formation}</span>
+                </span>
+              )}
             </div>
           </CardContent>
         </Card>

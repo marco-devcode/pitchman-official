@@ -20,16 +20,18 @@ import { PageHeader } from '@/components/layout/page-header';
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
-  Users, Trophy, CalendarPlus,
+  Users,
   Search, ArrowRight, Star, PlusCircle, Shield,
   Home, Plane
 } from "lucide-react";
-import { GiWhistle, GiSoccerBall, GiSoccerKick } from "react-icons/gi";
+import { GiSoccerBall, GiSoccerKick } from "react-icons/gi";
 import { PiTrafficCone } from "react-icons/pi";
 import { format, parseISO, startOfDay } from "date-fns";
 import { it } from "date-fns/locale";
 import dynamic from "next/dynamic";
 import { getNextMatch } from "@/lib/match-events";
+import { buildRoundLabelMap, formatNextMatchBadge } from "@/lib/calendario-helpers";
+import { cn } from "@/lib/utils";
 
 const MatchFormDialog = dynamic(() => import("@/components/partite/match-form-dialog").then(mod => mod.MatchFormDialog), {
   ssr: false
@@ -54,6 +56,7 @@ export default function HomePage() {
   const matches = useMatchesStore((s) => s.matches);
   const addMatch = useMatchesStore((s) => s.add);
   const sessions = useTrainingStore((s) => s.sessions);
+  const teamRecord = useStatsStore((s) => s.teamRecord);
   const playerLeaderboard = useStatsStore((s) => s.playerLeaderboard);
   const matchFilter = useStatsStore((s) => s.matchFilter);
   const setMatchFilter = useStatsStore((s) => s.setMatchFilter);
@@ -90,7 +93,44 @@ export default function HomePage() {
   }, [players]);
 
   // 2. Prossima Partita
-  const nextMatch = useMemo(() => getNextMatch(matches), [matches]);
+  const sortedMatches = useMemo(() => {
+    return [...matches].sort((a, b) => parseISO(a.date).getTime() - parseISO(b.date).getTime());
+  }, [matches]);
+  const roundLabelMap = useMemo(() => buildRoundLabelMap(sortedMatches), [sortedMatches]);
+  const nextMatch = useMemo(() => getNextMatch(sortedMatches), [sortedMatches]);
+
+  // 2b. Snapshot V / N / P (segue il filtro competizione attivo)
+  const recordSnapshot = useMemo(() => {
+    if (teamRecord) return teamRecord;
+    let wins = 0;
+    let draws = 0;
+    let losses = 0;
+    let goalsFor = 0;
+    let goalsAgainst = 0;
+    const relevant = matches.filter((m) => {
+      const done = m.status === 'completed' || !!m.result;
+      if (!done) return false;
+      if (matchFilter !== 'all' && m.type !== matchFilter) return false;
+      return true;
+    });
+    for (const m of relevant) {
+      const teamG = m.isHome ? Number(m.result?.home ?? 0) : Number(m.result?.away ?? 0);
+      const oppG = m.isHome ? Number(m.result?.away ?? 0) : Number(m.result?.home ?? 0);
+      goalsFor += teamG;
+      goalsAgainst += oppG;
+      if (m.resultType === 'W' || (!m.resultType && teamG > oppG)) wins++;
+      else if (m.resultType === 'L' || (!m.resultType && teamG < oppG)) losses++;
+      else draws++;
+    }
+    return {
+      wins,
+      draws,
+      losses,
+      goalsFor,
+      goalsAgainst,
+      matchesPlayed: relevant.length,
+    };
+  }, [teamRecord, matches, matchFilter]);
 
   // 3. Prossimo Allenamento
   const nextTraining = useMemo(() => {
@@ -150,44 +190,50 @@ export default function HomePage() {
         />
       </div>
 
-      {/* 2. Prossimo Impegno */}
+      {/* 2. Prossimo Impegno (allineato al nuovo hero di Calendario) */}
       {nextMatch && (
-        <>
-          <div className="flex items-center justify-between mt-4 mb-2">
-            <h3 className="text-sm font-black uppercase tracking-widest text-foreground dark:text-white">Prossimo Impegno</h3>
-          </div>
-
-          <Card
-            onClick={() => router.push(`/calendario/${nextMatch.id}?s=${nextMatch.seasonId}`)}
-            className="bg-primary/20 dark:bg-brand-green/10 border-theme shadow-xl dark:shadow-theme rounded-3xl cursor-pointer hover:bg-primary/30 dark:hover:bg-brand-green/20 transition-all overflow-hidden relative group" style={{ borderWidth: 2 }}
-          >
-            <div className="absolute -right-4 -bottom-4 opacity-5">
-              {nextMatch.isHome ? <Home className="w-32 h-32" /> : <Plane className="w-32 h-32" />}
+        <Card
+          onClick={() => router.push(`/calendario/${nextMatch.id}?s=${nextMatch.seasonId}`)}
+          className="rounded-2xl border border-primary/40 dark:border-brand-green/50 bg-gradient-to-br from-primary/10 via-card to-card dark:from-brand-green/15 dark:via-black/90 dark:to-black cursor-pointer group hover:border-primary dark:hover:border-brand-green transition-all shadow-md dark:shadow-theme"
+        >
+          <CardContent className="p-3.5 sm:p-4 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className="h-1.5 w-1.5 rounded-full bg-primary dark:bg-brand-green animate-pulse shrink-0" />
+                <span className="text-[10px] font-black uppercase tracking-widest text-primary dark:text-brand-green whitespace-nowrap">
+                  Prossimo · {roundLabelMap.get(nextMatch.id) ?? ''}
+                </span>
+                <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-md bg-muted dark:bg-white/10 text-muted-foreground truncate">
+                  {nextMatch.type}
+                </span>
+              </div>
+              <span className="text-[10px] font-black uppercase tracking-wide tabular-nums px-2 py-0.5 rounded-full bg-primary/15 dark:bg-brand-green/15 text-primary dark:text-brand-green shrink-0">
+                {formatNextMatchBadge(nextMatch.date)}
+              </span>
             </div>
-            <CardContent className="p-4 sm:p-5">
-              <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                <div className="flex gap-4 items-center">
-                  <div className="bg-primary dark:bg-brand-green text-white dark:text-black p-2.5 sm:p-3 rounded-2xl shadow-lg">
-                    <GiWhistle className="h-6 w-6 sm:h-8 sm:w-8" />
-                  </div>
-                  <div>
-                    <p className="text-[10px] sm:text-xs font-black uppercase text-primary dark:text-brand-green tracking-[0.2em] mb-0.5">Partita in Arrivo</p>
-                    <h4 className="text-lg sm:text-xl font-black uppercase tracking-tight text-foreground dark:text-white">VS {nextMatch.opponent}</h4>
-                    <p className="text-sm font-bold text-muted-foreground dark:text-white/60">
-                      {format(parseISO(nextMatch.date), "dd MMMM yyyy", { locale: it })}
-                    </p>
-                  </div>
-                </div>
 
-                <div className="w-full sm:w-auto text-right">
-                  <div className="inline-block px-3 py-1.5 bg-background/50 dark:bg-black/60 rounded-xl border border-primary/30 dark:border-brand-green/30 backdrop-blur-md">
-                    <p className="text-xs font-black text-foreground dark:text-white uppercase tracking-wider">{nextMatch.isHome ? "Casa" : "Trasferta"}</p>
-                  </div>
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                <h2 className="text-lg sm:text-xl font-black uppercase tracking-tight leading-tight text-foreground dark:text-white truncate">
+                  VS {nextMatch.opponent}
+                </h2>
+                <div className="flex items-center gap-1.5 mt-1 text-[11px] font-semibold text-muted-foreground">
+                  {nextMatch.isHome ? (
+                    <Home className="h-3 w-3 shrink-0" />
+                  ) : (
+                    <Plane className="h-3 w-3 shrink-0" />
+                  )}
+                  <span>{nextMatch.isHome ? "Casa" : "Trasferta"}</span>
+                  <span className="opacity-40">·</span>
+                  <span>Stato: In attesa</span>
                 </div>
               </div>
-            </CardContent>
-          </Card>
-        </>
+              <div className="h-9 w-9 rounded-xl bg-primary dark:bg-brand-green text-white dark:text-black flex items-center justify-center shrink-0 shadow-sm group-hover:translate-x-0.5 transition-transform">
+                <ArrowRight className="h-4 w-4" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
       )}
 
       {/* Azioni Rapide */}
@@ -263,6 +309,80 @@ export default function HomePage() {
         filter={matchFilter}
         onFilterChange={setMatchFilter}
       />
+
+      {/* Snapshot V / N / P */}
+      {(() => {
+        const total = recordSnapshot.matchesPlayed;
+        const diff = recordSnapshot.goalsFor - recordSnapshot.goalsAgainst;
+        const winPct = total > 0 ? (recordSnapshot.wins / total) * 100 : 0;
+        const drawPct = total > 0 ? (recordSnapshot.draws / total) * 100 : 0;
+        const lossPct = total > 0 ? (recordSnapshot.losses / total) * 100 : 0;
+        return (
+          <div
+            onClick={() => router.push('/statistiche')}
+            className="bg-card dark:bg-black/60 border border-border dark:border-white/10 rounded-2xl p-3 space-y-2 shadow-sm cursor-pointer hover:border-primary/40 dark:hover:border-brand-green/40 transition-colors"
+          >
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground tabular-nums mr-1">
+                  {total} Gare
+                </span>
+                <span className="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tabular-nums bg-[hsl(var(--win-deep)/0.14)] dark:bg-[hsl(var(--win)/0.16)] text-[hsl(var(--win-deep))] dark:text-[hsl(var(--win))]">
+                  V {recordSnapshot.wins}
+                </span>
+                <span className="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tabular-nums bg-[hsl(var(--draw)/0.2)] text-muted-foreground dark:text-slate-300">
+                  N {recordSnapshot.draws}
+                </span>
+                <span className="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tabular-nums bg-[hsl(var(--loss)/0.14)] dark:bg-[hsl(var(--loss)/0.16)] text-[hsl(var(--loss-deep))] dark:text-[hsl(var(--loss))]">
+                  P {recordSnapshot.losses}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2 text-[10px] font-black uppercase tabular-nums text-muted-foreground">
+                <span>GF <strong className="text-foreground dark:text-white">{recordSnapshot.goalsFor}</strong></span>
+                <span>GS <strong className="text-foreground dark:text-white">{recordSnapshot.goalsAgainst}</strong></span>
+                <span
+                  className={cn(
+                    "px-1.5 py-0.5 rounded-md",
+                    diff > 0
+                      ? "bg-[hsl(var(--win-deep)/0.14)] dark:bg-[hsl(var(--win)/0.16)] text-[hsl(var(--win-deep))] dark:text-[hsl(var(--win))]"
+                      : diff < 0
+                        ? "bg-[hsl(var(--loss)/0.14)] dark:bg-[hsl(var(--loss)/0.16)] text-[hsl(var(--loss-deep))] dark:text-[hsl(var(--loss))]"
+                        : "bg-[hsl(var(--draw)/0.2)] text-muted-foreground dark:text-slate-300"
+                  )}
+                >
+                  {diff > 0 ? `+${diff}` : diff}
+                </span>
+              </div>
+            </div>
+
+            <div className="h-1.5 w-full rounded-full overflow-hidden flex bg-muted dark:bg-white/5">
+              {total > 0 && (
+                <>
+                  {recordSnapshot.wins > 0 && (
+                    <div
+                      className="h-full bg-[hsl(var(--win-deep))] dark:bg-[hsl(var(--win))] transition-all duration-500"
+                      style={{ width: `${winPct}%` }}
+                    />
+                  )}
+                  {recordSnapshot.draws > 0 && (
+                    <div
+                      className="h-full bg-[hsl(var(--draw))] transition-all duration-500"
+                      style={{ width: `${drawPct}%` }}
+                    />
+                  )}
+                  {recordSnapshot.losses > 0 && (
+                    <div
+                      className="h-full bg-[hsl(var(--loss))] transition-all duration-500"
+                      style={{ width: `${lossPct}%` }}
+                    />
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+        );
+      })()}
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
         {/* Capocannoniere */}

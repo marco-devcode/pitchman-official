@@ -97,7 +97,15 @@ export default function RosaPage() {
   const [pollsInitialView, setPollsInitialView] = useState<'list' | 'create'>('list');
   const [openPollsCount, setOpenPollsCount] = useState<number | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCategories, setSelectedCategories] = useState<RoleCategory[]>([]);
   const [isEditMode, setIsEditMode] = useState(false);
+
+  const toggleCategory = (cat: RoleCategory) => {
+    setSelectedCategories((prev) => {
+      const next = prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat];
+      return next.length === RIEPILOGO.length ? [] : next;
+    });
+  };
 
   const loading = playersLoading || seasonsLoading;
 
@@ -245,6 +253,11 @@ export default function RosaPage() {
     for (const r of perReparto) c[r.cat]++;
     return c;
   }, [perReparto]);
+
+  const filteredPerReparto = useMemo(() => {
+    if (selectedCategories.length === 0) return perReparto;
+    return perReparto.filter((item) => selectedCategories.includes(item.cat));
+  }, [perReparto, selectedCategories]);
 
   if (!loading && !activeSeason && !seasonsError) {
     return (
@@ -409,20 +422,31 @@ export default function RosaPage() {
           </div>
 
           <div className="space-y-2 px-3">
-            {/* Quattro box di conteggio, solo informative: dicono com'e' fatta
-                la squadra, non filtrano la lista. */}
-            <div className="grid grid-cols-4 gap-2">
+            {/* Quattro box compatti con filtro opt-in: nessuno attivo = tutti i ruoli. */}
+            <div className="grid grid-cols-4 gap-1.5">
               {RIEPILOGO.map(({ sigla, cat, colore, Icone }) => {
                 const st = STILE_BOX[colore];
+                const isSelected = selectedCategories.includes(cat);
+                const hasFilter = selectedCategories.length > 0;
                 return (
-                  <div
+                  <button
                     key={sigla}
-                    className={`rounded-2xl border px-1 py-3 flex flex-col items-center justify-center gap-1 ${st.box}`}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => toggleCategory(cat)}
+                    className={cn(
+                      "rounded-xl border px-2 py-2 flex items-center justify-between gap-1 transition-all cursor-pointer active:scale-95",
+                      st.box,
+                      isSelected && "ring-2 ring-offset-1 ring-offset-background ring-current",
+                      hasFilter && !isSelected && "opacity-45 hover:opacity-80"
+                    )}
                   >
-                    <Icone className={`h-4 w-4 ${st.testo}`} aria-hidden />
-                    <span className={`text-[11px] font-black uppercase tracking-wider ${st.testo}`}>{sigla}</span>
-                    <span className={`text-xl font-black leading-none ${st.testo}`}>{conteggi[cat] ?? 0}</span>
-                  </div>
+                    <span className={`inline-flex items-center gap-1 min-w-0 ${st.testo}`}>
+                      <Icone className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                      <span className="text-[10px] font-black uppercase tracking-wider leading-none">{sigla}</span>
+                    </span>
+                    <span className={`text-sm font-black tabular-nums leading-none ${st.testo}`}>{conteggi[cat] ?? 0}</span>
+                  </button>
                 );
               })}
             </div>
@@ -438,13 +462,17 @@ export default function RosaPage() {
                 <Skeleton className="h-12 w-full rounded-xl bg-card/20" />
                 <Skeleton className="h-12 w-full rounded-xl bg-card/20" />
               </div>
-            ) : perReparto.length === 0 ? (
+            ) : filteredPerReparto.length === 0 ? (
               <div className="py-8 text-center text-muted-foreground text-sm italic">
-                {searchTerm ? 'Nessun giocatore trovato' : 'Nessun giocatore in rosa'}
+                {searchTerm
+                  ? 'Nessun giocatore trovato'
+                  : selectedCategories.length > 0
+                    ? 'Nessun giocatore in questo reparto'
+                    : 'Nessun giocatore in rosa'}
               </div>
             ) : (
               <div className="rounded-2xl overflow-hidden bg-card dark:bg-black/40 border border-border dark:border-brand-green/20">
-                {perReparto.map(({ p, cat, ruolo }) => {
+                {filteredPerReparto.map(({ p, cat, ruolo }) => {
                   const st = STILE_BOX[RIEPILOGO.find(x => x.cat === cat)?.colore ?? 'blue'];
                   const today = new Date();
                   today.setHours(0, 0, 0, 0);

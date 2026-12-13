@@ -4,8 +4,8 @@
 
 import React from "react";
 import {
-  Info, Target, Zap, Flag, Handshake, XCircle, Timer,
-  ArrowUp, ArrowDown, ArrowRightLeft
+  Info, Target, Handshake, XCircle, Timer,
+  ArrowUp, ArrowDown
 } from 'lucide-react';
 import { GiSoccerBall, GiGloves, GiTargetPoster, GiLightBulb } from "react-icons/gi";
 import { IoSquare } from "react-icons/io5";
@@ -50,8 +50,6 @@ export const getEventIcon = (event: Partial<MatchEvent>, size: string = "h-4 w-4
   switch (event.type) {
     case 'goal':
       if (event.goalType === 'rigore') return <Target className={getFinalClass("text-black dark:text-white")} />;
-      if (event.goalType === 'punizione') return <Zap className={getFinalClass("text-black dark:text-white")} />;
-      if (event.goalType === 'calcio_angolo') return <Flag className={getFinalClass("text-black dark:text-white")} />;
       return <GiSoccerBall className={getFinalClass("text-black dark:text-white")} />;
     case 'own_goal': return <GiSoccerBall className={getFinalClass("text-black dark:text-white")} />;
     case 'assist': return <Handshake className={getFinalClass("text-black dark:text-white")} />;
@@ -82,6 +80,8 @@ export const getEventIcon = (event: Partial<MatchEvent>, size: string = "h-4 w-4
 export const getEventLabel = (event: Partial<MatchEvent>) => {
   if (event.type === 'goal') {
     if (!event.goalType || event.goalType === 'azione') return 'GOL';
+    if (event.goalType === 'punizione') return 'GOL · PUNIZIONE';
+    if (event.goalType === 'calcio_angolo') return 'GOL · ANGOLO';
     return event.goalType.replace('_', ' ').toUpperCase();
   }
   if (event.type === 'own_goal') return 'AUTOGOL';
