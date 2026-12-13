@@ -8,6 +8,7 @@ import { ThemeProvider } from '@/components/layout/theme-provider';
 import { AuthGuard } from '@/components/layout/auth-guard';
 import { PrefetchProvider } from '@/hooks/PrefetchProvider';
 import { OfflineSyncProvider } from '@/components/layout/offline-sync-provider';
+import { DisableZoom } from '@/components/layout/disable-zoom';
 import { PT_Sans } from 'next/font/google';
 
 const ptSans = PT_Sans({ 
@@ -21,6 +22,8 @@ export const viewport: Viewport = {
   themeColor: '#080808',
   width: 'device-width',
   initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
 };
 
 export const metadata: Metadata = {
@@ -104,6 +107,7 @@ export default function RootLayout({
           </AuthGuard>
           <Toaster />
           <OfflineSyncProvider />
+          <DisableZoom />
         </ThemeProvider>
         <SpeedInsights />
         <Analytics />

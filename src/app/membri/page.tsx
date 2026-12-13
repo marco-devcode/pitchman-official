@@ -5,7 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, Edit, Trash2, ChevronUp, ChevronDown, Sparkles, Search, Plus, ChevronRight, Globe, Hospital, Save, Users, Frame, Shield, Network, TrendingUp, ClipboardList } from "lucide-react";
+import { Edit, Trash2, Search, Plus, ChevronRight, Hospital, Save, Users, Frame, Shield, Network, TrendingUp, ClipboardList, Menu } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import type { Player, Role, PlayerRole, RoleCategory } from "@/lib/types";
 import type { PlayerCreateData } from "@/lib/repositories/player-repository";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -281,144 +288,172 @@ export default function RosaPage() {
         />
       ) : (
         <>
-          <div className="px-4">
-            <div className="flex gap-3 items-center">
-              <div className="relative flex-1">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-primary dark:text-brand-green" />
+          <div className="px-3 space-y-2">
+            {/* Riga 1: barra ricerca ampia + menu a 3 barre */}
+            <div className="flex items-center gap-2">
+              <div className="relative flex-1 min-w-0">
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-primary dark:text-brand-green" />
                 <Input
                   type="text"
-                  placeholder="Cerca"
-                  className="w-full h-12 pl-12 pr-4 rounded-full bg-background dark:bg-black border border-primary/30 dark:border-brand-green/30 text-foreground placeholder:text-muted-foreground dark:text-muted-foreground/50 font-medium text-lg focus-visible:ring-1 focus-visible:ring-primary dark:focus-visible:ring-brand-green shadow-sm dark:shadow-themesoft"
+                  placeholder="Cerca giocatore..."
+                  className="w-full h-10 pl-10 pr-3 rounded-xl bg-card dark:bg-black/60 border border-primary/35 dark:border-brand-green/40 text-foreground placeholder:text-muted-foreground/60 font-medium text-sm focus-visible:ring-1 focus-visible:ring-primary dark:focus-visible:ring-brand-green shadow-sm"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                 />
               </div>
-              <div className="flex gap-2">
-                {!isEditMode ? (
-                  <>
-                    {isCoachOrAbove && (
-                      <Button
-                        type="button"
-                        onClick={() => openPollsModal('list')}
-                        variant="ghost"
-                        className="h-12 w-12 rounded-full p-0 flex-shrink-0 bg-background dark:bg-black border border-primary/20 dark:border-brand-green/20 text-primary dark:text-brand-green shadow-sm hover:bg-primary/5 dark:hover:bg-brand-green/5 transition-all hover:scale-105 active:scale-95"
-                        title="Sondaggi Spogliatoio"
-                        aria-label="Apri Sondaggi Spogliatoio"
-                      >
-                        <ClipboardList className="h-5 w-5" />
-                      </Button>
+
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label="Altre azioni rosa"
+                    title="Altre azioni"
+                    className="relative h-10 w-10 rounded-xl shrink-0 bg-card dark:bg-black/60 border border-primary/35 dark:border-brand-green/40 text-primary dark:text-brand-green hover:bg-muted dark:hover:bg-white/[0.06] flex items-center justify-center transition-all active:scale-95"
+                  >
+                    <Menu className="h-5 w-5" />
+                    {isCoachOrAbove && openPollsCount !== null && openPollsCount > 0 && (
+                      <span
+                        className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[hsl(var(--win))]"
+                        aria-hidden
+                      />
                     )}
-                    <Button
-                      onClick={() => router.push('/scout')}
-                      variant="ghost"
-                      className="h-12 w-12 rounded-full p-0 flex-shrink-0 bg-background dark:bg-black border border-primary/20 dark:border-brand-green/20 text-primary dark:text-brand-green shadow-sm hover:bg-primary/5 dark:hover:bg-brand-green/5 transition-all hover:scale-105 active:scale-95"
-                      title="Scout"
-                    >
-                      <FaUserSecret className="h-6 w-6" />
-                    </Button>
-                    <Button
-                      onClick={() => setIsInjuryFormOpen(true)}
-                      variant="ghost"
-                      className="h-12 w-12 rounded-full p-0 flex-shrink-0 bg-background dark:bg-black border border-primary/20 dark:border-brand-green/20 text-primary dark:text-brand-green shadow-sm hover:bg-primary/5 dark:hover:bg-brand-green/5 transition-all hover:scale-105 active:scale-95"
-                      title="Gestisci Infortuni"
-                    >
-                      <Hospital className="h-6 w-6" />
-                    </Button>
-                    <Button
-                      onClick={() => handleOpenForm(null)}
-                      variant="ghost"
-                      className="h-12 w-12 rounded-full p-0 flex-shrink-0 bg-background dark:bg-black border border-primary/20 dark:border-brand-green/20 text-primary dark:text-brand-green shadow-sm hover:bg-primary/5 dark:hover:bg-brand-green/5 transition-all hover:scale-105 active:scale-95"
-                      title="Aggiungi Giocatore"
-                    >
-                      <Plus className="h-7 w-7" />
-                    </Button>
-                    <Button
-                      onClick={() => setIsEditMode(true)}
-                      variant="ghost"
-                      className="h-12 w-12 rounded-full p-0 flex-shrink-0 bg-background dark:bg-black border border-primary/20 dark:border-brand-green/20 text-primary dark:text-brand-green shadow-sm hover:bg-primary/5 dark:hover:bg-brand-green/5 transition-all hover:scale-105 active:scale-95"
-                      title="Modalità Modifica"
-                    >
-                      <Edit className="h-5 w-5" />
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    <Button
-                      onClick={() => setIsEditMode(false)}
-                      variant="ghost"
-                      className="h-12 w-12 rounded-full p-0 flex-shrink-0 bg-primary dark:bg-brand-green border border-primary/20 dark:border-brand-green/20 text-white dark:text-black shadow-sm hover:opacity-90 transition-all hover:scale-105 active:scale-95"
-                      title="Salva"
-                    >
-                      <Save className="h-6 w-6" />
-                    </Button>
-                    <Button
-                      onClick={() => setIsDeleteAllOpen(true)}
-                      variant="ghost"
-                      className="h-12 w-12 rounded-full p-0 flex-shrink-0 bg-destructive/10 border border-destructive/20 text-destructive shadow-sm hover:bg-destructive/20 transition-all hover:scale-105 active:scale-95"
-                      title="Svuota Rosa"
-                    >
-                      <Trash2 className="h-6 w-6" />
-                    </Button>
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Link to Rosa Overview */}
-          <div className="px-3 space-y-2">
-            <button
-              type="button"
-              onClick={() => router.push('/rosa')}
-              className="flex items-center gap-3 w-full p-3 rounded-2xl bg-muted/30 dark:bg-card/20 border border-border dark:border-brand-green/20 hover:bg-muted/50 dark:hover:bg-card/30 transition-all"
-            >
-              <div className="w-10 h-10 rounded-xl bg-primary/10 dark:bg-brand-green/10 flex items-center justify-center shrink-0">
-                <Users className="h-5 w-5 text-primary dark:text-brand-green" />
-              </div>
-              <div className="flex-1 text-left">
-                <span className="text-sm font-black uppercase tracking-tight">Panoramica Rosa</span>
-                <p className="text-[9px] font-bold uppercase text-muted-foreground dark:text-muted-foreground/60 tracking-widest">
-                  Visualizza posizione per posizione con indicatori di copertura
-                </p>
-              </div>
-              <ChevronRight className="h-4 w-4 text-muted-foreground" />
-            </button>
-
-            {isCoachOrAbove && (
-              <div className="flex items-center gap-2.5 w-full p-3 rounded-2xl bg-muted/30 dark:bg-card/20 border border-border dark:border-brand-green/20">
-                <button
-                  type="button"
-                  onClick={() => openPollsModal('list')}
-                  className="flex items-center gap-3 flex-1 min-w-0 text-left rounded-xl hover:opacity-90 transition-opacity"
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="end"
+                  className="w-64 rounded-2xl bg-card dark:bg-black border border-border dark:border-brand-green/30 p-1.5 shadow-xl"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-primary/10 dark:bg-brand-green/10 flex items-center justify-center shrink-0">
-                    <ClipboardList className="h-5 w-5 text-primary dark:text-brand-green" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-black uppercase tracking-tight truncate">Sondaggi Spogliatoio</span>
-                      {openPollsCount !== null && openPollsCount > 0 && (
-                        <span className="rounded-full bg-primary/15 dark:bg-brand-green/15 px-2 py-0.5 text-[10px] font-black text-primary dark:text-brand-green shrink-0">
-                          {openPollsCount} {openPollsCount === 1 ? 'attivo' : 'attivi'}
-                        </span>
-                      )}
+                  {isCoachOrAbove && (
+                    <DropdownMenuItem
+                      onClick={() =>
+                        setTimeout(
+                          () => openPollsModal(openPollsCount && openPollsCount > 0 ? 'list' : 'create'),
+                          50
+                        )
+                      }
+                      className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl cursor-pointer focus:bg-muted dark:focus:bg-white/10"
+                    >
+                      <span className="h-8 w-8 rounded-lg bg-primary/10 dark:bg-brand-green/10 flex items-center justify-center shrink-0">
+                        <ClipboardList className="h-4 w-4 text-primary dark:text-brand-green" />
+                      </span>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between gap-1.5">
+                          <span className="text-[11px] font-black uppercase tracking-tight text-foreground dark:text-white">
+                            Crea sondaggio
+                          </span>
+                          {openPollsCount !== null && openPollsCount > 0 && (
+                            <span className="px-1.5 py-0.5 rounded text-[9px] font-black uppercase bg-[hsl(var(--win-deep)/0.14)] dark:bg-[hsl(var(--win)/0.16)] text-[hsl(var(--win-deep))] dark:text-[hsl(var(--win))] shrink-0">
+                              {openPollsCount} {openPollsCount === 1 ? 'attivo' : 'attivi'}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[10px] text-muted-foreground truncate">
+                          Sondaggi spogliatoio WhatsApp
+                        </p>
+                      </div>
+                    </DropdownMenuItem>
+                  )}
+
+                  <DropdownMenuItem
+                    onClick={() => router.push('/scout')}
+                    className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl cursor-pointer focus:bg-muted dark:focus:bg-white/10"
+                  >
+                    <span className="h-8 w-8 rounded-lg bg-primary/10 dark:bg-brand-green/10 flex items-center justify-center shrink-0">
+                      <FaUserSecret className="h-4 w-4 text-primary dark:text-brand-green" />
+                    </span>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[11px] font-black uppercase tracking-tight text-foreground dark:text-white">
+                        Scout
+                      </p>
+                      <p className="text-[10px] text-muted-foreground truncate">
+                        Giocatori osservati e priorità
+                      </p>
                     </div>
-                    <p className="text-[9px] font-bold uppercase text-muted-foreground dark:text-muted-foreground/60 tracking-widest truncate">
-                      Link gruppo WhatsApp o individuali per i giocatori
-                    </p>
-                  </div>
-                </button>
-                <Button
-                  type="button"
-                  onClick={() => openPollsModal('create')}
-                  size="sm"
-                  className="h-9 rounded-xl bg-primary dark:bg-brand-green text-white dark:text-black font-black uppercase text-[10px] tracking-wider px-3 shrink-0 hover:opacity-90"
-                >
-                  <Plus className="h-3.5 w-3.5 mr-1" />
-                  Crea Sondaggio
-                </Button>
-              </div>
-            )}
+                  </DropdownMenuItem>
+
+                  <DropdownMenuItem
+                    onClick={() => setTimeout(() => setIsInjuryFormOpen(true), 50)}
+                    className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl cursor-pointer focus:bg-muted dark:focus:bg-white/10"
+                  >
+                    <span className="h-8 w-8 rounded-lg bg-rose-500/10 flex items-center justify-center shrink-0">
+                      <Hospital className="h-4 w-4 text-rose-500" />
+                    </span>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[11px] font-black uppercase tracking-tight text-foreground dark:text-white">
+                        Infortuni
+                      </p>
+                      <p className="text-[10px] text-muted-foreground truncate">
+                        Gestisci assenze e rientri
+                      </p>
+                    </div>
+                  </DropdownMenuItem>
+
+                  <DropdownMenuSeparator className="my-1 bg-border/70 dark:bg-white/10" />
+
+                  <DropdownMenuItem
+                    onClick={() => router.push('/rosa')}
+                    className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl cursor-pointer focus:bg-muted dark:focus:bg-white/10"
+                  >
+                    <span className="h-8 w-8 rounded-lg bg-primary/10 dark:bg-brand-green/10 flex items-center justify-center shrink-0">
+                      <Users className="h-4 w-4 text-primary dark:text-brand-green" />
+                    </span>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[11px] font-black uppercase tracking-tight text-foreground dark:text-white">
+                        Panoramica rosa
+                      </p>
+                      <p className="text-[10px] text-muted-foreground truncate">
+                        Copertura posizione per posizione
+                      </p>
+                    </div>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+
+            {/* Riga 2: Aggiungi e Modifica espansi (icona + scritta) */}
+            <div className="grid grid-cols-2 gap-2">
+              {!isEditMode ? (
+                <>
+                  <Button
+                    type="button"
+                    onClick={() => handleOpenForm(null)}
+                    className="h-9 rounded-xl bg-primary dark:bg-brand-green text-white dark:text-black font-black uppercase text-[11px] tracking-wider flex items-center justify-center gap-1.5 hover:opacity-90 transition-all active:scale-95 shadow-sm dark:shadow-theme"
+                  >
+                    <Plus className="h-4 w-4" />
+                    <span>Aggiungi</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setIsEditMode(true)}
+                    className="h-9 rounded-xl bg-card dark:bg-black/60 border border-primary/35 dark:border-brand-green/40 text-foreground dark:text-white hover:bg-muted dark:hover:bg-white/[0.06] font-black uppercase text-[11px] tracking-wider flex items-center justify-center gap-1.5 transition-all active:scale-95"
+                  >
+                    <Edit className="h-3.5 w-3.5 text-primary dark:text-brand-green" />
+                    <span>Modifica</span>
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button
+                    type="button"
+                    onClick={() => setIsEditMode(false)}
+                    className="h-9 rounded-xl bg-primary dark:bg-brand-green text-white dark:text-black font-black uppercase text-[11px] tracking-wider flex items-center justify-center gap-1.5 hover:opacity-90 transition-all active:scale-95"
+                  >
+                    <Save className="h-3.5 w-3.5" />
+                    <span>Salva</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setIsDeleteAllOpen(true)}
+                    className="h-9 rounded-xl bg-destructive/10 border border-destructive/30 text-destructive hover:bg-destructive hover:text-destructive-foreground font-black uppercase text-[11px] tracking-wider flex items-center justify-center gap-1.5 transition-all active:scale-95"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    <span>Svuota</span>
+                  </Button>
+                </>
+              )}
+            </div>
           </div>
 
           <div className="space-y-2 px-3">

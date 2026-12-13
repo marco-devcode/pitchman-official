@@ -46,9 +46,13 @@ export const LIGHT_CARD: Rgb = { r: 255, g: 255, b: 255 };
 
 /** Soglia AA per il testo normale. */
 export const AA_THRESHOLD = 4.5;
-/** Passo di schiarimento verso il bianco. */
+/** Soglia WCAG 1.4.11 per bordi, icone e componenti grafici (piu' viva e fedele al colore scelto). */
+export const UI_THRESHOLD = 3.0;
+/** Passo di schiarimento verso il bianco (usato solo come fallback ai limiti HSL). */
 export const LIGHTEN_STEP = 0.05;
-/** Tetto di passi: 60 porta un colore al 95% di bianco, oltre il necessario. */
+/** Passo di luminosita' HSL per preservare saturazione e vivacita'. */
+const HSL_LIGHTNESS_STEP = 0.03;
+/** Tetto di passi: 60 porta un colore all'estremo se necessario. */
 export const MAX_STEPS = 60;
 
 // ─── colore ─────────────────────────────────────────────────────────────────────
@@ -101,16 +105,64 @@ export function contrastRatio(a: Rgb, b: Rgb): number {
 
 // ─── correzione ────────────────────────────────────────────────────────────────
 
-/** Schiarisce verso il bianco di un passo (5%), senza toccare hue/saturazione. */
-export function lightenOnce(color: Rgb): Rgb {
-    const mix = (c: number) => c + (255 - c) * LIGHTEN_STEP;
-    return { r: mix(color.r), g: mix(color.g), b: mix(color.b) };
+function rgbToHsl({ r, g, b }: Rgb): { h: number; s: number; l: number } {
+    const rr = r / 255;
+    const gg = g / 255;
+    const bb = b / 255;
+    const max = Math.max(rr, gg, bb);
+    const min = Math.min(rr, gg, bb);
+    const d = max - min;
+    const l = (max + min) / 2;
+    let h = 0;
+    let s = 0;
+    if (d !== 0) {
+        s = d / (1 - Math.abs(2 * l - 1));
+        if (max === rr) h = 60 * (((gg - bb) / d) % 6);
+        else if (max === gg) h = 60 * ((bb - rr) / d + 2);
+        else h = 60 * ((rr - gg) / d + 4);
+    }
+    if (h < 0) h += 360;
+    return { h, s, l };
 }
 
-/** Scurisce verso il nero di un passo (5%), senza toccare hue/saturazione. */
+function hslToRgb(h: number, s: number, l: number): Rgb {
+    const c = (1 - Math.abs(2 * l - 1)) * s;
+    const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+    const m = l - c / 2;
+    let rr = 0;
+    let gg = 0;
+    let bb = 0;
+    if (h < 60) { rr = c; gg = x; }
+    else if (h < 120) { rr = x; gg = c; }
+    else if (h < 180) { gg = c; bb = x; }
+    else if (h < 240) { gg = x; bb = c; }
+    else if (h < 300) { rr = x; bb = c; }
+    else { rr = c; bb = x; }
+    return {
+        r: (rr + m) * 255,
+        g: (gg + m) * 255,
+        b: (bb + m) * 255,
+    };
+}
+
+/** Schiarisce preservando hue e saturazione in HSL (evita l'effetto pastello/lavato). */
+export function lightenOnce(color: Rgb): Rgb {
+    const { h, s, l } = rgbToHsl(color);
+    if (l >= 0.98) {
+        const mix = (c: number) => c + (255 - c) * LIGHTEN_STEP;
+        return { r: mix(color.r), g: mix(color.g), b: mix(color.b) };
+    }
+    return hslToRgb(h, s, Math.min(1, l + HSL_LIGHTNESS_STEP));
+}
+
+/** Scurisce preservando hue e saturazione in HSL. */
 export function darkenOnce(color: Rgb): Rgb {
-    const mix = (c: number) => c * (1 - LIGHTEN_STEP);
-    return { r: mix(color.r), g: mix(color.g), b: mix(color.b) };
+    const { h, s, l } = rgbToHsl(color);
+    if (l <= 0.02) {
+        const mix = (c: number) => c * (1 - LIGHTEN_STEP);
+        return { r: mix(color.r), g: mix(color.g), b: mix(color.b) };
+    }
+    return hslToRgb(h, s, Math.max(0, l - HSL_LIGHTNESS_STEP));
 }
 
 /**
@@ -244,9 +296,9 @@ export function themeFill(color: Rgb, percent = 18, mode: ThemeMode = 'dark'): R
     const p = percent / 100;
     if (mode === 'light') {
         return {
-            r: color.r + (255 - color.r) * p,
-            g: color.g + (255 - color.g) * p,
-            b: color.b + (255 - color.b) * p,
+            r: color.r * p + 255 * (1 - p),
+            g: color.g * p + 255 * (1 - p),
+            b: color.b * p + 255 * (1 - p),
         };
     }
     return { r: color.r * p, g: color.g * p, b: color.b * p };
@@ -289,45 +341,31 @@ export function backgroundFor(mode: ThemeMode): Rgb {
 export function buildTheme({ a1, a2, mode = 'dark' }: ThemeInput): ThemeResult {
     const bg = backgroundFor(mode);
 
-    // a1/a2: corretti perche' vengono usati come bordi e riempimenti. Lo
-    // stesso valore corregge anche il testo, dato che la soglia e' la stessa e
-    // il testo non e' mai piu' esigente di un bordo.
-    const c1 = correctForContrast(hexToRgb(a1), bg);
-    const c2 = correctForContrast(hexToRgb(a2), bg);
+    // a1/a2: soglia UI 3:1 (bordi, icone, accenti grafici) con correzione HSL:
+    // mantiene rossi, blu, verdi e viola molto piu' vivi e fedeli alla maglia.
+    const c1 = correctForContrast(hexToRgb(a1), bg, UI_THRESHOLD);
+    const c2 = correctForContrast(hexToRgb(a2), bg, UI_THRESHOLD);
 
-    // t1/t2: versioni per testo. Sul tema scuro coincidono con a1/a2 perche'
-    // la soglia e' identica; sul tema chiaro il testo su fondo bianco e' il
-    // caso difficile, quindi qui si parte dai colori gia' schiariti: scurire
-    // non e' ammesso, ma partire dal gia' corretto evita di doverlo fare.
-    // Il testo colorato sta SOPRA i riempimenti, non sullo sfondo della
-    // pagina, quindi e' il riempimento il vincolo: #7676a8 era 4.7:1 sullo
-    // sfondo ma 4.25:1 sul suo riempimento al 18%. Si schiarisce il COLORE
-    // finche' non passa sul riempimento che lui stesso genera.
-    const t1 = correctForFill(c1.color, 22, mode);
-    const t2 = correctForFill(c2.color, 22, mode);
+    // t1/t2: versioni dedicate ai piccoli testi colorati sopra riempimenti (4.5:1 AA).
+    const t1 = correctForFill(c1.color, 22, mode, AA_THRESHOLD);
+    const t2 = correctForFill(c2.color, 22, mode, AA_THRESHOLD);
 
     return {
         a1: c1.color,
         a2: c2.color,
         t1: t1.color,
         t2: t2.color,
-        // `--primary-foreground` e' il testo sopra un RIEMPIMENTO PIENO di
-        // `bg-primary`, che e' il colore stesso: qui il bianco o il nero si
-        // sceglie col contrasto reale.
-        //
-        // NON e' il testo sopra `.bg-theme-fill`: quello e' il colore mescolato
-        // col nero al 14-22%, quindi una superficie SEMPRE scura, e il suo
-        // testo e' `--t1` (chiaro). Abbinarli era un errore: su un riempimento
-        // rosso al 18% il nero sta a 1.12:1 — illeggibile.
-        onFill: bestTextOn(t1.color),
+        // Testo sopra i riempimenti pieni (`bg-primary`): bianco o nero secondo il
+        // contrasto reale contro il colore vivo `a1`.
+        onFill: bestTextOn(c1.color),
         hsl: {
-            primary: toHslTriplet(t1.color),
-            ring: toHslTriplet(t1.color),
-            accent: toHslTriplet(t2.color),
-            brandGreen: toHslTriplet(t1.color),
-            brandYellow: toHslTriplet(t1.color),
-            brandCyan: toHslTriplet(t2.color),
-            brandPink: toHslTriplet(t2.color),
+            primary: toHslTriplet(c1.color),
+            ring: toHslTriplet(c1.color),
+            accent: toHslTriplet(c2.color),
+            brandGreen: toHslTriplet(c1.color),
+            brandYellow: toHslTriplet(c1.color),
+            brandCyan: toHslTriplet(c2.color),
+            brandPink: toHslTriplet(c2.color),
         },
         steps: { a1: c1.steps, a2: c2.steps, t1: t1.steps, t2: t2.steps },
     };

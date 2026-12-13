@@ -62,7 +62,7 @@ export const FAQ_DATA: FAQItem[] = [
   {
     category: "Rosa & Giocatori",
     question: "A cosa servono Sondaggi Spogliatoio, Infortuni e Scout?",
-    answer: "Da \"Rosa\" puoi gestire gli infortuni dei giocatori (evidenziati in lista e nelle statistiche presenze), accedere allo \"Scout\" per monitorare profili esterni e creare \"Sondaggi Spogliatoio\" condivisibili tramite link su WhatsApp."
+    answer: "Dalla schermata \"Rosa\", apri il menu a 3 barre in alto a destra accanto alla ricerca per accedere a: \"Crea sondaggio\" (sondaggi spogliatoio condivisibili su WhatsApp), \"Scout\" (giocatori osservati e priorità), \"Infortuni\" (assenze e rientri) e \"Panoramica rosa\" (copertura posizione per posizione)."
   },
   {
     category: "Rosa & Giocatori",

@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { useThemeStore, DEFAULT_ACCENT_A, DEFAULT_ACCENT_B, themeModeOf } from "@/store/useThemeStore";
-import { buildTheme, contrastRatio, hexToRgb, rgbToHex, backgroundFor, AA_THRESHOLD } from "@/lib/theme-engine";
+import { buildTheme, contrastRatio, hexToRgb, rgbToHex, backgroundFor, AA_THRESHOLD, UI_THRESHOLD } from "@/lib/theme-engine";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { RotateCcw, Check } from "lucide-react";
 
@@ -32,7 +32,9 @@ function ratioLabel(ratio: number): { testo: string; ok: boolean } {
     ? { testo: `${ratio.toFixed(1)}:1 AAA`, ok: true }
     : ratio >= AA_THRESHOLD
       ? { testo: `${ratio.toFixed(1)}:1 AA`, ok: true }
-      : { testo: `${ratio.toFixed(1)}:1`, ok: false };
+      : ratio >= UI_THRESHOLD
+        ? { testo: `${ratio.toFixed(1)}:1 UI AA`, ok: true }
+        : { testo: `${ratio.toFixed(1)}:1`, ok: false };
 }
 
 export function ThemeColorPanel() {
