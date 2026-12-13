@@ -16,7 +16,7 @@
        colore per l'occhio. Nel tema scuro primary e' il nero e i testi usano
        il brand-green, quindi qui non serve fare nulla. */
     --primary: 210 100% 42%;
-    --primary-foreground: 0 0% 100%;
+    --primary-foreground: 0 0% 0%;
     --secondary: 210 10% 90%;
     --secondary-foreground: 0 0% 15%;
     --muted: 210 10% 95%;
@@ -74,7 +74,7 @@
        colore (tonalita' 100 contro 74), e sbagliarlo fa cambiare il verde di
        base dell'app. I default del tema in useThemeStore sono la conversione
        esatta di questo triplet. */
-    --primary-foreground: 0 0% 100%;
+    --primary-foreground: 0 0% 0%;
 
     --secondary: 220 35% 4%;
     --secondary-foreground: 0 0% 100%;
@@ -121,8 +121,8 @@
     --theme-card: #101010;
     --a1: #4eeb00;
     --a2: #00d9ff;
-    --t1: #4eeb00;
-    --t2: #00d9ff;
+    --t1: #ffffff;
+    --t2: #ffffff;
     --grad: linear-gradient(135deg, var(--a1), var(--a2));
   }
 }
@@ -345,9 +345,9 @@
 }
 
 .text-theme {
-  color: var(--t1);
+  color: hsl(var(--foreground));
 }
 
 .text-theme-alt {
-  color: var(--t2);
+  color: hsl(var(--foreground));
 }

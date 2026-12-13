@@ -235,7 +235,7 @@ export function MatchLineupTab() {
                 value={modulo}
                 onValueChange={(val) => { setModulo(val); setIsDirty(true); }}
               >
-                <SelectTrigger className="bg-background dark:bg-black text-primary dark:text-brand-green h-9 text-xs w-28 font-black border-none shadow-none uppercase focus:ring-0 rounded-xl">
+                <SelectTrigger className="bg-background dark:bg-black text-foreground dark:text-white h-9 text-xs w-28 font-black border-none shadow-none uppercase focus:ring-0 rounded-xl">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="bg-card dark:bg-black border-border dark:border-brand-green/50 text-foreground dark:text-white rounded-xl">
@@ -249,7 +249,7 @@ export function MatchLineupTab() {
             <Button
               variant="outline"
               onClick={() => setIsSmartOpen(true)}
-              className="h-10 px-4 rounded-2xl border-primary/30 dark:border-brand-green/30 text-primary dark:text-brand-green font-black uppercase text-[10px] hover:bg-primary/5 dark:hover:bg-brand-green/5 transition-all"
+              className="h-10 px-4 rounded-2xl border-primary/30 dark:border-brand-green/30 text-foreground dark:text-white font-black uppercase text-[10px] hover:bg-primary/5 dark:hover:bg-brand-green/5 transition-all"
             >
               <Sparkles className="mr-2 h-4 w-4" />
               AI Smart Mode

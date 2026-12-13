@@ -100,7 +100,7 @@ export function NotificationsSettingsDialog({
 
           <Button
             onClick={onSave}
-            className="w-full bg-primary dark:bg-black border border-primary dark:border-brand-green text-white dark:text-brand-green hover:opacity-90 dark:hover:bg-brand-green/10 h-12 rounded-2xl font-black uppercase shadow-lg dark:shadow-theme-strong"
+            className="w-full bg-primary dark:bg-black border border-primary dark:border-brand-green text-white hover:opacity-90 dark:hover:bg-brand-green/10 h-12 rounded-2xl font-black uppercase shadow-lg dark:shadow-theme-strong"
           >
             Salva Notifiche
           </Button>

@@ -165,7 +165,7 @@ export default function PhysicalTestsPage() {
               className="h-10 px-3 rounded-xl bg-muted/30 dark:bg-white/5 border border-border/50 dark:border-brand-green/10 hover:bg-muted dark:hover:bg-brand-green/10 flex items-center justify-center gap-2 group transition-all active:scale-95"
             >
               <Plus className="h-4 w-4 text-primary dark:text-brand-green group-hover:scale-110 transition-transform" />
-              <span className="text-[10px] font-black uppercase tracking-tighter text-muted-foreground group-hover:text-primary dark:group-hover:text-brand-green transition-colors">
+              <span className="text-[10px] font-black uppercase tracking-tighter text-muted-foreground group-hover:text-foreground dark:group-hover:text-white transition-colors">
                 Nuovo Test
               </span>
             </Button>
@@ -250,7 +250,7 @@ export default function PhysicalTestsPage() {
                         <div className="flex items-center gap-2">
                           <p className="text-xs font-bold truncate">{group.name}</p>
                           {setsCount > 1 && (
-                            <span className="shrink-0 text-[8px] font-black uppercase px-1.5 py-0.5 rounded-full bg-primary/15 dark:bg-brand-green/15 text-primary dark:text-brand-green border border-primary/30 dark:border-brand-green/30 tracking-widest">
+                            <span className="shrink-0 text-[8px] font-black uppercase px-1.5 py-0.5 rounded-full bg-primary/15 dark:bg-brand-green/15 text-foreground dark:text-white border border-primary/30 dark:border-brand-green/30 tracking-widest">
                               {setsCount} set
                             </span>
                           )}
@@ -284,7 +284,7 @@ export default function PhysicalTestsPage() {
                         variant="ghost"
                         size="sm"
                         onClick={() => { setSelectedTest(group.lastTest); setDialogOpen(true); }}
-                        className="h-8 text-[9px] font-black uppercase rounded-lg text-primary dark:text-brand-green hover:bg-primary/10 dark:hover:bg-brand-green/10"
+                        className="h-8 text-[9px] font-black uppercase rounded-lg text-foreground dark:text-white hover:bg-primary/10 dark:hover:bg-brand-green/10"
                       >
                         <Edit3 className="mr-1.5 h-3 w-3" /> Modifica
                       </Button>
@@ -318,7 +318,7 @@ export default function PhysicalTestsPage() {
           <AlertDialogHeader>
             <AlertDialogTitle className="text-foreground dark:text-white font-black uppercase text-lg tracking-tight">Rimuovi Test</AlertDialogTitle>
             <AlertDialogDescription className="text-sm font-medium leading-relaxed text-muted-foreground">
-              Vuoi eliminare definitivamente <strong className="text-foreground dark:text-brand-green">{testToDelete?.name}</strong>?
+              Vuoi eliminare definitivamente <strong className="text-foreground dark:text-white">{testToDelete?.name}</strong>?
               Questa azione è irreversibile.
             </AlertDialogDescription>
           </AlertDialogHeader>

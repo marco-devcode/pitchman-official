@@ -205,7 +205,7 @@ export default function TrainingDetailPage() {
         <div className="flex flex-col">
           <h1 className="text-2xl font-black uppercase tracking-tighter text-foreground leading-none flex items-center gap-2">
             <span>Allenamento #{session.index.toString().padStart(2, '0')}</span>
-            <span className="text-primary dark:text-brand-green opacity-40">/</span>
+            <span className="text-foreground dark:text-white opacity-40">/</span>
             <span className="text-lg opacity-80">{format(session.date.includes('T') ? parseISO(session.date) : new Date(session.date), "dd MMM yyyy", { locale: it })}</span>
           </h1>
           
@@ -215,7 +215,7 @@ export default function TrainingDetailPage() {
               <span className="text-[11px] font-black uppercase tracking-widest text-foreground/70">
                 {presentCount} / {players.length} ATLETI
               </span>
-              <span className="text-[11px] font-black uppercase tracking-widest text-primary dark:text-brand-green">
+              <span className="text-[11px] font-black uppercase tracking-widest text-foreground dark:text-white">
                 {selectedExercises.length} ESERCIZI
               </span>
             </div>
@@ -269,7 +269,7 @@ export default function TrainingDetailPage() {
                   <span className="text-[10px] font-black uppercase tracking-widest text-foreground/60">Carico Sessione (Target 1h30)</span>
                   <span className={cn(
                     "text-[10px] font-black uppercase",
-                    totalDuration > targetDuration ? "text-rose-500" : "text-primary dark:text-brand-green"
+                    totalDuration > targetDuration ? "text-rose-500" : "text-foreground dark:text-white"
                   )}>{totalDuration} / {targetDuration} MIN</span>
                 </div>
                 <div className="h-2 w-full bg-muted dark:bg-zinc-900 rounded-full overflow-hidden border border-border dark:border-brand-green/10">
@@ -287,7 +287,7 @@ export default function TrainingDetailPage() {
               <div className="space-y-3 pb-6 border-b border-border dark:border-brand-green/20">
                 <div className="flex items-center gap-2">
                   <Target className="h-4 w-4 text-primary dark:text-brand-green" />
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-primary dark:text-brand-green">Focus:</Label>
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-foreground dark:text-white">Focus:</Label>
                 </div>
                 <Input 
                   placeholder="Es. Tecnico, Tattico, Fisico..."
@@ -316,7 +316,7 @@ export default function TrainingDetailPage() {
                 <div className="space-y-3 pb-6 border-b border-border dark:border-brand-green/20">
                   <div className="flex items-center gap-2">
                     <ClipboardList className="h-4 w-4 text-primary dark:text-brand-green" />
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-primary dark:text-brand-green">Esercitazioni Selezionate:</Label>
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-foreground dark:text-white">Esercitazioni Selezionate:</Label>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {selectedExercises.map((ex) => {
@@ -329,7 +329,7 @@ export default function TrainingDetailPage() {
                           <CardContent className="p-4 flex flex-col gap-3">
                              <div className="flex items-center justify-between">
                                 <div className="flex flex-col min-w-0" onClick={() => setViewingExercise(ex)}>
-                                   <span className="text-[11px] font-black uppercase text-foreground leading-tight truncate pr-2 hover:text-primary dark:hover:text-brand-green cursor-pointer">{ex.name}</span>
+                                   <span className="text-[11px] font-black uppercase text-foreground leading-tight truncate pr-2 hover:text-foreground dark:hover:text-white cursor-pointer">{ex.name}</span>
                                    <div className="flex flex-wrap gap-1 mt-1">
                                       {ex.focus.slice(0, 1).map(f => (
                                         <Badge key={f} variant="outline" className="text-[7px] py-0 px-1 border-primary/20 dark:border-brand-green/20 text-muted-foreground uppercase">{f}</Badge>
@@ -391,7 +391,7 @@ export default function TrainingDetailPage() {
               <div className="space-y-3">
                 <div className="flex items-center gap-2">
                   <Info className="h-4 w-4 text-primary dark:text-brand-green" />
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-primary dark:text-brand-green">Note e Programma Dettagliato:</Label>
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-foreground dark:text-white">Note e Programma Dettagliato:</Label>
                 </div>
                 <Textarea 
                   placeholder="Inserisci qui gli esercizi aggiuntivi o dettagli sul programma (es. Riscaldamento tecnico, Partitella finale...)"
@@ -525,7 +525,7 @@ export default function TrainingDetailPage() {
                           )}
                         >
                            <div className="flex flex-col gap-0.5 max-w-[80%]">
-                              <span className={cn("text-[11px] font-black uppercase truncate", isSelected ? "text-primary dark:text-brand-green" : "text-foreground")}>
+                              <span className={cn("text-[11px] font-black uppercase truncate", isSelected ? "text-foreground dark:text-white" : "text-foreground")}>
                                 {ex.name}
                               </span>
                               <div className="flex items-center gap-2">
@@ -533,7 +533,7 @@ export default function TrainingDetailPage() {
                                 {ex.duration && (
                                   <>
                                     <span className="text-[8px] text-muted-foreground opacity-30">•</span>
-                                    <span className="text-[8px] font-black text-primary dark:text-brand-green uppercase tracking-widest">{ex.duration}</span>
+                                    <span className="text-[8px] font-black text-foreground dark:text-white uppercase tracking-widest">{ex.duration}</span>
                                   </>
                                 )}
                               </div>

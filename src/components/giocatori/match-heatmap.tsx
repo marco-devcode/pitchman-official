@@ -132,8 +132,8 @@ function PersonalResultsBar({ results }: { results: PersonalResultsSummary }) {
           </div>
           <div className="space-y-1.5 text-xs font-black tabular-nums">
             <div className="flex items-center gap-2">
-              <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 dark:bg-brand-green shrink-0" />
-              <span className="text-emerald-600 dark:text-brand-green">
+              <span className="h-2.5 w-2.5 rounded-full bg-[hsl(var(--win))] shrink-0" />
+              <span className="text-[hsl(var(--win-deep))] dark:text-[hsl(var(--win))]">
                 V: {wins} ({winPct}%)
               </span>
             </div>
@@ -153,7 +153,7 @@ function PersonalResultsBar({ results }: { results: PersonalResultsSummary }) {
         </PopoverContent>
       </Popover>
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[9px] font-black uppercase tracking-wider tabular-nums">
-        <span className="text-emerald-600 dark:text-brand-green">V {winPct}%</span>
+        <span className="text-[hsl(var(--win-deep))] dark:text-[hsl(var(--win))]">V {winPct}%</span>
         <span className="text-slate-500 dark:text-slate-400">N {drawPct}%</span>
         <span className="text-rose-500">P {lossPct}%</span>
       </div>
@@ -194,7 +194,7 @@ export function MatchHeatmap({
             style={{ width: `${pct}%` }}
           />
         </div>
-        <span className="text-xs font-black text-primary dark:text-brand-green min-w-[3rem] text-right">
+        <span className="text-xs font-black text-foreground dark:text-white min-w-[3rem] text-right">
           {pct}%
         </span>
       </div>

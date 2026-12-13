@@ -241,7 +241,7 @@ export function GeneratedDrillResultPanel({
       {saved ? (
         <div className="flex items-center gap-2 rounded-lg border border-brand-green/40 bg-brand-green/10 p-2.5">
           <Save className="h-3.5 w-3.5 text-brand-green" />
-          <p className="text-[11px] text-brand-green font-bold">
+          <p className="text-[11px] text-foreground dark:text-white font-bold">
             Salvato in libreria.
           </p>
         </div>
@@ -249,7 +249,7 @@ export function GeneratedDrillResultPanel({
         <Button
           onClick={onSave}
           disabled={saving || loadingProgression !== null}
-          className="w-full rounded-xl bg-primary dark:bg-black border border-primary dark:border-brand-green text-white dark:text-brand-green font-black uppercase tracking-widest text-[10px] h-11"
+          className="w-full rounded-xl bg-primary dark:bg-black border border-primary dark:border-brand-green text-white font-black uppercase tracking-widest text-[10px] h-11"
         >
           {saving ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -508,7 +508,7 @@ export function AiExerciseGenerator({ open, onOpenChange }: Props) {
               <Button
                 onClick={() => handleGenerate()}
                 disabled={generating}
-                className="rounded-xl bg-primary dark:bg-black border border-primary dark:border-brand-green text-white dark:text-brand-green font-black uppercase tracking-widest text-[10px] flex-1"
+                className="rounded-xl bg-primary dark:bg-black border border-primary dark:border-brand-green text-white font-black uppercase tracking-widest text-[10px] flex-1"
               >
                 {generating ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -793,7 +793,7 @@ export function VisionExerciseScanner({ open, onOpenChange }: Props) {
                         variant="ghost"
                         size="sm"
                         onClick={() => fileInputRef.current?.click()}
-                        className="h-7 px-2 text-[9px] font-black uppercase tracking-wider text-brand-green hover:bg-brand-green/10"
+                        className="h-7 px-2 text-[9px] font-black uppercase tracking-wider text-foreground dark:text-white hover:bg-brand-green/10"
                       >
                         Cambia
                       </Button>
@@ -918,7 +918,7 @@ export function VisionExerciseScanner({ open, onOpenChange }: Props) {
               <Button
                 onClick={handleAnalyze}
                 disabled={generating || compressing || !imageDataUrl}
-                className="rounded-xl bg-primary dark:bg-black border border-primary dark:border-brand-green text-white dark:text-brand-green font-black uppercase tracking-widest text-[10px] flex-1"
+                className="rounded-xl bg-primary dark:bg-black border border-primary dark:border-brand-green text-white font-black uppercase tracking-widest text-[10px] flex-1"
               >
                 {generating ? (
                   <Loader2 className="h-4 w-4 animate-spin" />

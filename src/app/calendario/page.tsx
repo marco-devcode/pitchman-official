@@ -269,7 +269,7 @@ export default function CalendarioPage() {
             <ClipboardCopy className="h-3.5 w-3.5 text-primary dark:text-brand-green" />
           </Button>
           <Button
-            className="h-8 px-2.5 rounded-xl bg-primary dark:bg-brand-green text-white dark:text-black hover:opacity-90 transition-all shadow-sm dark:shadow-theme flex items-center gap-1"
+            className="h-8 px-2.5 rounded-xl bg-primary dark:bg-brand-green text-primary-foreground hover:opacity-90 transition-all shadow-sm dark:shadow-theme flex items-center gap-1"
             onClick={() => setIsMatchFormOpen(true)}
             title="Nuova Partita"
           >
@@ -289,14 +289,14 @@ export default function CalendarioPage() {
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
                 <span className="h-1.5 w-1.5 rounded-full bg-primary dark:bg-brand-green animate-pulse shrink-0" />
-                <span className="text-[10px] font-black uppercase tracking-widest text-primary dark:text-brand-green whitespace-nowrap">
+                <span className="text-[10px] font-black uppercase tracking-widest text-foreground dark:text-white whitespace-nowrap">
                   Prossimo · {roundLabelMap.get(nextMatch.id) ?? ''}
                 </span>
                 <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-md bg-muted dark:bg-white/10 text-muted-foreground truncate">
                   {nextMatch.type}
                 </span>
               </div>
-              <span className="text-[10px] font-black uppercase tracking-wide tabular-nums px-2 py-0.5 rounded-full bg-primary/15 dark:bg-brand-green/15 text-primary dark:text-brand-green shrink-0">
+              <span className="text-[10px] font-black uppercase tracking-wide tabular-nums px-2 py-0.5 rounded-full bg-primary/15 dark:bg-brand-green/15 border border-primary/40 dark:border-brand-green/50 text-foreground dark:text-white shrink-0">
                 {formatNextMatchBadge(nextMatch.date)}
               </span>
             </div>
@@ -317,7 +317,7 @@ export default function CalendarioPage() {
                   <span>Stato: In attesa</span>
                 </div>
               </div>
-              <div className="h-9 w-9 rounded-xl bg-primary dark:bg-brand-green text-white dark:text-black flex items-center justify-center shrink-0 shadow-sm group-hover:translate-x-0.5 transition-transform">
+              <div className="h-9 w-9 rounded-xl bg-primary dark:bg-brand-green text-primary-foreground flex items-center justify-center shrink-0 shadow-sm group-hover:translate-x-0.5 transition-transform">
                 <ArrowRight className="h-4 w-4" />
               </div>
             </div>
@@ -382,7 +382,7 @@ export default function CalendarioPage() {
                       <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground tabular-nums">
                         {format(parseISO(m.date), "dd/MM/yyyy")} · {m.isHome ? "Casa" : "Trasferta"}
                       </p>
-                      <p className="text-xs sm:text-sm font-black uppercase truncate text-foreground dark:text-white group-hover:text-primary dark:group-hover:text-brand-green transition-colors">
+                      <p className="text-xs sm:text-sm font-black uppercase truncate text-foreground dark:text-white transition-colors">
                         {m.opponent}
                       </p>
                     </div>
@@ -457,7 +457,7 @@ export default function CalendarioPage() {
               <Button
                 variant="outline"
                 size="icon"
-                className="h-7 w-7 bg-primary dark:bg-brand-green border-none text-white dark:text-black rounded-lg shadow-sm hover:opacity-90 transition-all"
+                className="h-7 w-7 bg-primary dark:bg-brand-green border-none text-primary-foreground rounded-lg shadow-sm hover:opacity-90 transition-all"
                 onClick={handleSaveChanges}
                 title="Salva Modifiche"
                 aria-label="Salva Modifiche"
@@ -490,14 +490,7 @@ export default function CalendarioPage() {
 
                   <div className="flex items-center gap-2.5 min-w-0 flex-1 pl-1">
                     <div className="w-11 text-center shrink-0">
-                      <p
-                        className={cn(
-                          "text-[10px] font-black uppercase tabular-nums leading-none",
-                          isScheduled
-                            ? "text-primary dark:text-brand-green"
-                            : "text-foreground dark:text-white"
-                        )}
-                      >
+                      <p className="text-[10px] font-black uppercase tabular-nums leading-none text-foreground dark:text-white">
                         {format(parseISO(m.date), "dd MMM", { locale: it })}
                       </p>
                       <p className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground mt-1 leading-none">
@@ -506,7 +499,7 @@ export default function CalendarioPage() {
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs sm:text-sm font-black uppercase tracking-tight text-foreground dark:text-white group-hover:text-primary dark:group-hover:text-brand-green transition-colors truncate">
+                      <p className="text-xs sm:text-sm font-black uppercase tracking-tight text-foreground dark:text-white transition-colors truncate">
                         {m.opponent}
                       </p>
                       <p className="text-[10px] font-semibold uppercase text-muted-foreground/80 mt-0.5 truncate">
@@ -539,7 +532,7 @@ export default function CalendarioPage() {
                         Annullata
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 rounded-md text-[10px] font-black uppercase bg-primary/10 dark:bg-theme-fill border border-primary/25 dark:border-theme-dim text-primary dark:text-theme whitespace-nowrap">
+                      <span className="px-2 py-0.5 rounded-md text-[10px] font-black uppercase bg-primary/10 dark:bg-theme-fill border border-primary/35 dark:border-theme-dim text-foreground dark:text-white whitespace-nowrap">
                         Prog.
                       </span>
                     )}

@@ -46,7 +46,7 @@ export function ExerciseViewDialog({ open, onOpenChange, exercise }: ExerciseVie
                 <div className="flex items-center justify-between gap-4">
                   <div className="flex flex-wrap gap-2">
                     {exercise.focus.map(f => (
-                      <Badge key={f} className="bg-primary/10 dark:bg-brand-green/10 text-primary dark:text-brand-green font-black uppercase text-[9px] px-3 py-1 rounded-lg border border-primary/20 dark:border-brand-green/20 tracking-widest">
+                      <Badge key={f} className="bg-primary/10 dark:bg-brand-green/10 text-foreground dark:text-white font-black uppercase text-[9px] px-3 py-1 rounded-lg border border-primary/20 dark:border-brand-green/20 tracking-widest">
                         {f}
                       </Badge>
                     ))}
@@ -67,7 +67,7 @@ export function ExerciseViewDialog({ open, onOpenChange, exercise }: ExerciseVie
                       <span className="text-[10px] font-bold uppercase tracking-widest">Autore: {exercise.ownerName}</span>
                     </div>
                     {exercise.duration && (
-                      <div className="flex items-center gap-1.5 text-primary dark:text-brand-green">
+                      <div className="flex items-center gap-1.5 text-foreground dark:text-white">
                         <Clock className="h-3.5 w-3.5" />
                         <span className="text-[10px] font-black uppercase tracking-widest">Durata: {exercise.duration}</span>
                       </div>

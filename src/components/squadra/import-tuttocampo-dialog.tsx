@@ -81,7 +81,7 @@ export function ImportTuttocampoDialog({ open, onOpenChange, onSave }: ImportTut
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[95vw] md:max-w-xl rounded-[32px] p-0 overflow-hidden border border-border dark:border-brand-green/30 shadow-2xl flex flex-col max-h-[90vh] bg-card dark:bg-black">
-        <DialogHeader className="p-8 bg-primary dark:bg-black text-white dark:text-brand-green shrink-0 shadow-sm border-b border-white/10 dark:border-brand-green/20">
+        <DialogHeader className="p-8 bg-primary dark:bg-black text-white shrink-0 shadow-sm border-b border-white/10 dark:border-brand-green/20">
           <div className="flex items-center gap-4">
             <div className="p-3 bg-white/10 dark:bg-brand-green/10 rounded-2xl shadow-sm dark:shadow-theme">
               <Globe className="h-7 w-7 text-white dark:text-brand-green" />
@@ -108,7 +108,7 @@ export function ImportTuttocampoDialog({ open, onOpenChange, onSave }: ImportTut
                   <span className="text-foreground dark:text-white block mt-2 p-3 bg-background/50 dark:bg-black rounded-xl border border-border dark:border-brand-green/10 break-all">
                     Esempio: https://www.tuttocampo.it/Italia/Veneto/Treviso/SecondaCategoria/GironeP/Squadra/Cessalto/1029344
                   </span>
-                  <p className="mt-3 text-foreground dark:text-brand-green/80 font-black">
+                  <p className="mt-3 text-foreground dark:text-white/80 font-black">
                     Attenzione: l'operazione può richiedere fino a 15-20 secondi.
                   </p>
                 </AlertDescription>
@@ -133,7 +133,7 @@ export function ImportTuttocampoDialog({ open, onOpenChange, onSave }: ImportTut
               <div className="flex flex-col items-center justify-center p-10 bg-muted/20 dark:bg-brand-green/5 rounded-[28px] border border-dashed border-primary/20 dark:border-brand-green/30 space-y-4 animate-in fade-in zoom-in duration-500">
                 <Loader2 className="h-12 w-12 text-primary dark:text-brand-green animate-spin" />
                 <div className="text-center space-y-1">
-                  <p className="text-[11px] font-black uppercase text-primary dark:text-brand-green animate-pulse tracking-[0.3em]">Scraping in Corso...</p>
+                  <p className="text-[11px] font-black uppercase text-foreground dark:text-white animate-pulse tracking-[0.3em]">Scraping in Corso...</p>
                   <p className="text-[9px] text-muted-foreground uppercase font-bold tracking-widest">Connessione ai server di Tuttocampo</p>
                 </div>
               </div>
@@ -152,7 +152,7 @@ export function ImportTuttocampoDialog({ open, onOpenChange, onSave }: ImportTut
           </Button>
           <Button 
             onClick={handleImport} 
-            className="flex-1 bg-primary dark:bg-black border-2 border-primary dark:border-brand-green text-white dark:text-brand-green hover:opacity-90 dark:hover:bg-black/80 rounded-2xl font-black uppercase text-[10px] tracking-widest h-14 shadow-lg dark:shadow-theme-strong hover:scale-[1.02] active:scale-95 transition-all" 
+            className="flex-1 bg-primary dark:bg-black border-2 border-primary dark:border-brand-green text-white hover:opacity-90 dark:hover:bg-black/80 rounded-2xl font-black uppercase text-[10px] tracking-widest h-14 shadow-lg dark:shadow-theme-strong hover:scale-[1.02] active:scale-95 transition-all" 
             disabled={isScraping || !url.trim()}
           >
             {isScraping ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : "Importa Rosa"}

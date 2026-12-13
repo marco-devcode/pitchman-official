@@ -92,7 +92,7 @@ export function SmartPlayerDialog({ open, onOpenChange, onSave }: SmartPlayerDia
                   <span className="text-foreground dark:text-white block mt-2 p-3 bg-background/50 dark:bg-black rounded-xl border border-border dark:border-brand-green/10">
                     Esempio: "POR: Buffon. Difensori: Chiellini, Bonucci. Centrocampisti: Verratti, Barella. Attaccanti: Immobile, Chiesa."
                   </span>
-                  <span className="text-foreground dark:text-brand-green/80 block mt-3 font-black">L'AI riconoscerà automaticamente nomi e ruoli (POR, DC, TD, TS, CDC, CD, CS, TRQ, AD, AS, ATT, ADA, ASA).</span>
+                  <span className="text-foreground dark:text-white/80 block mt-3 font-black">L'AI riconoscerà automaticamente nomi e ruoli (POR, DC, TD, TS, CDC, CD, CS, TRQ, AD, AS, ATT, ADA, ASA).</span>
                 </AlertDescription>
               </div>
             </Alert>
@@ -100,7 +100,7 @@ export function SmartPlayerDialog({ open, onOpenChange, onSave }: SmartPlayerDia
             <div className="space-y-3">
               <div className="flex items-center justify-between px-2">
                 <p className="text-[10px] font-black uppercase text-muted-foreground tracking-[0.3em] ml-1">Input Testuale</p>
-                {rawText.length > 0 && <span className="text-[9px] font-black text-primary dark:text-brand-green uppercase">{rawText.length} Caratteri</span>}
+                {rawText.length > 0 && <span className="text-[9px] font-black text-foreground dark:text-white uppercase">{rawText.length} Caratteri</span>}
               </div>
               <Textarea
                 placeholder={"Incolla qui la lista...\nEs: POR: Buffon; DC: Chiellini, Bonucci; CDC: Verratti; ATT: Immobile"}
@@ -131,7 +131,7 @@ export function SmartPlayerDialog({ open, onOpenChange, onSave }: SmartPlayerDia
           </Button>
           <Button 
             onClick={handleSmartImport} 
-            className="flex-1 bg-primary dark:bg-black border-2 border-primary dark:border-brand-green text-white dark:text-brand-green hover:opacity-90 dark:hover:bg-black/80 rounded-2xl font-black uppercase text-[10px] tracking-widest h-14 shadow-lg dark:shadow-theme-strong hover:scale-[1.02] active:scale-95 transition-all" 
+            className="flex-1 bg-primary dark:bg-black border-2 border-primary dark:border-brand-green text-white hover:opacity-90 dark:hover:bg-black/80 rounded-2xl font-black uppercase text-[10px] tracking-widest h-14 shadow-lg dark:shadow-theme-strong hover:scale-[1.02] active:scale-95 transition-all" 
             disabled={isAnalyzing || !rawText.trim()}
           >
             {isAnalyzing ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : "Importa Giocatori"}

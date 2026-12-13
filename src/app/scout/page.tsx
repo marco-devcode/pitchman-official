@@ -205,7 +205,7 @@ function ScoutContent() {
               className={cn(
                 "cursor-pointer uppercase font-black text-[9px] px-3 py-1 rounded-lg transition-all border",
                 selectedCategoryIds.length === 0
-                  ? "bg-muted dark:bg-black border-primary dark:border-brand-green text-foreground dark:text-brand-green shadow-sm dark:shadow-theme"
+                  ? "bg-muted dark:bg-black border-primary dark:border-brand-green text-foreground dark:text-white shadow-sm dark:shadow-theme"
                   : "bg-card dark:bg-black/40 border-border dark:border-white/10 text-muted-foreground"
               )}
               onClick={() => setSelectedCategoryIds([])}
@@ -292,7 +292,7 @@ function ScoutContent() {
                     <div className="mb-2">
                       <Badge
                         variant="outline"
-                        className="inline-flex items-center gap-1 text-[8px] font-black uppercase px-2 py-0.5 rounded-md border-primary/30 dark:border-brand-green/30 bg-primary/5 dark:bg-brand-green/10 text-primary dark:text-brand-green"
+                        className="inline-flex items-center gap-1 text-[8px] font-black uppercase px-2 py-0.5 rounded-md border-primary/30 dark:border-brand-green/30 bg-primary/5 dark:bg-brand-green/10 text-foreground dark:text-white"
                       >
                         <Shield className="h-2.5 w-2.5" />
                         {player.seasonName}
@@ -353,7 +353,7 @@ function ScoutContent() {
           <AlertDialogHeader>
             <AlertDialogTitle className="text-foreground dark:text-white font-black uppercase">Sei sicuro?</AlertDialogTitle>
             <AlertDialogDescription className="text-muted-foreground">
-              Vuoi eliminare definitivamente il osservato <strong className="text-foreground dark:text-brand-green uppercase">{playerToDelete?.name}</strong>? Questa azione non può essere annullata.
+              Vuoi eliminare definitivamente il osservato <strong className="text-foreground dark:text-white uppercase">{playerToDelete?.name}</strong>? Questa azione non può essere annullata.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

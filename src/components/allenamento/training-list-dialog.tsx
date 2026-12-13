@@ -62,11 +62,11 @@ export function TrainingListDialog({ open, onOpenChange, sessions }: TrainingLis
                 >
                   <div className="flex items-center gap-4">
                     <div className="h-12 w-12 rounded-xl bg-muted dark:bg-black border border-border dark:border-brand-green/20 flex flex-col items-center justify-center transition-colors group-hover:border-primary/30 dark:group-hover:border-brand-green/50">
-                      <span className="text-[10px] font-black uppercase text-muted-foreground dark:text-muted-foreground/60 leading-none group-hover:text-primary dark:group-hover:text-brand-green transition-colors">{format(d, "MMM", { locale: it })}</span>
+                      <span className="text-[10px] font-black uppercase text-muted-foreground dark:text-muted-foreground/60 leading-none group-hover:text-foreground dark:group-hover:text-white transition-colors">{format(d, "MMM", { locale: it })}</span>
                       <span className="text-lg font-black text-foreground dark:text-white leading-none mt-0.5">{format(d, "dd")}</span>
                     </div>
                     <div className="flex flex-col text-left">
-                      <span className="text-xs font-black uppercase tracking-widest text-foreground dark:text-white group-hover:text-primary dark:group-hover:text-brand-green transition-colors">Allenamento #{session.index.toString().padStart(2, '0')}</span>
+                      <span className="text-xs font-black uppercase tracking-widest text-foreground dark:text-white group-hover:text-foreground dark:group-hover:text-white transition-colors">Allenamento #{session.index.toString().padStart(2, '0')}</span>
                       <div className="flex items-center gap-2 mt-0.5">
                         <Target className="h-3 w-3 text-primary dark:text-brand-green opacity-40 group-hover:opacity-100 transition-opacity" />
                         <span className="text-[10px] font-bold text-muted-foreground dark:text-white/40 uppercase tracking-tighter">{session.focus || "Nessun focus"}</span>

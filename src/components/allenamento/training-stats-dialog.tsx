@@ -150,10 +150,10 @@ export function TrainingStatsDialog({ open, onOpenChange, currentWeekStart }: Tr
                 <Table>
                   <TableHeader className="bg-muted dark:bg-card/50">
                     <TableRow className="hover:bg-transparent border-b border-border dark:border-brand-green/20 h-10">
-                      <TableHead className="text-[9px] font-black uppercase tracking-widest text-primary dark:text-brand-green px-3">Giocatore</TableHead>
-                      <TableHead className="text-[9px] font-black uppercase tracking-widest text-center text-primary dark:text-brand-green px-1">Sett (P)</TableHead>
-                      <TableHead className="text-[9px] font-black uppercase tracking-widest text-center text-primary dark:text-brand-green px-1">Sett (R)</TableHead>
-                      <TableHead className="text-[9px] font-black uppercase tracking-widest text-center px-1 text-primary dark:text-brand-green">Tot%</TableHead>
+                      <TableHead className="text-[9px] font-black uppercase tracking-widest text-foreground dark:text-white px-3">Giocatore</TableHead>
+                      <TableHead className="text-[9px] font-black uppercase tracking-widest text-center text-foreground dark:text-white px-1">Sett (P)</TableHead>
+                      <TableHead className="text-[9px] font-black uppercase tracking-widest text-center text-foreground dark:text-white px-1">Sett (R)</TableHead>
+                      <TableHead className="text-[9px] font-black uppercase tracking-widest text-center px-1 text-foreground dark:text-white">Tot%</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -176,7 +176,7 @@ export function TrainingStatsDialog({ open, onOpenChange, currentWeekStart }: Tr
                         </TableCell>
                         <TableCell className="text-center px-1 py-0">
                           <div className="bg-primary/10 dark:bg-card border border-primary/20 dark:border-brand-green/30 px-2 py-1 rounded-lg inline-block min-w-[32px]">
-                            <span className="text-xs font-black text-primary dark:text-brand-green tabular-nums">
+                            <span className="text-xs font-black text-foreground dark:text-white tabular-nums">
                               {row.percentage}%
                             </span>
                           </div>

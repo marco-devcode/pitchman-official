@@ -156,7 +156,7 @@ export function LiveMatchTracker({ open, onOpenChange }: { open: boolean, onOpen
                onCheckedChange={handlePeriodToggle}
                className="data-[state=checked]:bg-primary dark:data-[state=checked]:bg-brand-green"
              />
-             <span className="text-xs font-black uppercase tracking-widest text-primary dark:text-brand-green">{period}</span>
+             <span className="text-xs font-black uppercase tracking-widest text-foreground dark:text-white">{period}</span>
            </div>
 
            <div className="text-6xl font-black tabular-nums tracking-tighter text-foreground dark:text-white">
@@ -176,7 +176,7 @@ export function LiveMatchTracker({ open, onOpenChange }: { open: boolean, onOpen
         {/* Simple Mode Toggle */}
         <div className="flex items-center justify-between mb-6 px-4 py-3 bg-muted/10 dark:bg-white/5 rounded-xl border border-border dark:border-white/10 transition-all">
           <div className="flex flex-col">
-            <span className="text-[10px] font-black uppercase tracking-widest text-foreground dark:text-brand-green">Cronaca Dettagliata</span>
+            <span className="text-[10px] font-black uppercase tracking-widest text-foreground dark:text-white">Cronaca Dettagliata</span>
             <span className="text-[8px] font-bold text-muted-foreground uppercase">Seleziona autore, assist e tipo gol</span>
           </div>
           <Switch 

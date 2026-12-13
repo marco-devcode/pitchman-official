@@ -218,7 +218,7 @@ export function ExerciseDialog({ open, onOpenChange, exercise }: ExerciseDialogP
                       className={cn(
                         "px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest border transition-all",
                         focus.includes(f) 
-                          ? "bg-primary dark:bg-black border-primary dark:border-brand-green text-white dark:text-brand-green shadow-sm shadow-primary/20" 
+                          ? "bg-primary dark:bg-black border-primary dark:border-brand-green text-white shadow-sm shadow-primary/20" 
                           : "bg-muted/10 dark:bg-black/20 border-transparent text-muted-foreground hover:bg-muted/20 hover:border-border dark:hover:border-brand-green/30"
                       )}
                     >
@@ -262,7 +262,7 @@ export function ExerciseDialog({ open, onOpenChange, exercise }: ExerciseDialogP
                       className={cn(
                         "min-w-[32px] h-8 rounded-lg text-[9px] font-black uppercase tracking-tighter border transition-all",
                         playerCount.includes(c) 
-                          ? "bg-primary dark:bg-black border-primary dark:border-brand-green text-white dark:text-brand-green shadow-sm" 
+                          ? "bg-primary dark:bg-black border-primary dark:border-brand-green text-white shadow-sm" 
                           : "bg-muted/10 dark:bg-black/20 border-transparent text-muted-foreground hover:border-border dark:hover:border-brand-green/30"
                       )}
                     >
@@ -281,7 +281,7 @@ export function ExerciseDialog({ open, onOpenChange, exercise }: ExerciseDialogP
                   type="button"
                   variant="outline"
                   onClick={() => setTacticalOpen(true)}
-                  className="w-full h-11 rounded-xl border-brand-green/40 bg-brand-green/10 text-brand-green font-black uppercase tracking-widest text-[10px] hover:bg-brand-green/20 hover:border-brand-green/60 transition-all gap-2"
+                  className="w-full h-11 rounded-xl border-brand-green/40 bg-brand-green/10 text-foreground dark:text-white font-black uppercase tracking-widest text-[10px] hover:bg-brand-green/20 hover:border-brand-green/60 transition-all gap-2"
                 >
                   <GiSoccerBall className="h-4 w-4" />
                   Crea con la lavagna tattica
@@ -429,7 +429,7 @@ export function ExerciseDialog({ open, onOpenChange, exercise }: ExerciseDialogP
             <X className="h-3.5 w-3.5 mr-2" /> Esci
           </Button>
           <Button 
-            className="flex-[2] h-12 rounded-xl bg-primary dark:bg-black border-2 border-primary dark:border-brand-green text-white dark:text-brand-green font-black uppercase text-xs shadow-xl dark:shadow-theme hover:scale-[1.01] transition-all"
+            className="flex-[2] h-12 rounded-xl bg-primary dark:bg-black border-2 border-primary dark:border-brand-green text-white font-black uppercase text-xs shadow-xl dark:shadow-theme hover:scale-[1.01] transition-all"
             onClick={handleSave}
             disabled={loading || !name || uploadLoading}
           >
@@ -620,7 +620,7 @@ function TacticalExerciseBuilder({ open, onOpenChange, initial, onSave }: Tactic
           <Button
             type="button"
             onClick={handleSave}
-            className="flex-1 rounded-xl bg-primary dark:bg-black border border-primary dark:border-brand-green text-white dark:text-brand-green font-black uppercase tracking-widest text-[10px]"
+            className="flex-1 rounded-xl bg-primary dark:bg-black border border-primary dark:border-brand-green text-white font-black uppercase tracking-widest text-[10px]"
           >
             <Save className="h-3.5 w-3.5" /> Usa questa lavagna
           </Button>

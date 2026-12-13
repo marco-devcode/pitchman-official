@@ -59,10 +59,10 @@ export function InjuryFormDialog({
         caption_label: "text-sm font-black uppercase tracking-[0.2em] text-foreground dark:text-white",
         day: "h-10 w-10 p-0 m-0 flex items-center justify-center relative",
         day_button: "text-foreground/80 dark:text-white/60 hover:bg-muted dark:hover:bg-black hover:text-foreground dark:hover:text-white hover:border hover:border-primary/30 dark:hover:border-brand-green/30 hover:shadow-sm dark:hover:shadow-theme-bright rounded-xl h-10 w-10 flex items-center justify-center p-0 font-black transition-all cursor-pointer relative z-10",
-        selected: "!bg-transparent border-2 border-primary dark:border-brand-green text-primary dark:text-brand-green shadow-sm dark:shadow-theme-strong hover:!bg-muted dark:hover:!bg-black hover:!text-foreground dark:hover:!text-white rounded-xl",
+        selected: "!bg-transparent border-2 border-primary dark:border-brand-green text-foreground dark:text-white shadow-sm dark:shadow-theme-strong hover:!bg-muted dark:hover:!bg-black hover:!text-foreground dark:hover:!text-white rounded-xl",
         today: "bg-muted/50 dark:bg-white/5 text-foreground/50 dark:text-white/40 rounded-xl",
-        button_previous: "hover:bg-primary/10 dark:hover:bg-brand-green/10 hover:text-primary dark:hover:text-brand-green rounded-lg transition-colors p-1 text-foreground/50 dark:text-white/50",
-        button_next: "hover:bg-primary/10 dark:hover:bg-brand-green/10 hover:text-primary dark:hover:text-brand-green rounded-lg transition-colors p-1 text-foreground/50 dark:text-white/50",
+        button_previous: "hover:bg-primary/10 dark:hover:bg-brand-green/10 hover:text-foreground dark:hover:text-white rounded-lg transition-colors p-1 text-foreground/50 dark:text-white/50",
+        button_next: "hover:bg-primary/10 dark:hover:bg-brand-green/10 hover:text-foreground dark:hover:text-white rounded-lg transition-colors p-1 text-foreground/50 dark:text-white/50",
     };
 
     const allInjuries = players.flatMap(p => 
@@ -138,7 +138,7 @@ export function InjuryFormDialog({
 
                     <TabsContent value="aggiungi" className="space-y-5 mt-0">
                         <div className="space-y-2">
-                            <label className="text-[9px] font-black uppercase tracking-[0.2em] text-primary dark:text-brand-green/80 ml-1">Seleziona Giocatore</label>
+                            <label className="text-[9px] font-black uppercase tracking-[0.2em] text-foreground dark:text-white/80 ml-1">Seleziona Giocatore</label>
                             <Select value={selectedPlayerId} onValueChange={setSelectedPlayerId}>
                                 <SelectTrigger className="h-11 text-xs font-black uppercase rounded-xl bg-background dark:bg-black border border-border dark:border-brand-green/20 focus:ring-1 focus:ring-primary dark:focus:ring-brand-green transition-all">
                                     <SelectValue placeholder="Scegli..." />
@@ -155,7 +155,7 @@ export function InjuryFormDialog({
 
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <label className="text-[9px] font-black uppercase tracking-[0.2em] text-primary dark:text-brand-green/80 ml-1">Data Inizio</label>
+                                <label className="text-[9px] font-black uppercase tracking-[0.2em] text-foreground dark:text-white/80 ml-1">Data Inizio</label>
                                 <Popover open={startOpen} onOpenChange={setStartOpen} modal={true}>
                                     <PopoverTrigger asChild>
                                         <Button
@@ -186,7 +186,7 @@ export function InjuryFormDialog({
                                 </Popover>
                             </div>
                             <div className="space-y-2">
-                                <label className="text-[9px] font-black uppercase tracking-[0.2em] text-primary dark:text-brand-green/80 ml-1">Data Fine</label>
+                                <label className="text-[9px] font-black uppercase tracking-[0.2em] text-foreground dark:text-white/80 ml-1">Data Fine</label>
                                 <Popover open={endOpen} onOpenChange={setEndOpen} modal={true}>
                                     <PopoverTrigger asChild>
                                         <Button
@@ -231,7 +231,7 @@ export function InjuryFormDialog({
                                 type="button" 
                                 onClick={handleSave}
                                 disabled={!selectedPlayerId || !startDate || !endDate}
-                                className="flex-1 bg-primary dark:bg-black border border-primary dark:border-brand-green text-white dark:text-brand-green font-black uppercase text-[10px] tracking-widest h-12 shadow-sm dark:shadow-theme-strong hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-50"
+                                className="flex-1 bg-primary dark:bg-black border border-primary dark:border-brand-green text-white font-black uppercase text-[10px] tracking-widest h-12 shadow-sm dark:shadow-theme-strong hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-50"
                             >
                                 Registra
                             </Button>

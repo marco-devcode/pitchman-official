@@ -59,7 +59,7 @@ export function GuideDialog() {
         <DialogHeader className="p-6 pb-0">
           <DialogTitle className="flex items-center gap-2 text-2xl font-black uppercase tracking-tighter">
             <Trophy className="h-6 w-6 text-primary dark:text-brand-green" />
-            FAQ <span className="text-primary dark:text-brand-green">PitchMan</span>
+            FAQ <span className="text-foreground dark:text-white">PitchMan</span>
           </DialogTitle>
           <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest mt-1">
             Domande frequenti e guida all&apos;utilizzo
@@ -84,7 +84,7 @@ export function GuideDialog() {
                       value={`${category}-${idx}`}
                       className="border border-border dark:border-white/10 rounded-xl px-4 overflow-hidden data-[state=open]:border-primary/40 dark:data-[state=open]:border-brand-green/40 transition-colors"
                     >
-                      <AccordionTrigger className="text-sm font-semibold text-left py-3 hover:no-underline hover:text-primary dark:hover:text-brand-green transition-colors [&[data-state=open]]:text-primary dark:[&[data-state=open]]:text-brand-green">
+                      <AccordionTrigger className="text-sm font-semibold text-left py-3 hover:no-underline hover:text-foreground dark:hover:text-white transition-colors [&[data-state=open]]:text-foreground dark:[&[data-state=open]]:text-white">
                         {faq.question}
                       </AccordionTrigger>
                       <AccordionContent className="text-sm text-muted-foreground leading-relaxed pb-4 whitespace-pre-line">
@@ -102,7 +102,7 @@ export function GuideDialog() {
                 <Zap className="h-5 w-5 text-primary dark:text-brand-green fill-primary dark:fill-brand-green" />
               </div>
               <div className="space-y-1">
-                <p className="text-xs font-black uppercase tracking-wider text-primary dark:text-brand-green">Pro Tip</p>
+                <p className="text-xs font-black uppercase tracking-wider text-foreground dark:text-white">Pro Tip</p>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   Puoi anche chiedere all&apos;
                   <span className="font-bold text-foreground dark:text-white">AI Assistant</span> come usare

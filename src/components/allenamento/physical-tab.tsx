@@ -280,7 +280,7 @@ export function PhysicalTab() {
         </p>
         <Link
           href="/allenamento/test"
-          className="mt-3 text-[10px] font-black uppercase text-primary dark:text-brand-green flex items-center gap-1 hover:underline"
+          className="mt-3 text-[10px] font-black uppercase text-foreground dark:text-white flex items-center gap-1 hover:underline"
         >
           Vai ai Test Fisici <ArrowRight className="h-3 w-3" />
         </Link>

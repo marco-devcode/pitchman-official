@@ -69,7 +69,7 @@ function AccessoNegato() {
         richiesto: nessun dato e' stato letto.
       </p>
       <Link href="/">
-        <Button variant="ghost" className="text-primary dark:text-brand-green">
+        <Button variant="ghost" className="text-foreground dark:text-white">
           Torna alla tua area
         </Button>
       </Link>

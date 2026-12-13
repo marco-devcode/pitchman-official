@@ -438,7 +438,7 @@ export default function AltroPage() {
     <div className="pb-24 pt-2 space-y-4 bg-background">
       <div className="flex items-center justify-between gap-2 px-1">
         <h1 className="text-lg font-black text-foreground uppercase tracking-tight">Impostazioni</h1>
-        <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-primary/10 dark:bg-brand-green/15 text-primary dark:text-brand-green truncate max-w-[180px]">
+        <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-primary/10 dark:bg-brand-green/15 border border-primary/40 dark:border-brand-green/50 text-foreground dark:text-white truncate max-w-[180px]">
           {activeSeasonLabel}
         </span>
       </div>
@@ -468,7 +468,7 @@ export default function AltroPage() {
               <span className="hidden sm:inline-flex text-[10px] font-bold px-2 py-0.5 rounded-md bg-muted dark:bg-white/10 text-foreground dark:text-white max-w-[120px] truncate">
                 {activeSeasonLabel}
               </span>
-              <span className="text-[10px] font-black tabular-nums px-2 py-0.5 rounded-md bg-primary/10 dark:bg-brand-green/15 text-primary dark:text-brand-green">
+              <span className="text-[10px] font-black tabular-nums px-2 py-0.5 rounded-md bg-primary/10 dark:bg-brand-green/15 border border-primary/40 dark:border-brand-green/50 text-foreground dark:text-white">
                 {defaultDuration}&apos;
               </span>
               <ChevronRight className="h-4 w-4 text-muted-foreground/50 group-hover:translate-x-0.5 transition-transform shrink-0" />
@@ -754,7 +754,7 @@ export default function AltroPage() {
 
             <Button 
                 onClick={handleSaveSettings}
-                className="w-full bg-primary dark:bg-black border border-primary dark:border-brand-green text-white dark:text-brand-green hover:opacity-90 dark:hover:bg-brand-green/10 h-12 rounded-2xl font-black uppercase shadow-lg dark:shadow-theme-strong"
+                className="w-full bg-primary dark:bg-black border border-primary dark:border-brand-green text-white hover:opacity-90 dark:hover:bg-brand-green/10 h-12 rounded-2xl font-black uppercase shadow-lg dark:shadow-theme-strong"
             >
                 Salva Modifiche
             </Button>
@@ -947,11 +947,11 @@ export default function AltroPage() {
                <>
                  <div className="p-6 rounded-3xl bg-muted/30 dark:bg-brand-green/5 border border-dashed border-primary/30 dark:border-brand-green/40">
                     <p className="text-[10px] font-black uppercase text-muted-foreground mb-2">Codice d'invito</p>
-                    <h2 className="text-3xl font-black tracking-widest text-primary dark:text-brand-green mb-4">{shareCode}</h2>
+                    <h2 className="text-3xl font-black tracking-widest text-foreground dark:text-white mb-4">{shareCode}</h2>
                     <Button
                       onClick={() => copyToClipboard(shareCode)}
                       variant="outline"
-                      className="rounded-xl font-black uppercase text-xs h-10 border-primary/30 dark:border-brand-green/30 text-primary dark:text-brand-green hover:bg-primary/10 dark:hover:bg-brand-green/10"
+                      className="rounded-xl font-black uppercase text-xs h-10 border-primary/30 dark:border-brand-green/30 text-foreground dark:text-white hover:bg-primary/10 dark:hover:bg-brand-green/10"
                     >
                       <Copy className="h-3.5 w-3.5 mr-2" /> Copia Codice
                     </Button>
@@ -975,7 +975,7 @@ export default function AltroPage() {
                  <Button
                    onClick={() => creaCodiceInvito(seasonToShare!.id)}
                    disabled={shareBusy}
-                   className="w-full h-11 rounded-xl font-black uppercase text-xs bg-primary dark:bg-black text-white dark:text-brand-green border border-primary dark:border-brand-green hover:opacity-90"
+                   className="w-full h-11 rounded-xl font-black uppercase text-xs bg-primary dark:bg-black text-white border border-primary dark:border-brand-green hover:opacity-90"
                  >
                    {shareBusy ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Copy className="h-3.5 w-3.5 mr-2" />}
                    Crea codice invito

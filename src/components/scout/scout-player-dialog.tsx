@@ -124,7 +124,7 @@ export function ScoutPlayerDialog({ open, onOpenChange, player, categories }: Sc
           <ScrollArea className="max-h-[70vh]">
             <div className="p-6 space-y-4">
               <div className="space-y-1.5">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-primary dark:text-brand-green ml-1">Nome Giocatore</Label>
+                <Label className="text-[10px] font-black uppercase tracking-widest text-foreground dark:text-white ml-1">Nome Giocatore</Label>
                 <Input
                   value={formData.name}
                   onChange={e => setFormData({ ...formData, name: e.target.value })}
@@ -135,7 +135,7 @@ export function ScoutPlayerDialog({ open, onOpenChange, player, categories }: Sc
 
               {/* Roles selector button */}
               <div className="space-y-1.5">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-primary dark:text-brand-green ml-1">Ruolo</Label>
+                <Label className="text-[10px] font-black uppercase tracking-widest text-foreground dark:text-white ml-1">Ruolo</Label>
                 <div className="flex items-center gap-2">
                   <Button
                     type="button"
@@ -176,7 +176,7 @@ export function ScoutPlayerDialog({ open, onOpenChange, player, categories }: Sc
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-primary dark:text-brand-green ml-1">Squadra Attuale</Label>
+                <Label className="text-[10px] font-black uppercase tracking-widest text-foreground dark:text-white ml-1">Squadra Attuale</Label>
                 <Input
                   value={formData.currentTeam}
                   onChange={e => setFormData({ ...formData, currentTeam: e.target.value })}
@@ -186,7 +186,7 @@ export function ScoutPlayerDialog({ open, onOpenChange, player, categories }: Sc
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-primary dark:text-brand-green ml-1">Etichette (Seleziona)</Label>
+                <Label className="text-[10px] font-black uppercase tracking-widest text-foreground dark:text-white ml-1">Etichette (Seleziona)</Label>
                 <div className="flex flex-wrap gap-2 pt-1 border border-border dark:border-brand-green/20 rounded-xl p-3 bg-muted dark:bg-card/50 text-foreground">
                   {categories.length === 0 ? (
                     <p className="text-[9px] font-bold text-muted-foreground uppercase italic p-2 bg-background dark:bg-muted/30 w-full rounded-lg">
@@ -216,7 +216,7 @@ export function ScoutPlayerDialog({ open, onOpenChange, player, categories }: Sc
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-primary dark:text-brand-green ml-1">Note Tecniche</Label>
+                <Label className="text-[10px] font-black uppercase tracking-widest text-foreground dark:text-white ml-1">Note Tecniche</Label>
                 <Textarea
                   value={formData.notes}
                   onChange={e => setFormData({ ...formData, notes: e.target.value })}
@@ -268,7 +268,7 @@ export function ScoutPlayerDialog({ open, onOpenChange, player, categories }: Sc
             <Button
               type="button"
               onClick={() => handleRolesSave(formData.roles)}
-              className="flex-1 bg-primary dark:bg-black border-2 border-primary dark:border-brand-green text-white dark:text-brand-green font-black uppercase text-[10px] tracking-widest h-11 shadow-sm dark:shadow-theme-strong hover:scale-[1.02] active:scale-95 transition-all"
+              className="flex-1 bg-primary dark:bg-black border-2 border-primary dark:border-brand-green text-white font-black uppercase text-[10px] tracking-widest h-11 shadow-sm dark:shadow-theme-strong hover:scale-[1.02] active:scale-95 transition-all"
             >
               Conferma
             </Button>

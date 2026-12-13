@@ -56,7 +56,7 @@ export function MatchEventsTab() {
       <Card className="bg-card dark:bg-black/40 border border-border dark:border-brand-green/30 rounded-3xl shadow-sm dark:shadow-theme overflow-hidden">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <Button
-            className="rounded-full h-10 px-4 bg-background dark:bg-black border border-primary/20 dark:border-brand-green/20 text-primary dark:text-brand-green hover:bg-primary/5 dark:hover:bg-brand-green/5 shadow-sm font-black uppercase text-[11px] sm:text-xs transition-all hover:scale-105 active:scale-95"
+            className="rounded-full h-10 px-4 bg-background dark:bg-black border border-primary/20 dark:border-brand-green/20 text-foreground dark:text-white hover:bg-primary/5 dark:hover:bg-brand-green/5 shadow-sm font-black uppercase text-[11px] sm:text-xs transition-all hover:scale-105 active:scale-95"
             onClick={handleAddNewEvent}
           >
             Aggiungi eventi <Plus className="h-4 w-4 ml-1" />

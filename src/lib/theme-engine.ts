@@ -44,6 +44,10 @@ export const DARK_CARD: Rgb = { r: 16, g: 16, b: 16 };    // #101010
 export const LIGHT_BG: Rgb = { r: 252, g: 252, b: 253 }; // #fcfcfd
 export const LIGHT_CARD: Rgb = { r: 255, g: 255, b: 255 };
 
+/** Testo neutro ad alto contrasto: sempre bianco su tema scuro, nero su tema chiaro. */
+export const THEME_TEXT_DARK: Rgb = { r: 255, g: 255, b: 255 };
+export const THEME_TEXT_LIGHT: Rgb = { r: 0, g: 0, b: 0 };
+
 /** Soglia AA per il testo normale. */
 export const AA_THRESHOLD = 4.5;
 /** Soglia WCAG 1.4.11 per bordi, icone e componenti grafici (piu' viva e fedele al colore scelto). */
@@ -346,15 +350,15 @@ export function buildTheme({ a1, a2, mode = 'dark' }: ThemeInput): ThemeResult {
     const c1 = correctForContrast(hexToRgb(a1), bg, UI_THRESHOLD);
     const c2 = correctForContrast(hexToRgb(a2), bg, UI_THRESHOLD);
 
-    // t1/t2: versioni dedicate ai piccoli testi colorati sopra riempimenti (4.5:1 AA).
-    const t1 = correctForFill(c1.color, 22, mode, AA_THRESHOLD);
-    const t2 = correctForFill(c2.color, 22, mode, AA_THRESHOLD);
+    // t1/t2: sempre nero in tema chiaro e bianco in tema scuro, cosi' i colori
+    // del tema vivono su bordi/icone/accenti senza mai compromettere la leggibilita'.
+    const neutralText = mode === 'light' ? THEME_TEXT_LIGHT : THEME_TEXT_DARK;
 
     return {
         a1: c1.color,
         a2: c2.color,
-        t1: t1.color,
-        t2: t2.color,
+        t1: neutralText,
+        t2: neutralText,
         // Testo sopra i riempimenti pieni (`bg-primary`): bianco o nero secondo il
         // contrasto reale contro il colore vivo `a1`.
         onFill: bestTextOn(c1.color),
@@ -367,7 +371,7 @@ export function buildTheme({ a1, a2, mode = 'dark' }: ThemeInput): ThemeResult {
             brandCyan: toHslTriplet(c2.color),
             brandPink: toHslTriplet(c2.color),
         },
-        steps: { a1: c1.steps, a2: c2.steps, t1: t1.steps, t2: t2.steps },
+        steps: { a1: c1.steps, a2: c2.steps, t1: 0, t2: 0 },
     };
 }
 
@@ -399,7 +403,7 @@ export function themeVariables(result: ThemeResult, mode: ThemeMode = 'dark'): R
         '--brand-yellow': result.hsl.brandYellow,
         '--brand-cyan': result.hsl.brandCyan,
         '--brand-pink': result.hsl.brandPink,
-        // Testo sopra i riempimenti pieni: bianco o nero secondo il contrasto.
-        '--primary-foreground': result.onFill,
+        // Testo sopra i riempimenti pieni: triplet HSL valido per `hsl(var(--primary-foreground))`.
+        '--primary-foreground': result.onFill === '#000000' ? '0 0% 0%' : '0 0% 100%',
     };
 }

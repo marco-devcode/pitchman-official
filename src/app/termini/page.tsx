@@ -18,7 +18,7 @@ export default function TermsPage() {
     >
       {/* 1. Ambito e accettazione */}
       <section className="space-y-3">
-        <div className="flex items-center gap-2.5 text-primary dark:text-brand-green">
+        <div className="flex items-center gap-2.5 text-foreground dark:text-white">
           <Scale className="h-5 w-5" />
           <h2 className="text-lg sm:text-xl font-black uppercase tracking-tight text-foreground dark:text-white">
             1. Ambito e Accettazione
@@ -68,7 +68,7 @@ export default function TermsPage() {
 
       {/* 5. Regole d'uso e responsabilità dell’utente */}
       <section className="space-y-3">
-        <div className="flex items-center gap-2.5 text-primary dark:text-brand-green">
+        <div className="flex items-center gap-2.5 text-foreground dark:text-white">
           <ShieldAlert className="h-5 w-5" />
           <h2 className="text-lg sm:text-xl font-black uppercase tracking-tight text-foreground dark:text-white">
             5. Regole d'Uso e Responsabilità dell'Utente
@@ -77,19 +77,19 @@ export default function TermsPage() {
         <p className="text-xs sm:text-sm">L'utente si impegna formalmente a:</p>
         <ul className="space-y-2 text-xs sm:text-sm text-muted-foreground dark:text-white/70">
           <li className="flex items-start gap-2">
-            <span className="text-primary dark:text-brand-green font-bold">•</span>
+            <span className="text-foreground dark:text-white font-bold">•</span>
             <span>Utilizzare la web app in modo lecito, civile e conforme ai presenti Termini.</span>
           </li>
           <li className="flex items-start gap-2">
-            <span className="text-primary dark:text-brand-green font-bold">•</span>
+            <span className="text-foreground dark:text-white font-bold">•</span>
             <span>Non abusare delle funzionalità (es. tentativi di scraping di dati di altri utenti, attacchi informatici, tentativi di elusione dei sistemi di autenticazione o delle regole di sicurezza).</span>
           </li>
           <li className="flex items-start gap-2">
-            <span className="text-primary dark:text-brand-green font-bold">•</span>
+            <span className="text-foreground dark:text-white font-bold">•</span>
             <span>Non caricare contenuti offensivi, volgari, lesivi dei diritti altrui o falsi all'interno delle note, dei profili degli atleti o dei campi di testo.</span>
           </li>
           <li className="flex items-start gap-2">
-            <span className="text-primary dark:text-brand-green font-bold">•</span>
+            <span className="text-foreground dark:text-white font-bold">•</span>
             <span>Non utilizzare il servizio per spam o attività illecite. L'utente è l'unico responsabile dei contenuti e dei dati inseriti.</span>
           </li>
         </ul>
@@ -97,7 +97,7 @@ export default function TermsPage() {
 
       {/* 6. Limitazioni tecniche e disponibilità (Fase MVP) */}
       <section className="space-y-3 p-4 rounded-xl bg-muted/40 dark:bg-card/20 border border-border/60 dark:border-brand-green/20">
-        <div className="flex items-center gap-2 text-primary dark:text-brand-green">
+        <div className="flex items-center gap-2 text-foreground dark:text-white">
           <Cpu className="h-4 w-4" />
           <h2 className="text-base font-black uppercase tracking-tight text-foreground dark:text-white">
             6. Limitazioni Tecniche e Disponibilità (Fase MVP)
@@ -142,7 +142,7 @@ export default function TermsPage() {
 
       {/* 9. Proprietà intellettuale */}
       <section className="space-y-3">
-        <div className="flex items-center gap-2.5 text-primary dark:text-brand-green">
+        <div className="flex items-center gap-2.5 text-foreground dark:text-white">
           <Copyright className="h-5 w-5" />
           <h2 className="text-lg sm:text-xl font-black uppercase tracking-tight text-foreground dark:text-white">
             9. Proprietà Intellettuale
@@ -163,7 +163,7 @@ export default function TermsPage() {
         </p>
         <Link
           href="/privacy"
-          className="inline-flex items-center gap-2 text-xs font-bold text-primary dark:text-brand-green hover:underline"
+          className="inline-flex items-center gap-2 text-xs font-bold text-foreground dark:text-white hover:underline"
         >
           <FileText className="h-4 w-4" />
           <span>Consulta la Privacy Policy di PitchMan &rarr;</span>
@@ -182,7 +182,7 @@ export default function TermsPage() {
 
       {/* 12. Contatti */}
       <section className="space-y-3 p-4 rounded-xl bg-muted/40 dark:bg-black/40 border border-border/60 dark:border-brand-green/20">
-        <div className="flex items-center gap-2 text-primary dark:text-brand-green">
+        <div className="flex items-center gap-2 text-foreground dark:text-white">
           <Mail className="h-4 w-4" />
           <h2 className="text-base font-black uppercase tracking-tight text-foreground dark:text-white">
             12. Contatti e Supporto
@@ -193,7 +193,7 @@ export default function TermsPage() {
         </p>
         <a
           href="mailto:losviluppatore@hotmail.com"
-          className="inline-block text-xs sm:text-sm text-primary dark:text-brand-green hover:underline font-bold"
+          className="inline-block text-xs sm:text-sm text-foreground dark:text-white hover:underline font-bold"
         >
           losviluppatore@hotmail.com
         </a>

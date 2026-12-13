@@ -522,7 +522,7 @@ export function TestChartsTab({ tests, players }: { tests: PhysicalTest[]; playe
               onClick={() => setSubTab(t.id)}
               className={`flex-1 flex items-center justify-center gap-1.5 h-9 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all border ${
                 attiva
-                  ? 'bg-primary text-white dark:bg-brand-green/20 dark:text-brand-green border-primary/60 dark:border-brand-green'
+                  ? 'bg-primary text-white dark:bg-brand-green/20 dark:text-white border-primary/60 dark:border-brand-green'
                   : 'text-muted-foreground border-transparent hover:bg-primary/5 dark:hover:bg-brand-green/5'
               }`}
             >
@@ -611,7 +611,7 @@ export function TestChartsTab({ tests, players }: { tests: PhysicalTest[]; playe
                     onClick={() => setTentativoSelezionato(t.id)}
                     className={`px-2.5 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-wider transition-all border ${
                       sel
-                        ? 'bg-primary text-white dark:bg-brand-green/20 dark:text-brand-green border-primary/60 dark:border-brand-green'
+                        ? 'bg-primary text-white dark:bg-brand-green/20 dark:text-white border-primary/60 dark:border-brand-green'
                         : 'bg-card dark:bg-black/40 text-muted-foreground border-border dark:border-white/10'
                     }`}
                   >

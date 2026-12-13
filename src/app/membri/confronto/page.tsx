@@ -310,7 +310,7 @@ function ConfrontoContent() {
               )}
               <SelectContent className="bg-card dark:bg-black border-border dark:border-white/10 text-foreground dark:text-white rounded-xl">
                 {eligibleP2s.map(plyr => (
-                  <SelectItem key={plyr.id} value={plyr.id} className="font-bold text-[10px] uppercase focus:bg-primary/20 dark:focus:bg-brand-green/20 focus:text-primary dark:focus:text-brand-green rounded-xl transition-colors">{displayPlayerName(plyr)}</SelectItem>
+                  <SelectItem key={plyr.id} value={plyr.id} className="font-bold text-[10px] uppercase focus:bg-primary/20 dark:focus:bg-brand-green/20 focus:text-foreground dark:focus:text-white rounded-xl transition-colors">{displayPlayerName(plyr)}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -357,10 +357,10 @@ function ConfrontoContent() {
                     <div className={cn(
                       "text-center font-black transition-all",
                       is1Better 
-                        ? "text-primary dark:text-brand-green text-xl shadow-[inset_0_-2px_0_rgba(37,99,235,0.4)] dark:shadow-theme-bright" 
+                        ? "text-foreground dark:text-white text-xl shadow-[inset_0_-2px_0_rgba(37,99,235,0.4)] dark:shadow-theme-bright" 
                         : "text-muted-foreground dark:text-muted-foreground/20 dark:text-white/20 text-sm"
                     )}>{row.val1}</div>
-                    <div className="text-center text-[9px] font-black text-muted-foreground dark:text-muted-foreground/40 dark:text-white/40 uppercase tracking-widest group-hover:text-primary dark:group-hover:text-brand-green transition-colors">{row.label}</div>
+                    <div className="text-center text-[9px] font-black text-muted-foreground dark:text-muted-foreground/40 dark:text-white/40 uppercase tracking-widest group-hover:text-foreground dark:group-hover:text-white transition-colors">{row.label}</div>
                     <div className={cn(
                       "text-center font-black transition-all",
                       is2Better ? "text-pink-500 text-xl shadow-[inset_0_-2px_0_rgba(236,72,153,0.4)]" : "text-muted-foreground dark:text-muted-foreground/20 dark:text-white/20 text-sm"

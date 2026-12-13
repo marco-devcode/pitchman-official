@@ -17,7 +17,7 @@ export default function PrivacyPage() {
     >
       {/* 1. Titolare del Trattamento */}
       <section className="space-y-3 p-5 rounded-2xl bg-card/60 dark:bg-card/20 border border-border dark:border-brand-green/20">
-        <div className="flex items-center gap-2.5 text-primary dark:text-brand-green">
+        <div className="flex items-center gap-2.5 text-foreground dark:text-white">
           <ShieldCheck className="h-5 w-5" />
           <h2 className="text-lg sm:text-xl font-black uppercase tracking-tight text-foreground dark:text-white">
             1. Titolare del Trattamento
@@ -31,7 +31,7 @@ export default function PrivacyPage() {
           <span>Email di contatto:</span>
           <a
             href="mailto:losviluppatore@hotmail.com"
-            className="text-primary dark:text-brand-green hover:underline font-bold"
+            className="text-foreground dark:text-white hover:underline font-bold"
           >
             losviluppatore@hotmail.com
           </a>
@@ -40,7 +40,7 @@ export default function PrivacyPage() {
 
       {/* 2. Dati Raccolti */}
       <section className="space-y-4">
-        <div className="flex items-center gap-2.5 text-primary dark:text-brand-green">
+        <div className="flex items-center gap-2.5 text-foreground dark:text-white">
           <Database className="h-5 w-5" />
           <h2 className="text-lg sm:text-xl font-black uppercase tracking-tight text-foreground dark:text-white">
             2. Dati Raccolti
@@ -133,7 +133,7 @@ export default function PrivacyPage() {
 
       {/* 4. Condivisione dei Dati */}
       <section className="space-y-3">
-        <div className="flex items-center gap-2.5 text-primary dark:text-brand-green">
+        <div className="flex items-center gap-2.5 text-foreground dark:text-white">
           <Server className="h-5 w-5" />
           <h2 className="text-lg sm:text-xl font-black uppercase tracking-tight text-foreground dark:text-white">
             4. Condivisione dei Dati
@@ -165,7 +165,7 @@ export default function PrivacyPage() {
 
       {/* 6. I Tuoi Diritti (GDPR) */}
       <section className="space-y-4 p-5 rounded-2xl bg-card/60 dark:bg-card/20 border border-border dark:border-brand-green/20">
-        <div className="flex items-center gap-2.5 text-primary dark:text-brand-green">
+        <div className="flex items-center gap-2.5 text-foreground dark:text-white">
           <UserCheck className="h-5 w-5" />
           <h2 className="text-lg sm:text-xl font-black uppercase tracking-tight text-foreground dark:text-white">
             6. I Tuoi Diritti (GDPR)
@@ -186,7 +186,7 @@ export default function PrivacyPage() {
             href="https://www.garanteprivacy.it"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-primary dark:text-brand-green underline font-bold"
+            className="text-foreground dark:text-white underline font-bold"
           >
             www.garanteprivacy.it
           </a>
@@ -196,7 +196,7 @@ export default function PrivacyPage() {
 
       {/* 7. Sicurezza dei Dati */}
       <section className="space-y-3">
-        <div className="flex items-center gap-2.5 text-primary dark:text-brand-green">
+        <div className="flex items-center gap-2.5 text-foreground dark:text-white">
           <Lock className="h-5 w-5" />
           <h2 className="text-lg sm:text-xl font-black uppercase tracking-tight text-foreground dark:text-white">
             7. Sicurezza dei Dati

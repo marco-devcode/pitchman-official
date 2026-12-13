@@ -117,7 +117,7 @@ export function ExerciseCard({ exercise, isOwner, onEdit, onDelete, onView }: Ex
       </div>
       
       <CardHeader className="p-6 pt-2 pb-2">
-        <CardTitle className="text-xl font-black uppercase tracking-tighter text-foreground line-clamp-1 group-hover:text-primary dark:group-hover:text-brand-green transition-colors">
+        <CardTitle className="text-xl font-black uppercase tracking-tighter text-foreground line-clamp-1 group-hover:text-foreground dark:group-hover:text-white transition-colors">
           {exercise.name}
         </CardTitle>
         <div className="flex items-center gap-4 mt-1 text-muted-foreground dark:text-muted-foreground/40">
@@ -161,7 +161,7 @@ export function ExerciseCard({ exercise, isOwner, onEdit, onDelete, onView }: Ex
             )}
           </div>
           
-          <Button variant="ghost" className="h-8 rounded-xl text-[9px] font-black uppercase tracking-widest text-primary dark:text-brand-green hover:bg-primary/5 dark:hover:bg-brand-green/5">
+          <Button variant="ghost" className="h-8 rounded-xl text-[9px] font-black uppercase tracking-widest text-foreground dark:text-white hover:bg-primary/5 dark:hover:bg-brand-green/5">
             Dettagli <ExternalLink className="h-3 w-3 ml-1.5" />
           </Button>
         </div>

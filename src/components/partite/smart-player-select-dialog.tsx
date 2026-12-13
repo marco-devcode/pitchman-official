@@ -96,7 +96,7 @@ export function SmartPlayerSelectDialog({
         <DialogHeader className="p-4 border-b border-border dark:border-white/10">
           <DialogTitle className="text-lg font-black uppercase tracking-tight flex items-center gap-2">
             Seleziona {acronym}
-            <span className="text-[10px] bg-primary/20 dark:bg-brand-green/20 text-primary dark:text-brand-green px-2 py-0.5 rounded-full font-bold">
+            <span className="text-[10px] bg-primary/20 dark:bg-brand-green/20 text-foreground dark:text-white px-2 py-0.5 rounded-full font-bold">
               {targetSlotRole}
             </span>
           </DialogTitle>
@@ -162,7 +162,7 @@ export function SmartPlayerSelectDialog({
                   )}>
                     <User className={cn(
                       "w-5 h-5",
-                      injured ? "text-red-500" : isMatch ? "text-primary dark:text-brand-green" : isSecondary ? "text-amber-500" : "text-muted-foreground"
+                      injured ? "text-red-500" : isMatch ? "text-foreground dark:text-white" : isSecondary ? "text-amber-500" : "text-muted-foreground"
                     )} />
                   </div>
                   <div className="text-left">

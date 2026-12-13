@@ -148,7 +148,7 @@ export function ImportCalendarioScraperDialog({ open, onOpenChange }: ImportCale
               <div className="flex flex-col items-center justify-center p-10 bg-muted/20 dark:bg-brand-green/5 rounded-[28px] border border-dashed border-primary/20 dark:border-brand-green/30 space-y-4 animate-in fade-in zoom-in duration-500">
                 <Loader2 className="h-12 w-12 text-primary dark:text-brand-green animate-spin" />
                 <div className="text-center space-y-1">
-                  <p className="text-[11px] font-black uppercase text-primary dark:text-brand-green animate-pulse tracking-[0.3em]">Scraping in Corso...</p>
+                  <p className="text-[11px] font-black uppercase text-foreground dark:text-white animate-pulse tracking-[0.3em]">Scraping in Corso...</p>
                   <p className="text-[9px] text-muted-foreground uppercase font-bold tracking-widest">Lettura gare e avversari</p>
                 </div>
               </div>
@@ -167,7 +167,7 @@ export function ImportCalendarioScraperDialog({ open, onOpenChange }: ImportCale
           </Button>
           <Button 
             onClick={handleImport} 
-            className="flex-1 bg-primary dark:bg-black border-2 border-primary dark:border-brand-green text-white dark:text-brand-green hover:opacity-90 dark:hover:bg-black/80 rounded-2xl font-black uppercase text-[10px] tracking-widest h-14 shadow-lg dark:shadow-theme-strong hover:scale-[1.02] active:scale-95 transition-all" 
+            className="flex-1 bg-primary dark:bg-black border-2 border-primary dark:border-brand-green text-white hover:opacity-90 dark:hover:bg-black/80 rounded-2xl font-black uppercase text-[10px] tracking-widest h-14 shadow-lg dark:shadow-theme-strong hover:scale-[1.02] active:scale-95 transition-all" 
             disabled={isScraping || !url.trim()}
           >
             {isScraping ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : "Importa Calendario"}

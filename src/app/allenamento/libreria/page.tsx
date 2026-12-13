@@ -128,7 +128,7 @@ export default function ExerciseLibraryPage() {
         <div className="flex flex-wrap items-center gap-2">
           <Button
             onClick={handleAdd}
-            className="h-11 px-5 sm:px-6 rounded-2xl bg-primary dark:bg-black border border-primary dark:border-brand-green text-white dark:text-brand-green font-black uppercase tracking-widest text-[10px] shadow-lg dark:shadow-theme-strong hover:scale-[1.02] active:scale-95 transition-all gap-2"
+            className="h-11 px-5 sm:px-6 rounded-2xl bg-primary dark:bg-black border border-primary dark:border-brand-green text-white font-black uppercase tracking-widest text-[10px] shadow-lg dark:shadow-theme-strong hover:scale-[1.02] active:scale-95 transition-all gap-2"
           >
             <Plus className="h-4 w-4" /> Nuovo Esercizio
           </Button>
@@ -137,7 +137,7 @@ export default function ExerciseLibraryPage() {
               tattici per l'animazione, quindi lo salva con lo stesso store. */}
           <Button
             onClick={() => setIsAiGeneratorOpen(true)}
-            className="h-11 px-4 sm:px-5 rounded-2xl border border-brand-green/40 bg-brand-green/10 text-brand-green font-black uppercase tracking-widest text-[10px] hover:bg-brand-green/20 transition-all hover:scale-[1.02] active:scale-95 gap-2"
+            className="h-11 px-4 sm:px-5 rounded-2xl border border-brand-green/40 bg-brand-green/10 text-foreground dark:text-white font-black uppercase tracking-widest text-[10px] hover:bg-brand-green/20 transition-all hover:scale-[1.02] active:scale-95 gap-2"
           >
             <Sparkles className="h-4 w-4" />
             <span className="hidden sm:inline">Crea con AI</span>
@@ -149,7 +149,7 @@ export default function ExerciseLibraryPage() {
           <Button
             onClick={() => setIsVisionScannerOpen(true)}
             variant="outline"
-            className="h-11 px-4 sm:px-5 rounded-2xl border-border dark:border-brand-green/40 bg-card dark:bg-black/40 text-foreground dark:text-brand-green font-black uppercase tracking-widest text-[10px] hover:bg-brand-green/10 hover:border-brand-green transition-all hover:scale-[1.02] active:scale-95 gap-2"
+            className="h-11 px-4 sm:px-5 rounded-2xl border-border dark:border-brand-green/40 bg-card dark:bg-black/40 text-foreground dark:text-white font-black uppercase tracking-widest text-[10px] hover:bg-brand-green/10 hover:border-brand-green transition-all hover:scale-[1.02] active:scale-95 gap-2"
           >
             <Camera className="h-4 w-4" />
             <span className="hidden sm:inline">Scansiona Lavagna</span>
@@ -193,7 +193,7 @@ export default function ExerciseLibraryPage() {
             {searchTerm || focusFilter ? "Modifica i filtri di ricerca per trovare ciò che desideri." : "La libreria è vuota. Inizia aggiungendo il tuo primo esercizio tecnico."}
           </p>
           {!searchTerm && !focusFilter && (
-            <Button onClick={handleAdd} variant="link" className="text-primary dark:text-brand-green font-black uppercase text-[10px] tracking-widest mt-6 hover:no-underline hover:scale-105 transition-all">
+            <Button onClick={handleAdd} variant="link" className="text-foreground dark:text-white font-black uppercase text-[10px] tracking-widest mt-6 hover:no-underline hover:scale-105 transition-all">
               Crea Ora <Plus className="h-3 w-3 ml-2" />
             </Button>
           )}

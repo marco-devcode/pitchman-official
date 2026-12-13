@@ -271,7 +271,7 @@ export function PlayerFormDialog({ open, onOpenChange, onSave, player, onAIImpor
                 <Button 
                   type="submit" 
                   disabled={isSaving}
-                  className="flex-1 bg-primary dark:bg-black border-2 border-primary dark:border-brand-green text-white dark:text-brand-green font-black uppercase text-[10px] tracking-widest h-12 shadow-sm dark:shadow-theme-strong hover:scale-[1.02] active:scale-95 transition-all"
+                  className="flex-1 bg-primary dark:bg-black border-2 border-primary dark:border-brand-green text-white font-black uppercase text-[10px] tracking-widest h-12 shadow-sm dark:shadow-theme-strong hover:scale-[1.02] active:scale-95 transition-all"
                 >
                   {isSaving ? (
                     <>
@@ -317,7 +317,7 @@ export function PlayerFormDialog({ open, onOpenChange, onSave, player, onAIImpor
             <Button 
               type="button" 
               onClick={() => handleRolesSave(roles)}
-              className="flex-1 bg-primary dark:bg-black border-2 border-primary dark:border-brand-green text-white dark:text-brand-green font-black uppercase text-[10px] tracking-widest h-11 shadow-sm dark:shadow-theme-strong hover:scale-[1.02] active:scale-95 transition-all"
+              className="flex-1 bg-primary dark:bg-black border-2 border-primary dark:border-brand-green text-white font-black uppercase text-[10px] tracking-widest h-11 shadow-sm dark:shadow-theme-strong hover:scale-[1.02] active:scale-95 transition-all"
             >
               Conferma
             </Button>

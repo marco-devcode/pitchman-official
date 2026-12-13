@@ -191,15 +191,15 @@ export function PlayerLeaderboard() {
             <TableBody>
               {sortedData.map((player) => (
                 <TableRow key={player.playerId} className="h-14 hover:bg-primary/5 dark:hover:bg-brand-green/5 transition-all border-b border-divider dark:border-white/5 last:border-none group">
-                  <TableCell className="font-black whitespace-nowrap text-sm px-6 uppercase tracking-tight text-foreground dark:text-white group-hover:text-primary dark:group-hover:text-brand-green transition-colors">
+                  <TableCell className="font-black whitespace-nowrap text-sm px-6 uppercase tracking-tight text-foreground dark:text-white transition-colors">
                     {displayPlayerName(player as any)}
                   </TableCell>
                   <TableCell className="text-center text-xs font-bold px-2 text-muted-foreground dark:text-white/80">{player.stats.appearances}</TableCell>
                   <TableCell className="text-center text-xs font-bold px-2 text-muted-foreground dark:text-white/70">{player.usage?.bench ?? 0}</TableCell>
-                  <TableCell className="text-center text-xs font-bold px-2 text-primary dark:text-brand-green">{player.usage?.subAppearances ?? 0}</TableCell>
+                  <TableCell className="text-center text-xs font-bold px-2 text-foreground dark:text-white">{player.usage?.subAppearances ?? 0}</TableCell>
                   <TableCell className="text-center text-xs font-bold px-2 text-muted-foreground dark:text-white/50">{player.usage?.notConvoked ?? 0}</TableCell>
-                  <TableCell className="text-center font-black text-sm text-primary dark:text-brand-green px-2">{player.stats.goals}</TableCell>
-                  <TableCell className="text-center font-bold text-xs text-primary dark:text-brand-green px-2">{player.stats.assists}</TableCell>
+                  <TableCell className="text-center font-black text-sm text-foreground dark:text-white px-2">{player.stats.goals}</TableCell>
+                  <TableCell className="text-center font-bold text-xs text-foreground dark:text-white px-2">{player.stats.assists}</TableCell>
                   <TableCell className="text-center px-2">
                     <span className="text-[10px] font-black bg-muted dark:bg-black text-foreground dark:text-white px-2 py-0.5 rounded border border-divider dark:border-brand-green/20 min-w-[28px] inline-block shadow-sm">
                         {player.stats.yellowCards}
@@ -219,7 +219,7 @@ export function PlayerLeaderboard() {
       <CardFooter className="bg-muted/30 dark:bg-black/20 p-4 border-t border-divider dark:border-white/5 transition-colors">
         <div className="flex flex-wrap gap-x-5 gap-y-2">
           <div className="flex items-center gap-1.5">
-            <span className="text-[10px] font-black text-primary dark:text-brand-green uppercase">P:</span>
+            <span className="text-[10px] font-black text-foreground dark:text-white uppercase">P:</span>
             <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground dark:text-muted-foreground/60">Presenze</span>
           </div>
           <div className="flex items-center gap-1.5">
@@ -227,7 +227,7 @@ export function PlayerLeaderboard() {
             <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground dark:text-muted-foreground/60">Panchina</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="text-[10px] font-black text-primary dark:text-brand-green uppercase">Sub</span>
+            <span className="text-[10px] font-black text-foreground dark:text-white uppercase">Sub</span>
             <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground dark:text-muted-foreground/60">Subentrato</span>
           </div>
           <div className="flex items-center gap-1.5">

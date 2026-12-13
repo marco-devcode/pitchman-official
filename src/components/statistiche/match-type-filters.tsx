@@ -44,7 +44,7 @@ export function MatchTypeFilters({ context, loadingContext, filter, onFilterChan
             onClick={() => onFilterChange(type)}
             className={`flex items-center justify-center gap-1 text-[9px] sm:text-[10px] font-black uppercase rounded-lg transition-all whitespace-nowrap px-1 ${
               active
-                ? 'bg-primary text-white dark:bg-brand-green/20 dark:text-brand-green border border-primary/60 dark:border-brand-green/70 shadow-sm dark:shadow-theme'
+                ? 'bg-primary/15 dark:bg-brand-green/20 text-foreground dark:text-white border border-primary dark:border-brand-green shadow-sm dark:shadow-theme'
                 : 'text-muted-foreground hover:text-foreground hover:bg-primary/5 dark:hover:bg-white/5 border border-transparent'
             }`}
           >

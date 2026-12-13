@@ -227,7 +227,7 @@ export function LiveMatchEventWorkflow({
               if (playersInRole.length === 0) return null;
               return (
                 <div key={role} className="space-y-2">
-                  <h4 className="text-[10px] font-black uppercase text-brand-green tracking-widest pl-1">{role}</h4>
+                  <h4 className="text-[10px] font-black uppercase text-foreground dark:text-white tracking-widest pl-1">{role}</h4>
                   <div className="grid grid-cols-1 gap-2">
                     {playersInRole.map(player => {
                       const isSelected = isAssist ? selectedAssistId === player.id : (isSubIn ? selectedPlayerId === player.id : selectedSubOutId === player.id);

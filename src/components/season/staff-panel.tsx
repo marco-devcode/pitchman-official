@@ -248,7 +248,7 @@ export function StaffPanel({ seasonId }: { seasonId: string }) {
                 <p className="truncate text-xs text-muted-foreground">{m.uid}</p>
               </div>
               {m.role === "owner" ? (
-                <Badge className="gap-1 bg-brand-green/15 text-brand-green">
+                <Badge className="gap-1 bg-brand-green/15 text-foreground dark:text-white">
                   <Crown className="h-3 w-3" /> Owner
                 </Badge>
               ) : (
@@ -317,7 +317,7 @@ export function StaffPanel({ seasonId }: { seasonId: string }) {
                   {i.expired ? (
                     <Badge variant="outline" className="text-[10px]">scaduto</Badge>
                   ) : i.remainingUses > 0 ? (
-                    <Badge className="bg-brand-green/15 text-[10px] text-brand-green">
+                    <Badge className="bg-brand-green/15 text-[10px] text-foreground dark:text-white">
                       {i.remainingUses} {i.remainingUses === 1 ? "posto" : "posti"}
                     </Badge>
                   ) : (

@@ -596,7 +596,7 @@ export function PollsDialog({ open, onOpenChange, initialView = 'list', onPollsC
                           className={cn(
                             'rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider shrink-0 border',
                             poll.status === 'open'
-                              ? 'bg-primary/10 dark:bg-brand-green/15 text-primary dark:text-brand-green border-primary/25 dark:border-brand-green/30'
+                              ? 'bg-primary/10 dark:bg-brand-green/15 text-foreground dark:text-white border-primary/25 dark:border-brand-green/30'
                               : 'bg-muted text-muted-foreground border-border',
                           )}
                         >
@@ -607,7 +607,7 @@ export function PollsDialog({ open, onOpenChange, initialView = 'list', onPollsC
                       <div className="space-y-1">
                         <div className="flex items-center justify-between text-[11px] font-bold">
                           <span className="text-muted-foreground">Compilazioni</span>
-                          <span className="text-primary dark:text-brand-green">
+                          <span className="text-foreground dark:text-white">
                             {done}/{total} ({pct}%)
                           </span>
                         </div>
@@ -719,7 +719,7 @@ export function PollsDialog({ open, onOpenChange, initialView = 'list', onPollsC
                   variant="outline"
                   size="sm"
                   onClick={() => setQuestions((prev) => [...prev, createEmptyDraftQuestion()])}
-                  className="h-8 rounded-xl text-xs font-bold border-primary/30 dark:border-brand-green/30 text-primary dark:text-brand-green"
+                  className="h-8 rounded-xl text-xs font-bold border-primary/30 dark:border-brand-green/30 text-foreground dark:text-white"
                 >
                   <Plus className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
                   Aggiungi domanda
@@ -735,7 +735,7 @@ export function PollsDialog({ open, onOpenChange, initialView = 'list', onPollsC
                     className="rounded-2xl border border-border dark:border-brand-green/20 bg-background dark:bg-black/60 p-4 space-y-3"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-black uppercase tracking-widest text-primary dark:text-brand-green">
+                      <span className="text-[11px] font-black uppercase tracking-widest text-foreground dark:text-white">
                         Domanda {qIdx + 1}
                       </span>
                       <div className="flex items-center gap-3">
@@ -845,7 +845,7 @@ export function PollsDialog({ open, onOpenChange, initialView = 'list', onPollsC
                             onClick={() =>
                               updateQuestion(q.id, { options: [...q.options, ''] })
                             }
-                            className="h-8 text-xs font-bold text-primary dark:text-brand-green px-2"
+                            className="h-8 text-xs font-bold text-foreground dark:text-white px-2"
                           >
                             <Plus className="h-3.5 w-3.5 mr-1" aria-hidden="true" />
                             Aggiungi opzione
@@ -915,7 +915,7 @@ export function PollsDialog({ open, onOpenChange, initialView = 'list', onPollsC
                   className={cn(
                     'rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider border',
                     selectedPoll.status === 'open'
-                      ? 'bg-primary/10 dark:bg-brand-green/15 text-primary dark:text-brand-green border-primary/25 dark:border-brand-green/30'
+                      ? 'bg-primary/10 dark:bg-brand-green/15 text-foreground dark:text-white border-primary/25 dark:border-brand-green/30'
                       : 'bg-muted text-muted-foreground border-border',
                   )}
                 >
@@ -1008,7 +1008,7 @@ export function PollsDialog({ open, onOpenChange, initialView = 'list', onPollsC
                 <div className="rounded-2xl border border-primary/30 dark:border-brand-green/30 bg-primary/5 dark:bg-brand-green/5 p-4 space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="space-y-0.5">
-                      <h3 className="text-xs font-black uppercase tracking-wider text-primary dark:text-brand-green flex items-center gap-1.5">
+                      <h3 className="text-xs font-black uppercase tracking-wider text-foreground dark:text-white flex items-center gap-1.5">
                         <Users className="h-4 w-4" aria-hidden="true" />
                         Link Gruppo WhatsApp
                       </h3>
@@ -1114,7 +1114,7 @@ export function PollsDialog({ open, onOpenChange, initialView = 'list', onPollsC
                               onClick={() =>
                                 void copyLink(key, personalUrl, `Link personale per ${entry.playerName} copiato.`)
                               }
-                              className="h-8 rounded-lg px-2.5 text-xs font-bold text-primary dark:text-brand-green"
+                              className="h-8 rounded-lg px-2.5 text-xs font-bold text-foreground dark:text-white"
                             >
                               {copiedKey === key ? (
                                 <>
@@ -1214,7 +1214,7 @@ function PollQuestionResultsCard({
                 key={`${question.id}-txt-${i}`}
                 className="rounded-xl bg-muted/40 dark:bg-white/5 px-3 py-2 text-xs space-y-0.5"
               >
-                <span className="font-black uppercase tracking-wide text-[10px] text-primary dark:text-brand-green block">
+                <span className="font-black uppercase tracking-wide text-[10px] text-foreground dark:text-white block">
                   {poll.anonymous ? 'Risposta anonima' : item.playerName || 'Giocatore'}
                 </span>
                 <p className="text-foreground leading-relaxed">{item.answer?.textValue}</p>
@@ -1245,7 +1245,7 @@ function PollQuestionResultsCard({
           <h3 className="text-sm font-black tracking-tight">
             {index + 1}. {question.text}
           </h3>
-          <span className="rounded-xl bg-primary/10 dark:bg-brand-green/15 px-2.5 py-1 text-xs font-black text-primary dark:text-brand-green shrink-0">
+          <span className="rounded-xl bg-primary/10 dark:bg-brand-green/15 px-2.5 py-1 text-xs font-black text-foreground dark:text-white shrink-0">
             Media: {avg} / {max}
           </span>
         </div>
@@ -1303,7 +1303,7 @@ function PollQuestionResultsCard({
             <div key={opt} className="space-y-1">
               <div className="flex items-center justify-between text-xs font-bold">
                 <span>{opt}</span>
-                <span className="text-primary dark:text-brand-green">
+                <span className="text-foreground dark:text-white">
                   {count} ({pct}%)
                 </span>
               </div>

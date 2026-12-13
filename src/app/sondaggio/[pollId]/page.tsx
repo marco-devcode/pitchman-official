@@ -256,7 +256,7 @@ function PublicPollContent() {
           <div className="mx-auto w-16 h-16 rounded-full bg-primary/10 dark:bg-brand-green/15 flex items-center justify-center">
             <CheckCircle2 className="h-9 w-9 text-primary dark:text-brand-green" aria-hidden="true" />
           </div>
-          <p className="text-[11px] font-black uppercase tracking-widest text-primary dark:text-brand-green">
+          <p className="text-[11px] font-black uppercase tracking-widest text-foreground dark:text-white">
             {poll.seasonName}
           </p>
           <h1 className="text-2xl font-black uppercase tracking-tight">Risposta registrata!</h1>
@@ -317,14 +317,14 @@ function PublicPollContent() {
       {/* Header del sondaggio */}
       <header className="rounded-3xl bg-card dark:bg-black/70 border border-border dark:border-brand-green/25 p-5 sm:p-6 space-y-3 shadow-sm dark:shadow-theme-soft">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-[11px] font-black uppercase tracking-widest text-primary dark:text-brand-green">
+          <span className="text-[11px] font-black uppercase tracking-widest text-foreground dark:text-white">
             {poll.seasonName} • Spogliatoio
           </span>
           <span
             className={cn(
               'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide border',
               poll.anonymous
-                ? 'bg-primary/10 dark:bg-brand-green/10 text-primary dark:text-brand-green border-primary/25 dark:border-brand-green/25'
+                ? 'bg-primary/10 dark:bg-brand-green/10 text-foreground dark:text-white border-primary/25 dark:border-brand-green/25'
                 : 'bg-muted text-foreground border-border',
             )}
           >
@@ -354,7 +354,7 @@ function PublicPollContent() {
         </p>
 
         {poll.mode === 'personal' && (
-          <div className="flex items-center gap-2 rounded-2xl bg-primary/10 dark:bg-brand-green/10 border border-primary/20 dark:border-brand-green/20 px-4 py-2.5 text-sm font-bold text-primary dark:text-brand-green">
+          <div className="flex items-center gap-2 rounded-2xl bg-primary/10 dark:bg-brand-green/10 border border-primary/20 dark:border-brand-green/20 px-4 py-2.5 text-sm font-bold text-foreground dark:text-white">
             <UserCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Giocatore: {poll.player.playerName}</span>
           </div>

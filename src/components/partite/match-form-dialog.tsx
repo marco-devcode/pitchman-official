@@ -150,7 +150,7 @@ export function MatchFormDialog({ open, onOpenChange, onSave, match }: MatchForm
               name="opponent"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-[10px] font-black uppercase tracking-widest text-primary dark:text-brand-green">Avversario</FormLabel>
+                  <FormLabel className="text-[10px] font-black uppercase tracking-widest text-foreground dark:text-white">Avversario</FormLabel>
                   <FormControl>
                     <Input placeholder="Es: Real Isola" {...field} className="h-11 rounded-xl font-bold uppercase text-xs bg-background dark:bg-black border border-primary/50 dark:border-brand-green/50 focus-visible:ring-1 focus-visible:ring-primary dark:focus-visible:ring-brand-green text-foreground dark:text-white" />
                   </FormControl>
@@ -165,7 +165,7 @@ export function MatchFormDialog({ open, onOpenChange, onSave, match }: MatchForm
                 name="type"
                 render={({ field }) => (
                     <FormItem>
-                    <FormLabel className="text-[10px] font-black uppercase tracking-widest text-primary dark:text-brand-green">Tipo Gara</FormLabel>
+                    <FormLabel className="text-[10px] font-black uppercase tracking-widest text-foreground dark:text-white">Tipo Gara</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                             <SelectTrigger className="h-11 rounded-xl text-xs font-bold uppercase bg-background dark:bg-black border border-primary/50 dark:border-brand-green/50 focus:ring-1 focus:ring-primary dark:focus:ring-brand-green text-foreground dark:text-white">
@@ -189,7 +189,7 @@ export function MatchFormDialog({ open, onOpenChange, onSave, match }: MatchForm
                 name="duration"
                 render={({ field }) => (
                     <FormItem>
-                    <FormLabel className="text-[10px] font-black uppercase tracking-widest text-primary dark:text-brand-green">Durata (Min)</FormLabel>
+                    <FormLabel className="text-[10px] font-black uppercase tracking-widest text-foreground dark:text-white">Durata (Min)</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value.toString()}>
                         <FormControl>
                             <SelectTrigger className="h-11 rounded-xl text-xs font-bold uppercase bg-background dark:bg-black border border-primary/50 dark:border-brand-green/50 focus:ring-1 focus:ring-primary dark:focus:ring-brand-green text-foreground dark:text-white">
@@ -212,7 +212,7 @@ export function MatchFormDialog({ open, onOpenChange, onSave, match }: MatchForm
               name="date"
               render={({ field }) => (
                   <FormItem>
-                  <FormLabel className="text-[10px] font-black uppercase tracking-widest text-primary dark:text-brand-green">Data della Gara</FormLabel>
+                  <FormLabel className="text-[10px] font-black uppercase tracking-widest text-foreground dark:text-white">Data della Gara</FormLabel>
                   <FormControl>
                       <Input
                       type="date"
@@ -234,7 +234,7 @@ export function MatchFormDialog({ open, onOpenChange, onSave, match }: MatchForm
                     render={({ field }) => (
                         <FormItem className="flex flex-row items-center justify-between rounded-xl border border-primary/30 dark:border-brand-green/30 p-3 bg-muted/40 dark:bg-black/40">
                         <div className="space-y-0.5">
-                            <FormLabel className="text-[10px] font-black uppercase tracking-widest text-primary dark:text-brand-green">In Casa</FormLabel>
+                            <FormLabel className="text-[10px] font-black uppercase tracking-widest text-foreground dark:text-white">In Casa</FormLabel>
                         </div>
                         <FormControl>
                             <Switch

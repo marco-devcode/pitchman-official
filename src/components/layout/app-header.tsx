@@ -83,7 +83,7 @@ export function AppHeader() {
                 className={cn(
                   "px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all border",
                   isActive 
-                    ? "bg-primary/5 dark:bg-black text-primary dark:text-brand-green border-primary/50 dark:border-brand-green shadow-sm dark:shadow-theme-strong" 
+                    ? "bg-primary/5 dark:bg-black text-foreground dark:text-white border-primary/60 dark:border-brand-green shadow-sm dark:shadow-theme-strong" 
                     : "text-muted-foreground dark:text-white/40 border-transparent hover:text-foreground dark:hover:text-white hover:bg-muted dark:hover:bg-white/5"
                 )}
               >
@@ -109,7 +109,7 @@ export function AppHeader() {
             </span>
             <span className={cn(
               "text-[8px] font-bold uppercase tracking-tighter mt-1",
-              isOnline ? "text-primary dark:text-brand-green" : "text-amber-500",
+              isOnline ? "text-foreground dark:text-white" : "text-amber-500",
             )}>
               {isOnline ? "Online" : "Offline"}
             </span>

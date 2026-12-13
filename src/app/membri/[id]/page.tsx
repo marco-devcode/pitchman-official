@@ -50,7 +50,7 @@ const roleLabel: Record<string, string> = {
 const roleBg: Record<string, string> = {
   Portiere: "bg-amber-100 dark:bg-amber-500/10 text-amber-700 dark:text-amber-500 border-amber-200 dark:border-amber-500/30 shadow-sm dark:shadow-[0_0_10px_rgba(245,158,11,0.1)]",
   Difensore: "bg-slate-100 dark:bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-500/30",
-  Centrocampista: "bg-blue-100 dark:bg-brand-green/10 text-blue-700 dark:text-brand-green border-blue-200 dark:border-brand-green/30 shadow-sm dark:shadow-theme",
+  Centrocampista: "bg-blue-100 dark:bg-brand-green/10 text-blue-700 dark:text-white border-blue-200 dark:border-brand-green/30 shadow-sm dark:shadow-theme",
   Attaccante: "bg-red-100 dark:bg-red-500/10 text-red-700 dark:text-red-500 border-red-200 dark:border-red-500/30 shadow-sm dark:shadow-[0_0_10px_rgba(239,68,68,0.1)]",
 };
 
@@ -97,7 +97,7 @@ function TrainingHeatmap({ records }: { records: TrainingRecord[] }) {
             style={{ width: `${percentuale}%` }}
           />
         </div>
-        <span className="text-xs font-black text-primary dark:text-brand-green min-w-[3rem] text-right">{percentuale}%</span>
+        <span className="text-xs font-black text-foreground dark:text-white min-w-[3rem] text-right">{percentuale}%</span>
       </div>
       <p className="text-[9px] text-muted-foreground dark:text-white/30 font-black uppercase tracking-widest mt-1">
         {presenti} presenze su {totale} allenamenti svolti

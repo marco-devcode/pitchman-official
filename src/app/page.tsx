@@ -183,7 +183,7 @@ export default function HomePage() {
             <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
               <span>Benvenuto, Mister {userName}</span>
               <span className="hidden sm:inline text-muted-foreground dark:text-muted-foreground/30 font-light">|</span>
-              <span className="text-sm sm:text-lg font-bold text-primary dark:text-white uppercase tracking-widest">{activeSeason?.name}</span>
+              <span className="text-sm sm:text-lg font-bold text-foreground dark:text-white uppercase tracking-widest">{activeSeason?.name}</span>
             </div>
           }
           className="mb-2 md:mb-4"
@@ -200,14 +200,14 @@ export default function HomePage() {
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
                 <span className="h-1.5 w-1.5 rounded-full bg-primary dark:bg-brand-green animate-pulse shrink-0" />
-                <span className="text-[10px] font-black uppercase tracking-widest text-primary dark:text-brand-green whitespace-nowrap">
+                <span className="text-[10px] font-black uppercase tracking-widest text-foreground dark:text-white whitespace-nowrap">
                   Prossimo · {roundLabelMap.get(nextMatch.id) ?? ''}
                 </span>
                 <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-md bg-muted dark:bg-white/10 text-muted-foreground truncate">
                   {nextMatch.type}
                 </span>
               </div>
-              <span className="text-[10px] font-black uppercase tracking-wide tabular-nums px-2 py-0.5 rounded-full bg-primary/15 dark:bg-brand-green/15 text-primary dark:text-brand-green shrink-0">
+              <span className="text-[10px] font-black uppercase tracking-wide tabular-nums px-2 py-0.5 rounded-full bg-primary/15 dark:bg-brand-green/15 border border-primary/40 dark:border-brand-green/50 text-foreground dark:text-white shrink-0">
                 {formatNextMatchBadge(nextMatch.date)}
               </span>
             </div>
@@ -228,7 +228,7 @@ export default function HomePage() {
                   <span>Stato: In attesa</span>
                 </div>
               </div>
-              <div className="h-9 w-9 rounded-xl bg-primary dark:bg-brand-green text-white dark:text-black flex items-center justify-center shrink-0 shadow-sm group-hover:translate-x-0.5 transition-transform">
+              <div className="h-9 w-9 rounded-xl bg-primary dark:bg-brand-green text-primary-foreground flex items-center justify-center shrink-0 shadow-sm group-hover:translate-x-0.5 transition-transform">
                 <ArrowRight className="h-4 w-4" />
               </div>
             </div>
@@ -297,8 +297,8 @@ export default function HomePage() {
       {/* 5. Statistiche Principali (The Wall of Fame) */}
       <div className="flex items-center justify-between mt-4 mb-2">
         <h3 className="text-sm font-black uppercase tracking-widest text-foreground dark:text-white">Statistiche Principali</h3>
-        <Button variant="ghost" size="sm" onClick={() => router.push('/statistiche')} className="text-[10px] font-black uppercase text-primary dark:text-brand-green hover:bg-primary/10 dark:hover:bg-brand-green/10">
-          Vedi Statistiche <ArrowRight className="ml-1 h-3 w-3" />
+        <Button variant="ghost" size="sm" onClick={() => router.push('/statistiche')} className="text-[10px] font-black uppercase text-foreground dark:text-white hover:bg-muted dark:hover:bg-white/10">
+          Vedi Statistiche <ArrowRight className="ml-1 h-3 w-3 text-primary dark:text-brand-green" />
         </Button>
       </div>
 

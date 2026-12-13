@@ -91,7 +91,7 @@ export function LegalPageLayout({
       {/* Main Content */}
       <main className="max-w-4xl mx-auto px-4 sm:px-8 py-8 sm:py-12">
         <div className="mb-8 border-b border-border dark:border-brand-green/20 pb-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 dark:bg-brand-green/10 text-primary dark:text-brand-green border border-primary/20 dark:border-brand-green/30 text-[11px] font-bold uppercase tracking-wider mb-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 dark:bg-brand-green/10 text-foreground dark:text-white border border-primary/20 dark:border-brand-green/30 text-[11px] font-bold uppercase tracking-wider mb-3">
             Informativa Legale Ufficiale
           </div>
           <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-foreground dark:text-white mb-2">
@@ -110,19 +110,19 @@ export function LegalPageLayout({
         <footer className="mt-16 pt-8 border-t border-border dark:border-brand-green/20 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground dark:text-white/50">
           <p>© {new Date().getFullYear()} PitchMan. Tutti i diritti riservati.</p>
           <div className="flex flex-wrap items-center justify-center gap-4 font-bold">
-            <Link href="/landing" className="hover:underline hover:text-primary dark:hover:text-brand-green transition-colors">
+            <Link href="/landing" className="hover:underline hover:text-foreground dark:hover:text-white transition-colors">
               Scopri PitchMan
             </Link>
             <span>&bull;</span>
-            <Link href="/privacy" className="hover:underline hover:text-primary dark:hover:text-brand-green transition-colors">
+            <Link href="/privacy" className="hover:underline hover:text-foreground dark:hover:text-white transition-colors">
               Privacy Policy
             </Link>
             <span>&bull;</span>
-            <Link href="/termini" className="hover:underline hover:text-primary dark:hover:text-brand-green transition-colors">
+            <Link href="/termini" className="hover:underline hover:text-foreground dark:hover:text-white transition-colors">
               Termini di Servizio
             </Link>
             <span>&bull;</span>
-            <Link href={isAuthenticated ? "/" : "/login"} className="hover:underline hover:text-primary dark:hover:text-brand-green transition-colors">
+            <Link href={isAuthenticated ? "/" : "/login"} className="hover:underline hover:text-foreground dark:hover:text-white transition-colors">
               {isAuthenticated ? "Dashboard" : "Accedi"}
             </Link>
           </div>

@@ -124,7 +124,7 @@ function MatchDetailContent() {
         ? { label: 'Sconfitta', className: 'bg-[hsl(var(--loss)/0.14)] dark:bg-[hsl(var(--loss)/0.16)] text-[hsl(var(--loss-deep))] dark:text-[hsl(var(--loss))]' }
         : match.status === 'canceled'
           ? { label: 'Annullata', className: 'bg-rose-500/10 text-rose-500 border border-rose-500/30' }
-          : { label: 'Programmata', className: 'bg-primary/15 dark:bg-brand-green/15 text-primary dark:text-brand-green' };
+          : { label: 'Programmata', className: 'bg-primary/10 dark:bg-brand-green/15 border border-primary/40 dark:border-brand-green/50 text-foreground dark:text-white' };
 
   return (
     <div className="max-w-4xl mx-auto space-y-4 pb-20">
@@ -153,7 +153,7 @@ function MatchDetailContent() {
         <Card className="bg-card dark:bg-black/80 border border-border dark:border-brand-green/30 shadow-sm dark:shadow-theme overflow-hidden rounded-2xl text-foreground">
           <CardContent className="p-4 sm:p-5 space-y-4">
             <div className="flex items-center justify-between gap-2 pb-3 border-b border-border/70 dark:border-white/10">
-              <span className="text-[10px] font-black uppercase tracking-widest text-primary dark:text-brand-green truncate">
+              <span className="text-[10px] font-black uppercase tracking-widest text-foreground dark:text-white truncate">
                 {match.type}{roundLabel ? ` · ${roundLabel}` : ''}
               </span>
               <span className={cn("px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wide shrink-0", statusPill.className)}>
@@ -166,7 +166,7 @@ function MatchDetailContent() {
                 <p
                   className={cn(
                     "text-[10px] sm:text-xs font-black uppercase tracking-wider truncate",
-                    match.isHome ? "text-primary dark:text-brand-green" : "text-muted-foreground"
+                    match.isHome ? "text-foreground dark:text-white" : "text-muted-foreground"
                   )}
                 >
                   {match.isHome ? (teamName || "PITCHMAN") : match.opponent.toUpperCase()}
@@ -184,7 +184,7 @@ function MatchDetailContent() {
                 <p
                   className={cn(
                     "text-[10px] sm:text-xs font-black uppercase tracking-wider truncate",
-                    !match.isHome ? "text-primary dark:text-brand-green" : "text-muted-foreground"
+                    !match.isHome ? "text-foreground dark:text-white" : "text-muted-foreground"
                   )}
                 >
                   {!match.isHome ? (teamName || "PITCHMAN") : match.opponent.toUpperCase()}
@@ -227,14 +227,14 @@ function MatchDetailContent() {
 
       <Tabs defaultValue={searchParams.get('tab') || "eventi"} className="w-full">
         <TabsList className="grid w-full grid-cols-3 mb-4 h-12 bg-muted/50 dark:bg-black/40 border border-border dark:border-brand-green/20 p-1 rounded-xl">
-          <TabsTrigger value="eventi" className="flex items-center gap-1.5 text-[9px] font-black uppercase rounded-lg data-[state=active]:bg-muted dark:data-[state=active]:bg-black data-[state=active]:text-foreground dark:data-[state=active]:text-brand-green data-[state=active]:border data-[state=active]:border-primary dark:data-[state=active]:border-brand-green data-[state=active]:shadow-sm dark:data-[state=active]:shadow-theme text-muted-foreground transition-all">
-            <Zap className="h-3.5 w-3.5" /> Cronaca
+          <TabsTrigger value="eventi" className="flex items-center gap-1.5 text-[9px] font-black uppercase rounded-lg data-[state=active]:bg-muted dark:data-[state=active]:bg-black data-[state=active]:text-foreground dark:data-[state=active]:text-white data-[state=active]:border data-[state=active]:border-primary dark:data-[state=active]:border-brand-green data-[state=active]:shadow-sm dark:data-[state=active]:shadow-theme text-muted-foreground transition-all">
+            <Zap className="h-3.5 w-3.5 text-primary dark:text-brand-green" /> Cronaca
           </TabsTrigger>
-          <TabsTrigger value="formazione" className="flex items-center gap-1.5 text-[9px] font-black uppercase rounded-lg data-[state=active]:bg-muted dark:data-[state=active]:bg-black data-[state=active]:text-foreground dark:data-[state=active]:text-brand-green data-[state=active]:border data-[state=active]:border-primary dark:data-[state=active]:border-brand-green data-[state=active]:shadow-sm dark:data-[state=active]:shadow-theme text-muted-foreground transition-all">
-            <Users className="h-3.5 w-3.5" /> Formazione
+          <TabsTrigger value="formazione" className="flex items-center gap-1.5 text-[9px] font-black uppercase rounded-lg data-[state=active]:bg-muted dark:data-[state=active]:bg-black data-[state=active]:text-foreground dark:data-[state=active]:text-white data-[state=active]:border data-[state=active]:border-primary dark:data-[state=active]:border-brand-green data-[state=active]:shadow-sm dark:data-[state=active]:shadow-theme text-muted-foreground transition-all">
+            <Users className="h-3.5 w-3.5 text-primary dark:text-brand-green" /> Formazione
           </TabsTrigger>
-          <TabsTrigger value="note" className="flex items-center gap-1.5 text-[9px] font-black uppercase rounded-lg data-[state=active]:bg-muted dark:data-[state=active]:bg-black data-[state=active]:text-foreground dark:data-[state=active]:text-brand-green data-[state=active]:border data-[state=active]:border-primary dark:data-[state=active]:border-brand-green data-[state=active]:shadow-sm dark:data-[state=active]:shadow-theme text-muted-foreground transition-all">
-            <FileText className="h-3.5 w-3.5" /> Note
+          <TabsTrigger value="note" className="flex items-center gap-1.5 text-[9px] font-black uppercase rounded-lg data-[state=active]:bg-muted dark:data-[state=active]:bg-black data-[state=active]:text-foreground dark:data-[state=active]:text-white data-[state=active]:border data-[state=active]:border-primary dark:data-[state=active]:border-brand-green data-[state=active]:shadow-sm dark:data-[state=active]:shadow-theme text-muted-foreground transition-all">
+            <FileText className="h-3.5 w-3.5 text-primary dark:text-brand-green" /> Note
           </TabsTrigger>
         </TabsList>
 

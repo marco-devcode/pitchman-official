@@ -63,7 +63,7 @@ export default function TestDetailPage() {
     return (
       <div className="flex flex-col items-center py-16 text-center">
         <p className="text-sm font-black uppercase text-muted-foreground dark:text-muted-foreground/60">Test non trovato</p>
-        <Link href="/allenamento/test" className="mt-4 text-xs font-bold uppercase text-foreground hover:text-primary">
+        <Link href="/allenamento/test" className="mt-4 text-xs font-bold uppercase text-foreground hover:text-foreground">
           ← Torna ai test
         </Link>
       </div>
@@ -239,7 +239,7 @@ function TestDetail({
               size="sm"
               disabled={creating}
               onClick={handleAddNewSet}
-              className="h-8 px-3 rounded-full bg-primary/10 dark:bg-brand-green/10 text-primary dark:text-brand-green hover:bg-primary/20 dark:hover:bg-brand-green/20 font-black uppercase text-[9px] gap-1"
+              className="h-8 px-3 rounded-full bg-primary/10 dark:bg-brand-green/10 text-foreground dark:text-white hover:bg-primary/20 dark:hover:bg-brand-green/20 font-black uppercase text-[9px] gap-1"
               title="Aggiungi un nuovo tentativo per tutti i giocatori"
             >
               {creating ? (
@@ -260,7 +260,7 @@ function TestDetail({
                   <TabsTrigger
                     key={num}
                     value={String(num)}
-                    className="flex-1 text-[10px] font-black uppercase rounded-xl data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-brand-green/20 dark:data-[state=active]:text-brand-green data-[state=active]:shadow-sm dark:data-[state=active]:shadow-theme text-muted-foreground transition-all"
+                    className="flex-1 text-[10px] font-black uppercase rounded-xl data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-brand-green/20 dark:data-[state=active]:text-white data-[state=active]:shadow-sm dark:data-[state=active]:shadow-theme text-muted-foreground transition-all"
                   >
                     SET {num}
                   </TabsTrigger>

@@ -266,7 +266,7 @@ export function PhysicalTestDialog({ open, onOpenChange, onCreated, players, tes
                           className={cn(
                             'px-2.5 py-1 rounded-full text-[9px] font-black uppercase border transition-all',
                             active
-                              ? 'bg-primary text-white border-primary dark:bg-brand-green/20 dark:text-brand-green dark:border-brand-green'
+                              ? 'bg-primary text-white border-primary dark:bg-brand-green/20 dark:text-white dark:border-brand-green'
                               : 'border-border dark:border-brand-green/20 text-muted-foreground hover:border-primary dark:hover:border-brand-green'
                           )}
                         >
@@ -369,7 +369,7 @@ export function PhysicalTestDialog({ open, onOpenChange, onCreated, players, tes
               <Button
                 type="button"
                 disabled={saving || !canAdvance}
-                className="flex-1 bg-primary dark:bg-black border-2 border-primary dark:border-brand-green text-white dark:text-brand-green font-black uppercase text-[10px] tracking-widest h-12 shadow-sm dark:shadow-theme-strong hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-40 disabled:hover:scale-100"
+                className="flex-1 bg-primary dark:bg-black border-2 border-primary dark:border-brand-green text-white font-black uppercase text-[10px] tracking-widest h-12 shadow-sm dark:shadow-theme-strong hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-40 disabled:hover:scale-100"
                 onClick={() => setStep(2)}
               >
                 Avanti
@@ -389,7 +389,7 @@ export function PhysicalTestDialog({ open, onOpenChange, onCreated, players, tes
               <Button
                 type="button"
                 disabled={saving}
-                className="flex-1 bg-primary dark:bg-black border-2 border-primary dark:border-brand-green text-white dark:text-brand-green font-black uppercase text-[10px] tracking-widest h-12 shadow-sm dark:shadow-theme-strong hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-40 disabled:hover:scale-100"
+                className="flex-1 bg-primary dark:bg-black border-2 border-primary dark:border-brand-green text-white font-black uppercase text-[10px] tracking-widest h-12 shadow-sm dark:shadow-theme-strong hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-40 disabled:hover:scale-100"
                 onClick={handleSave}
               >
                 {saving ? (

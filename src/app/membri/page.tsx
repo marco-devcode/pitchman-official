@@ -417,7 +417,7 @@ export default function RosaPage() {
                   <Button
                     type="button"
                     onClick={() => handleOpenForm(null)}
-                    className="h-9 rounded-xl bg-primary dark:bg-brand-green text-white dark:text-black font-black uppercase text-[11px] tracking-wider flex items-center justify-center gap-1.5 hover:opacity-90 transition-all active:scale-95 shadow-sm dark:shadow-theme"
+                    className="h-9 rounded-xl bg-primary dark:bg-brand-green text-primary-foreground font-black uppercase text-[11px] tracking-wider flex items-center justify-center gap-1.5 hover:opacity-90 transition-all active:scale-95 shadow-sm dark:shadow-theme"
                   >
                     <Plus className="h-4 w-4" />
                     <span>Aggiungi</span>
@@ -437,7 +437,7 @@ export default function RosaPage() {
                   <Button
                     type="button"
                     onClick={() => setIsEditMode(false)}
-                    className="h-9 rounded-xl bg-primary dark:bg-brand-green text-white dark:text-black font-black uppercase text-[11px] tracking-wider flex items-center justify-center gap-1.5 hover:opacity-90 transition-all active:scale-95"
+                    className="h-9 rounded-xl bg-primary dark:bg-brand-green text-primary-foreground font-black uppercase text-[11px] tracking-wider flex items-center justify-center gap-1.5 hover:opacity-90 transition-all active:scale-95"
                   >
                     <Save className="h-3.5 w-3.5" />
                     <span>Salva</span>
@@ -599,7 +599,7 @@ export default function RosaPage() {
           <AlertDialogHeader>
             <AlertDialogTitle className="text-foreground dark:text-white font-black uppercase text-lg tracking-tight">Rimuovi Giocatore</AlertDialogTitle>
             <AlertDialogDescription className="text-sm font-medium leading-relaxed text-muted-foreground">
-              Vuoi eliminare definitivamente <strong className="text-foreground dark:text-brand-green">{playerToDelete?.name}</strong> dalla rosa?
+              Vuoi eliminare definitivamente <strong className="text-foreground dark:text-white">{playerToDelete?.name}</strong> dalla rosa?
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="flex-row justify-end gap-3 mt-4">

@@ -149,7 +149,7 @@ export function SquadFormationView() {
         <CardContent className="pt-6 pb-8 px-4 sm:px-6">
           <div className="flex items-center justify-center gap-4 mb-8">
             <div className="px-4 py-2 rounded-2xl bg-primary/10 dark:bg-brand-green/10 border border-primary/20 dark:border-brand-green/20">
-              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-primary dark:text-brand-green">Modulo: {bestLineup.formation}</span>
+              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-foreground dark:text-white">Modulo: {bestLineup.formation}</span>
             </div>
             <div className="px-4 py-2 rounded-2xl bg-muted/50 dark:bg-white/5 border border-border dark:border-white/10">
               <span className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">{bestLineup.apps} {bestLineup.apps === 1 ? 'Partita' : 'Partite'}</span>

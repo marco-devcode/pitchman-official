@@ -540,7 +540,7 @@ export default function ExercisePlayerInner({ data, className, editable = false,
 
           {/* Coordinate della pedina selezionata: senza, spostare di due unità
               è un gioco a indovinare. */}
-          <span className="text-[10px] font-black tabular-nums text-brand-green">
+          <span className="text-[10px] font-black tabular-nums text-foreground dark:text-white">
             {selezionata
               ? `${selezionata.id}: ${selezionata.x.toFixed(0)}, ${selezionata.y.toFixed(0)}`
               : 'Tocca una pedina'}
@@ -798,7 +798,7 @@ export default function ExercisePlayerInner({ data, className, editable = false,
       {/* Descrizione dello step corrente */}
       {currentStep ? (
         <div className="w-full bg-black/50 p-3 rounded-lg mt-3 text-xs border border-brand-green/20">
-          <span className="text-brand-green font-black mr-2">
+          <span className="text-foreground dark:text-white font-black mr-2">
             Step {safeIndex + 1}/{steps.length}:
           </span>
           {currentStep.description}

@@ -74,7 +74,7 @@ export function AdvancedStatsSection() {
                                     </div>
                                 </div>
                                 <div className="text-right shrink-0 ml-2">
-                                    <p className="text-sm font-black tabular-nums text-primary dark:text-brand-green">
+                                    <p className="text-sm font-black tabular-nums text-foreground dark:text-white">
                                         {item.goalsConcededPerMatch.toFixed(2)}
                                     </p>
                                     <p className="text-[9px] font-bold text-muted-foreground uppercase">gol subiti/gara</p>
@@ -104,7 +104,7 @@ export function AdvancedStatsSection() {
                                     </div>
                                 </div>
                                 <div className="text-right shrink-0 ml-2">
-                                    <p className="text-sm font-black tabular-nums text-primary dark:text-brand-green">
+                                    <p className="text-sm font-black tabular-nums text-foreground dark:text-white">
                                         {item.gaPerStarter.toFixed(2)}
                                     </p>
                                     <p className="text-[9px] font-bold text-muted-foreground uppercase">G+A / gara</p>
@@ -128,7 +128,7 @@ export function AdvancedStatsSection() {
                                     </p>
                                 </div>
                                 <div className="text-right shrink-0 ml-2">
-                                    <p className="text-sm font-black tabular-nums text-primary dark:text-brand-green">
+                                    <p className="text-sm font-black tabular-nums text-foreground dark:text-white">
                                         {item.decisiveGoals}
                                     </p>
                                     <p className="text-[9px] font-bold text-muted-foreground uppercase">gol decisivi</p>
@@ -157,7 +157,7 @@ export function AdvancedStatsSection() {
                                     </div>
                                 </div>
                                 <div className="text-right shrink-0 ml-2">
-                                    <p className="text-sm font-black tabular-nums text-primary dark:text-brand-green">
+                                    <p className="text-sm font-black tabular-nums text-foreground dark:text-white">
                                         {Math.round(item.lossRate * 100)}%
                                     </p>
                                     <p className="text-[9px] font-bold text-muted-foreground uppercase">gare perse</p>
@@ -192,7 +192,7 @@ export function AdvancedStatsSection() {
     };
 
     const getRankingIcon = () => {
-        const iconClass = "h-4 w-4 text-primary dark:text-brand-green";
+        const iconClass = "h-4 w-4 text-foreground dark:text-white";
         switch (selectedRanking) {
             case 'defense': return <ShieldCheck className={iconClass} />;
             case 'efficiency': return <Zap className={iconClass} />;
@@ -221,8 +221,8 @@ export function AdvancedStatsSection() {
                 >
                     <CardContent className="p-3.5 space-y-2">
                         <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-primary dark:text-brand-green">
-                                <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+                            <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-foreground dark:text-white">
+                                <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-primary dark:text-brand-green" />
                                 <span>Muro Difensivo</span>
                             </div>
                             <div className="relative z-10" onClick={(e) => e.stopPropagation()}>
@@ -234,13 +234,13 @@ export function AdvancedStatsSection() {
                                     <TabsList className="bg-muted dark:bg-white/5 border border-border dark:border-white/10 h-6 p-0.5 rounded-lg">
                                         <TabsTrigger
                                             value="4"
-                                            className="text-[8px] font-black h-5 px-1.5 rounded data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-brand-green dark:data-[state=active]:text-black uppercase"
+                                            className="text-[8px] font-black h-5 px-1.5 rounded data-[state=active]:bg-primary data-[state=active]:text-primary-foreground dark:data-[state=active]:bg-brand-green dark:data-[state=active]:text-primary-foreground uppercase"
                                         >
                                             Dif a 4
                                         </TabsTrigger>
                                         <TabsTrigger
                                             value="3"
-                                            className="text-[8px] font-black h-5 px-1.5 rounded data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-brand-green dark:data-[state=active]:text-black uppercase"
+                                            className="text-[8px] font-black h-5 px-1.5 rounded data-[state=active]:bg-primary data-[state=active]:text-primary-foreground dark:data-[state=active]:bg-brand-green dark:data-[state=active]:text-primary-foreground uppercase"
                                         >
                                             Dif a 3
                                         </TabsTrigger>
@@ -283,8 +283,8 @@ export function AdvancedStatsSection() {
                 >
                     <CardContent className="p-3.5 space-y-2">
                         <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-primary dark:text-brand-green">
-                                <Zap className="h-3.5 w-3.5 shrink-0" />
+                            <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-foreground dark:text-white">
+                                <Zap className="h-3.5 w-3.5 shrink-0 text-primary dark:text-brand-green" />
                                 <span>Impatto da Titolare</span>
                             </div>
                             <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/40 group-hover:translate-x-0.5 transition-transform" />
@@ -324,8 +324,8 @@ export function AdvancedStatsSection() {
                 >
                     <CardContent className="p-3.5 space-y-2">
                         <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-primary dark:text-brand-green">
-                                <Target className="h-3.5 w-3.5 shrink-0" />
+                            <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-foreground dark:text-white">
+                                <Target className="h-3.5 w-3.5 shrink-0 text-primary dark:text-brand-green" />
                                 <span>Risolutore</span>
                             </div>
                             <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/40 group-hover:translate-x-0.5 transition-transform" />
@@ -360,8 +360,8 @@ export function AdvancedStatsSection() {
                 >
                     <CardContent className="p-3.5 space-y-2">
                         <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-primary dark:text-brand-green">
-                                <Users className="h-3.5 w-3.5 shrink-0" />
+                            <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-foreground dark:text-white">
+                                <Users className="h-3.5 w-3.5 shrink-0 text-primary dark:text-brand-green" />
                                 <span>Amuleto Squadra</span>
                             </div>
                             <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/40 group-hover:translate-x-0.5 transition-transform" />
@@ -421,13 +421,13 @@ export function AdvancedStatsSection() {
                                 <TabsList className="bg-muted dark:bg-white/5 border border-border dark:border-white/10 h-7 p-0.5 rounded-lg">
                                     <TabsTrigger
                                         value="4"
-                                        className="text-[9px] font-black h-6 px-2 rounded data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-brand-green dark:data-[state=active]:text-black uppercase"
+                                        className="text-[9px] font-black h-6 px-2 rounded data-[state=active]:bg-primary data-[state=active]:text-primary-foreground dark:data-[state=active]:bg-brand-green dark:data-[state=active]:text-primary-foreground uppercase"
                                     >
                                         Dif a 4
                                     </TabsTrigger>
                                     <TabsTrigger
                                         value="3"
-                                        className="text-[9px] font-black h-6 px-2 rounded data-[state=active]:bg-primary data-[state=active]:text-white dark:data-[state=active]:bg-brand-green dark:data-[state=active]:text-black uppercase"
+                                        className="text-[9px] font-black h-6 px-2 rounded data-[state=active]:bg-primary data-[state=active]:text-primary-foreground dark:data-[state=active]:bg-brand-green dark:data-[state=active]:text-primary-foreground uppercase"
                                     >
                                         Dif a 3
                                     </TabsTrigger>

@@ -207,7 +207,7 @@ export default function AllenamentoPage() {
                 className={cn(
                   "w-full h-11 rounded-xl px-1 py-1 border flex flex-col items-center justify-center gap-0.5 transition-all active:scale-95",
                   isDeleteMode
-                    ? "bg-primary/15 dark:bg-brand-green/15 border-primary dark:border-brand-green text-primary dark:text-brand-green"
+                    ? "bg-primary/15 dark:bg-brand-green/15 border-primary dark:border-brand-green text-foreground dark:text-white"
                     : "bg-card dark:bg-black/60 border-primary/35 dark:border-brand-green/40 text-foreground dark:text-white hover:bg-muted dark:hover:bg-white/[0.06]"
                 )}
                 onClick={() => setIsDeleteMode((prev) => !prev)}
@@ -345,10 +345,10 @@ export default function AllenamentoPage() {
                     caption_label: "text-sm font-black uppercase tracking-[0.2em] text-foreground dark:text-white",
                     day: "h-10 w-10 p-0 m-0 flex items-center justify-center relative",
                     day_button: "text-foreground/80 dark:text-white/60 hover:bg-muted dark:hover:bg-black hover:text-foreground dark:hover:text-white hover:border hover:border-primary/30 dark:hover:border-brand-green/30 hover:shadow-sm dark:hover:shadow-theme-bright rounded-xl h-10 w-10 flex items-center justify-center p-0 font-black transition-all cursor-pointer relative z-10",
-                    selected: "!bg-transparent border-2 border-primary dark:border-brand-green text-primary dark:text-brand-green shadow-sm dark:shadow-theme-strong hover:!bg-muted dark:hover:!bg-black hover:!text-foreground dark:hover:!text-white rounded-xl",
+                    selected: "!bg-transparent border-2 border-primary dark:border-brand-green text-foreground dark:text-white shadow-sm dark:shadow-theme-strong hover:!bg-muted dark:hover:!bg-black hover:!text-foreground dark:hover:!text-white rounded-xl",
                     today: "bg-muted/50 dark:bg-white/5 text-foreground/50 dark:text-white/40 rounded-xl",
-                    button_previous: "hover:bg-primary/10 dark:hover:bg-brand-green/10 hover:text-primary dark:hover:text-brand-green rounded-lg transition-colors p-1 text-foreground/50 dark:text-white/50",
-                    button_next: "hover:bg-primary/10 dark:hover:bg-brand-green/10 hover:text-primary dark:hover:text-brand-green rounded-lg transition-colors p-1 text-foreground/50 dark:text-white/50",
+                    button_previous: "hover:bg-primary/10 dark:hover:bg-brand-green/10 hover:text-foreground dark:hover:text-white rounded-lg transition-colors p-1 text-foreground/50 dark:text-white/50",
+                    button_next: "hover:bg-primary/10 dark:hover:bg-brand-green/10 hover:text-foreground dark:hover:text-white rounded-lg transition-colors p-1 text-foreground/50 dark:text-white/50",
                   }}
                 />
               </PopoverContent>
@@ -377,7 +377,7 @@ export default function AllenamentoPage() {
                   className={cn(
                     "h-5 rounded-md flex items-center justify-center gap-1 text-[9px] font-black uppercase border leading-none",
                     isTrainingDay
-                      ? "bg-primary/15 dark:bg-brand-green/15 border-primary/40 dark:border-brand-green/50 text-primary dark:text-brand-green"
+                      ? "bg-primary/15 dark:bg-brand-green/15 border-primary/40 dark:border-brand-green/50 text-foreground dark:text-white"
                       : "bg-muted/30 dark:bg-white/[0.03] border-transparent text-muted-foreground/40"
                   )}
                 >
@@ -402,7 +402,7 @@ export default function AllenamentoPage() {
                 </div>
                 <Button 
                   onClick={() => setIsGeneratorOpen(true)}
-                  className="rounded-xl h-8 bg-primary dark:bg-brand-green text-primary-foreground dark:text-black font-black uppercase text-[10px] tracking-widest px-5 hover:opacity-90 transition-all active:scale-95"
+                  className="rounded-xl h-8 bg-primary dark:bg-brand-green text-primary-foreground font-black uppercase text-[10px] tracking-widest px-5 hover:opacity-90 transition-all active:scale-95"
                 >
                   Genera ora
                 </Button>
@@ -418,7 +418,7 @@ export default function AllenamentoPage() {
                     <CardContent className="p-2.5 sm:p-3 space-y-1.5">
                       <div className="flex items-center justify-between gap-2">
                         <div className="min-w-0">
-                          <div className="text-[9px] font-black uppercase text-primary dark:text-brand-green tracking-wider leading-none">
+                          <div className="text-[9px] font-black uppercase text-muted-foreground tracking-wider leading-none">
                             {format(session.date.includes('T') ? parseISO(session.date) : new Date(session.date), "EEEE d MMMM", { locale: it })}
                           </div>
                           <h3 className="text-sm font-black uppercase tracking-tight text-foreground dark:text-white leading-tight truncate mt-0.5">
@@ -450,7 +450,7 @@ export default function AllenamentoPage() {
                               return `${present} / ${players.length} ATLETI`;
                             })()}
                           </span>
-                          <span className="text-[9px] font-black uppercase text-primary dark:text-brand-green tracking-wider">
+                          <span className="text-[9px] font-black uppercase text-muted-foreground tracking-wider">
                             {session.exercises?.length || 0} ESERCIZI
                           </span>
                         </div>

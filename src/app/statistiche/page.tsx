@@ -120,7 +120,7 @@ export default function StatistichePage() {
           </h1>
         </div>
         {activeSeason?.name && (
-          <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary/10 dark:bg-brand-green/15 text-primary dark:text-brand-green shrink-0">
+          <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary/10 dark:bg-brand-green/15 border border-primary/40 dark:border-brand-green/50 text-foreground dark:text-white shrink-0">
             {activeSeason.name}
           </span>
         )}
@@ -171,8 +171,8 @@ export default function StatistichePage() {
             <Tabs defaultValue="rosa" className="w-full">
               <div className="flex items-center justify-between mb-3">
                 <TabsList className="bg-muted dark:bg-black/40 border border-border dark:border-white/10 p-0.5 rounded-lg h-8 transition-colors">
-                  <TabsTrigger value="rosa" className="h-7 text-[9px] font-black uppercase rounded-md px-4 data-[state=active]:bg-background dark:data-[state=active]:bg-black data-[state=active]:text-primary dark:data-[state=active]:text-brand-green transition-all">ROSA</TabsTrigger>
-                  <TabsTrigger value="formazione" className="h-7 text-[9px] font-black uppercase rounded-md px-4 data-[state=active]:bg-background dark:data-[state=active]:bg-black data-[state=active]:text-primary dark:data-[state=active]:text-brand-green transition-all">FORMAZIONE</TabsTrigger>
+                  <TabsTrigger value="rosa" className="h-7 text-[9px] font-black uppercase rounded-md px-4 data-[state=active]:bg-background dark:data-[state=active]:bg-black data-[state=active]:text-foreground dark:data-[state=active]:text-white transition-all">ROSA</TabsTrigger>
+                  <TabsTrigger value="formazione" className="h-7 text-[9px] font-black uppercase rounded-md px-4 data-[state=active]:bg-background dark:data-[state=active]:bg-black data-[state=active]:text-foreground dark:data-[state=active]:text-white transition-all">FORMAZIONE</TabsTrigger>
                 </TabsList>
               </div>
               <TabsContent value="rosa" className="mt-0">

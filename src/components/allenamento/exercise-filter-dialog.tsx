@@ -77,7 +77,7 @@ export function ExerciseFilterDialog({
                   className={cn(
                     "h-10 rounded-xl text-[10px] font-black uppercase border transition-all",
                     !focusFilter 
-                      ? "bg-primary dark:bg-black border-primary dark:border-brand-green text-white dark:text-brand-green shadow-sm dark:shadow-theme-strong" 
+                      ? "bg-primary dark:bg-black border-primary dark:border-brand-green text-white shadow-sm dark:shadow-theme-strong" 
                       : "bg-muted/10 dark:bg-black/20 border-transparent text-muted-foreground hover:bg-muted/20"
                   )}
                 >
@@ -90,7 +90,7 @@ export function ExerciseFilterDialog({
                     className={cn(
                       "h-10 rounded-xl text-[10px] font-black uppercase border transition-all whitespace-nowrap overflow-hidden text-ellipsis px-2",
                       focusFilter === f 
-                        ? "bg-primary dark:bg-black border-primary dark:border-brand-green text-white dark:text-brand-green shadow-sm dark:shadow-theme-strong" 
+                        ? "bg-primary dark:bg-black border-primary dark:border-brand-green text-white shadow-sm dark:shadow-theme-strong" 
                         : "bg-muted/10 dark:bg-black/20 border-transparent text-muted-foreground hover:bg-muted/20"
                     )}
                   >
@@ -117,11 +117,11 @@ export function ExerciseFilterDialog({
                     className={cn(
                       "flex items-center gap-2 px-3 h-10 rounded-xl text-[10px] font-black uppercase tracking-widest border transition-all text-left",
                       visibilityFilter === v.id
-                        ? "bg-primary/10 dark:bg-brand-green/10 border-primary dark:border-brand-green text-primary dark:text-brand-green shadow-sm"
+                        ? "bg-primary/10 dark:bg-brand-green/10 border-primary dark:border-brand-green text-foreground dark:text-white shadow-sm"
                         : "bg-muted/10 dark:bg-black/20 border-transparent text-muted-foreground hover:bg-muted/20"
                     )}
                   >
-                    <v.icon className={cn("h-3.5 w-3.5", visibilityFilter === v.id ? "text-primary dark:text-brand-green" : "text-muted-foreground dark:text-muted-foreground/40")} />
+                    <v.icon className={cn("h-3.5 w-3.5", visibilityFilter === v.id ? "text-foreground dark:text-white" : "text-muted-foreground dark:text-muted-foreground/40")} />
                     {v.label}
                   </button>
                 ))}
@@ -144,7 +144,7 @@ export function ExerciseFilterDialog({
                      className={cn(
                        "h-10 w-full rounded-lg text-xs font-black border transition-all flex items-center justify-center",
                        playerCountFilter.includes(c) 
-                         ? "bg-primary dark:bg-black border-primary dark:border-brand-green text-white dark:text-brand-green shadow-sm dark:shadow-theme-strong scale-105 z-10" 
+                         ? "bg-primary dark:bg-black border-primary dark:border-brand-green text-white shadow-sm dark:shadow-theme-strong scale-105 z-10" 
                          : "bg-background dark:bg-zinc-900 border-border dark:border-brand-green/5 text-muted-foreground hover:border-border"
                      )}
                    >
@@ -161,7 +161,7 @@ export function ExerciseFilterDialog({
 
         <DialogFooter className="mt-4 pt-4 border-t border-border dark:border-white/5">
           <Button 
-            className="w-full h-12 rounded-2xl bg-primary dark:bg-black border-2 border-primary dark:border-brand-green text-white dark:text-brand-green font-black uppercase text-xs shadow-xl dark:shadow-theme hover:scale-[1.02] active:scale-95 transition-all"
+            className="w-full h-12 rounded-2xl bg-primary dark:bg-black border-2 border-primary dark:border-brand-green text-white font-black uppercase text-xs shadow-xl dark:shadow-theme hover:scale-[1.02] active:scale-95 transition-all"
             onClick={() => onOpenChange(false)}
           >
             Applica Filtri <Filter className="h-4 w-4 ml-2" />

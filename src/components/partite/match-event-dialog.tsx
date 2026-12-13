@@ -370,7 +370,7 @@ export function MatchEventDialog({ open, onOpenChange, eventToEdit }: MatchEvent
                         "h-9 px-4 rounded-lg border text-xs font-black transition-colors",
                         stoppagePeriod === p
                           ? "bg-primary text-primary-foreground dark:bg-brand-green dark:text-black border-primary dark:border-brand-green"
-                          : "bg-transparent border-border dark:border-brand-green/30 text-foreground dark:text-brand-green",
+                          : "bg-transparent border-border dark:border-brand-green/30 text-foreground dark:text-white",
                       )}
                     >
                       {p === '1TS' ? '1° Tempo' : '2° Tempo'}
@@ -393,7 +393,7 @@ export function MatchEventDialog({ open, onOpenChange, eventToEdit }: MatchEvent
                         "h-9 rounded-lg border text-xs font-black tabular-nums transition-colors",
                         stoppageMinutes === n
                           ? "bg-primary text-primary-foreground dark:bg-brand-green dark:text-black border-primary dark:border-brand-green"
-                          : "bg-transparent border-border dark:border-brand-green/30 text-foreground dark:text-brand-green",
+                          : "bg-transparent border-border dark:border-brand-green/30 text-foreground dark:text-white",
                       )}
                     >
                       {n}
@@ -457,7 +457,7 @@ export function MatchEventDialog({ open, onOpenChange, eventToEdit }: MatchEvent
                     </SelectContent>
                   </Select>
                 ) : (
-                  <input className="w-[220px] h-10 bg-transparent border-none text-right font-black uppercase text-xs focus:outline-none text-foreground dark:text-brand-green pr-8 disabled:opacity-50" placeholder="Nome" value={playerName} onChange={e => setPlayerName(e.target.value)} disabled={isSaving} />
+                  <input className="w-[220px] h-10 bg-transparent border-none text-right font-black uppercase text-xs focus:outline-none text-foreground dark:text-white pr-8 disabled:opacity-50" placeholder="Nome" value={playerName} onChange={e => setPlayerName(e.target.value)} disabled={isSaving} />
                 )}
               </div>
               {goalType !== 'rigore' && (
@@ -482,7 +482,7 @@ export function MatchEventDialog({ open, onOpenChange, eventToEdit }: MatchEvent
                       </SelectContent>
                     </Select>
                   ) : (
-                    <input className="w-[220px] h-10 bg-transparent border-none text-right font-black uppercase text-xs focus:outline-none text-foreground dark:text-brand-green pr-8 disabled:opacity-50" placeholder="Nome" value={assistPlayerName} onChange={e => setAssistPlayerName(e.target.value)} disabled={isSaving} />
+                    <input className="w-[220px] h-10 bg-transparent border-none text-right font-black uppercase text-xs focus:outline-none text-foreground dark:text-white pr-8 disabled:opacity-50" placeholder="Nome" value={assistPlayerName} onChange={e => setAssistPlayerName(e.target.value)} disabled={isSaving} />
                   )}
                 </div>
               )}
@@ -512,7 +512,7 @@ export function MatchEventDialog({ open, onOpenChange, eventToEdit }: MatchEvent
                     </SelectContent>
                   </Select>
                 ) : (
-                  <input className="w-[220px] h-10 bg-transparent border-none text-right font-black uppercase text-xs focus:outline-none text-foreground dark:text-brand-green pr-8 disabled:opacity-50" placeholder="Nome" value={playerName} onChange={e => setPlayerName(e.target.value)} disabled={isSaving} />
+                  <input className="w-[220px] h-10 bg-transparent border-none text-right font-black uppercase text-xs focus:outline-none text-foreground dark:text-white pr-8 disabled:opacity-50" placeholder="Nome" value={playerName} onChange={e => setPlayerName(e.target.value)} disabled={isSaving} />
                 )}
               </div>
             </div>
@@ -554,7 +554,7 @@ export function MatchEventDialog({ open, onOpenChange, eventToEdit }: MatchEvent
                     onOpenChange={(open) => setOpenSelect(open ? 'subIn' : null)}
                     disabled={isSaving}
                   >
-                    <SelectTrigger className="w-[220px] h-10 bg-transparent border-none text-right font-black uppercase text-xs focus:ring-0 text-brand-green">
+                    <SelectTrigger className="w-[220px] h-10 bg-transparent border-none text-right font-black uppercase text-xs focus:ring-0 text-foreground dark:text-white">
                       <SelectValue placeholder="Entra" />
                     </SelectTrigger>
                     <SelectContent className="rounded-xl border-border dark:border-brand-green/30 bg-card dark:bg-background">
@@ -564,7 +564,7 @@ export function MatchEventDialog({ open, onOpenChange, eventToEdit }: MatchEvent
                     </SelectContent>
                   </Select>
                 ) : (
-                  <input className="w-[220px] h-10 bg-transparent border-none text-right font-black uppercase text-xs focus:outline-none text-brand-green pr-8 disabled:opacity-50" placeholder="Entra" value={subInPlayerName} onChange={e => setSubInPlayerName(e.target.value)} disabled={isSaving} />
+                  <input className="w-[220px] h-10 bg-transparent border-none text-right font-black uppercase text-xs focus:outline-none text-foreground dark:text-white pr-8 disabled:opacity-50" placeholder="Entra" value={subInPlayerName} onChange={e => setSubInPlayerName(e.target.value)} disabled={isSaving} />
                 )}
               </div>
             </div>
@@ -592,7 +592,7 @@ export function MatchEventDialog({ open, onOpenChange, eventToEdit }: MatchEvent
                   </SelectContent>
                 </Select>
               ) : (
-                <input className="w-[220px] h-10 bg-transparent border-none text-right font-black uppercase text-xs focus:outline-none text-foreground dark:text-brand-green pr-8 disabled:opacity-50" placeholder="Nome" value={playerName} onChange={e => setPlayerName(e.target.value)} disabled={isSaving} />
+                <input className="w-[220px] h-10 bg-transparent border-none text-right font-black uppercase text-xs focus:outline-none text-foreground dark:text-white pr-8 disabled:opacity-50" placeholder="Nome" value={playerName} onChange={e => setPlayerName(e.target.value)} disabled={isSaving} />
               )}
             </div>
           )}
@@ -619,7 +619,7 @@ export function MatchEventDialog({ open, onOpenChange, eventToEdit }: MatchEvent
                   </SelectContent>
                 </Select>
               ) : (
-                <input className="w-[220px] h-10 bg-transparent border-none text-right font-black uppercase text-xs focus:outline-none text-foreground dark:text-brand-green pr-8 disabled:opacity-50" placeholder="Nome" value={playerName} onChange={e => setPlayerName(e.target.value)} disabled={isSaving} />
+                <input className="w-[220px] h-10 bg-transparent border-none text-right font-black uppercase text-xs focus:outline-none text-foreground dark:text-white pr-8 disabled:opacity-50" placeholder="Nome" value={playerName} onChange={e => setPlayerName(e.target.value)} disabled={isSaving} />
               )}
             </div>
           )}
@@ -695,7 +695,7 @@ export function MatchEventDialog({ open, onOpenChange, eventToEdit }: MatchEvent
               Annulla
             </Button>
             <Button
-              className="flex-1 bg-primary dark:bg-black border-2 border-primary dark:border-brand-green text-white dark:text-brand-green font-black uppercase text-[10px] tracking-widest h-12 shadow-md dark:shadow-theme hover:scale-[1.02] active:scale-95 transition-all"
+              className="flex-1 bg-primary dark:bg-black border-2 border-primary dark:border-brand-green text-white font-black uppercase text-[10px] tracking-widest h-12 shadow-md dark:shadow-theme hover:scale-[1.02] active:scale-95 transition-all"
               onClick={handleSave}
               disabled={isSaving}
             >

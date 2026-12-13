@@ -73,7 +73,7 @@ export function ScoutCategoryDialog({ open, onOpenChange, categories }: ScoutCat
           {/* Form nuova categoria */}
           <div className="space-y-4 p-4 rounded-2xl bg-muted dark:bg-card/50 border border-border dark:border-brand-green/20">
             <div className="space-y-1.5">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-primary dark:text-brand-green ml-1">Nuova Etichetta</Label>
+              <Label className="text-[10px] font-black uppercase tracking-widest text-foreground dark:text-white ml-1">Nuova Etichetta</Label>
               <div className="flex gap-2">
                 <Input 
                   value={newCatName} 
@@ -83,7 +83,7 @@ export function ScoutCategoryDialog({ open, onOpenChange, categories }: ScoutCat
                 />
                 <Button 
                   size="sm" 
-                  className="bg-primary border border-primary text-white hover:bg-primary/90 hover:text-white dark:bg-black dark:border-brand-green dark:text-brand-green dark:hover:bg-brand-green dark:hover:text-black shadow-sm dark:shadow-theme h-10 rounded-xl font-black uppercase px-4 transition-all"
+                  className="bg-primary border border-primary text-white hover:bg-primary/90 hover:text-white dark:bg-black dark:border-brand-green dark:text-white dark:hover:bg-brand-green dark:hover:text-black shadow-sm dark:shadow-theme h-10 rounded-xl font-black uppercase px-4 transition-all"
                   onClick={handleAddCategory}
                   disabled={loading || !newCatName.trim()}
                 >
@@ -93,7 +93,7 @@ export function ScoutCategoryDialog({ open, onOpenChange, categories }: ScoutCat
             </div>
             
             <div className="space-y-1.5">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-primary dark:text-brand-green ml-1">Scegli Colore</Label>
+              <Label className="text-[10px] font-black uppercase tracking-widest text-foreground dark:text-white ml-1">Scegli Colore</Label>
               <div className="flex flex-wrap gap-2">
                 {PRESET_COLORS.map(color => (
                   <div 
@@ -111,7 +111,7 @@ export function ScoutCategoryDialog({ open, onOpenChange, categories }: ScoutCat
 
           {/* Lista categorie esistenti */}
           <div className="space-y-2">
-            <Label className="text-[10px] font-black uppercase tracking-widest text-primary dark:text-brand-green ml-1">Etichette Esistenti</Label>
+            <Label className="text-[10px] font-black uppercase tracking-widest text-foreground dark:text-white ml-1">Etichette Esistenti</Label>
             <ScrollArea className="h-[200px] w-full rounded-xl bg-muted dark:bg-card/50 border border-border dark:border-brand-green/20 p-2">
               <div className="space-y-2">
                 {categories.length === 0 ? (

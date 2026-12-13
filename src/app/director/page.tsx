@@ -69,7 +69,7 @@ function NessunaSquadra() {
         codice di invito. Non ce n&apos;e&apos; ancora.
       </p>
       <Link href="/">
-        <Button variant="ghost" className="text-primary dark:text-brand-green">
+        <Button variant="ghost" className="text-foreground dark:text-white">
           Torna alla tua area
         </Button>
       </Link>
@@ -290,7 +290,7 @@ export default function DirectorDashboard() {
                           <Badge
                             key={tag.seasonId}
                             variant="outline"
-                            className="inline-flex items-center gap-1 text-[9px] font-black uppercase px-2 py-0.5 rounded-md border-primary/30 dark:border-brand-green/30 bg-primary/5 dark:bg-brand-green/10 text-primary dark:text-brand-green"
+                            className="inline-flex items-center gap-1 text-[9px] font-black uppercase px-2 py-0.5 rounded-md border-primary/30 dark:border-brand-green/30 bg-primary/5 dark:bg-brand-green/10 text-foreground dark:text-white"
                           >
                             <Shield className="h-2.5 w-2.5" />
                             {tag.name}
@@ -419,7 +419,7 @@ function Numero({
     >
       <div
         className={`flex items-center gap-1.5 ${
-          allarme ? 'text-red-600 dark:text-red-400' : 'text-primary dark:text-brand-green'
+          allarme ? 'text-red-600 dark:text-red-400' : 'text-foreground dark:text-white'
         }`}
       >
         {icona}
@@ -457,7 +457,7 @@ function Elenco({
                 {r.tag && (
                   <Badge
                     variant="outline"
-                    className="text-[8px] font-black uppercase px-1.5 py-0 rounded border-primary/30 dark:border-brand-green/30 text-primary dark:text-brand-green"
+                    className="text-[8px] font-black uppercase px-1.5 py-0 rounded border-primary/30 dark:border-brand-green/30 text-foreground dark:text-white"
                   >
                     {r.tag}
                   </Badge>
