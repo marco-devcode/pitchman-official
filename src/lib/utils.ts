@@ -94,11 +94,34 @@ export function isTeamName(testo: string): boolean {
   const t = (testo || '').trim();
   if (!t) return false;
   // Sigla societaria: iniziale ("AC Milan") o finale ("Milan AC", "AC", "AS").
-  if (/^(AC|A\.C\.|AS|FC|SS|US|SSD|GS|ASD|AC[SD])\b/i.test(t)) return true;
-  if (/\b(AC|A\.C\.|AS|FC|SS|US|SSD|GS|ASD)\b\.?$/i.test(t)) return true;
+  if (/^(AC|A\.C\.|AS|FC|FBC|FCD|SS|US|USD|SSD|GS|ASD|AC[SD]|OSL|POL)\b/i.test(t)) return true;
+  if (/\b(AC|A\.C\.|AS|FC|FBC|FCD|SS|US|USD|SSD|GS|ASD|AC[SD])\b\.?$/i.test(t)) return true;
+  // Anno di fondazione tipico dei club ("Sesto 2012", "Pro Vercelli 1892").
+  if (/\b(?:18|19|20)\d{2}\b/.test(t)) return true;
+  // Parole chiave tipiche di societa' sportive italiane.
+  const clubKeyword = /\b(Calcio|Sport|Sportiva|Sporting|Atletico|Olimpia|Olympia|Oratorio|Polisportiva|Virtus|Aurora|Nuova|Pro|Unione|United|City|Junior|Academy|Team|Uno)\b/i;
+  if (clubKeyword.test(t)) return true;
   // Toponimi e nomi propri tipici dei club italiani, che non sono cognomi.
-  const club = /\b(Real|Inter|Intercalcio|Milan|Juventus|Juve|Roma|Napoli|Lazio|Fiorentina|Torino|Bologna|Sampdoria|Genoa|Como|Venezia|Palermo|Sassuolo|Empoli|Spezia|Cagliari|Verona|Parma|Lecco|Lecce|Brescia|Salernitana|Pisa|Cremonese|Sudtirol|Juvestus|Volvera|AlbinoLeffe|Alb|Leffe|Treviso|Foggia|Reggina|Spal|Sirenesse|Pescara|Cittadella|Cesena|Modena|Sassuolo|Ascoli|Sudtirol|Carpi|Alessandria|Pistoiese|Ferrarese|Reggiana|Albatro|Manciano|Vis Pesaro|Gubbio|Lucchese|Torinese|Siracusa)\b/i;
+  const club = /\b(Real|Inter|Intercalcio|Milan|Juventus|Juve|Roma|Napoli|Lazio|Fiorentina|Torino|Bologna|Sampdoria|Genoa|Como|Venezia|Palermo|Sassuolo|Empoli|Spezia|Cagliari|Verona|Parma|Lecco|Lecce|Brescia|Salernitana|Pisa|Cremonese|Sudtirol|Juvestus|Volvera|AlbinoLeffe|Alb|Leffe|Treviso|Foggia|Reggina|Spal|Sirenesse|Pescara|Cittadella|Cesena|Modena|Ascoli|Carpi|Alessandria|Pistoiese|Ferrarese|Reggiana|Albatro|Manciano|Vis Pesaro|Gubbio|Lucchese|Torinese|Siracusa)\b/i;
   return club.test(t);
+}
+
+export function formatTimelineParticipantName(params: {
+  player?: { firstName?: string; lastName?: string; name: string } | null;
+  text?: string;
+  opponentName?: string;
+}): string {
+  if (params.player) {
+    return formatPlayerInitial(displayPlayerName(params.player));
+  }
+  const t = (params.text || '').trim();
+  if (!t) return '';
+  const opp = (params.opponentName || '').trim();
+  if (opp && t.toLowerCase() === opp.toLowerCase()) {
+    return t.toUpperCase();
+  }
+  if (isTeamName(t)) return t.toUpperCase();
+  return formatPlayerInitial(t);
 }
 
 export function formatPlayerInitial(fullName: string): string {

@@ -1,4 +1,4 @@
-import { displayPlayerRoles } from './utils';
+import { displayPlayerRoles, formatTimelineParticipantName, isTeamName } from './utils';
 
 describe('displayPlayerRoles', () => {
     it('usa roles quando presente: e\' il campo piu\' recente', () => {
@@ -32,5 +32,41 @@ describe('displayPlayerRoles', () => {
 
     it('stringa vuota se il giocatore non ha ruoli', () => {
         expect(displayPlayerRoles({})).toBe('');
+    });
+});
+
+describe('isTeamName and formatTimelineParticipantName', () => {
+    it('riconosce nomi societari italiani comuni e non i nomi giocatore', () => {
+        expect(isTeamName('Casati Calcio')).toBe(true);
+        expect(isTeamName('A.Casati Calcio Arcore')).toBe(true);
+        expect(isTeamName('Sesto 2012')).toBe(true);
+        expect(isTeamName('OSL Calcio Garbagnate')).toBe(true);
+        expect(isTeamName('Rossi Marco')).toBe(false);
+    });
+
+    it('non abbrevia mai il nome squadra avversaria nella cronaca', () => {
+        expect(
+            formatTimelineParticipantName({
+                text: 'Casati Calcio',
+                opponentName: 'Casati Calcio',
+            })
+        ).toBe('CASATI CALCIO');
+
+        expect(
+            formatTimelineParticipantName({
+                text: 'Casati Arcore',
+                opponentName: 'Casati Arcore',
+            })
+        ).toBe('CASATI ARCORE');
+    });
+
+    it('abbrevia correttamente i giocatori in rosa', () => {
+        expect(
+            formatTimelineParticipantName({
+                player: { name: 'Marco Rossi', firstName: 'Marco', lastName: 'Rossi' },
+                text: 'ROSSI MARCO',
+                opponentName: 'Casati Calcio',
+            })
+        ).toBe('M. ROSSI');
     });
 });

@@ -16,7 +16,7 @@ import { useLiveTimerStore } from "@/store/useLiveTimerStore";
 import { GiGloves, GiTargetPoster, GiLightBulb } from "react-icons/gi";
 import { useRouter } from "next/navigation";
 import { getEventIcon, getEventLabel, formatDisplayMinute, PERIOD_ORDER } from "@/lib/match-events";
-import { cn, formatPlayerInitial, displayPlayerName, isTeamName } from "@/lib/utils";
+import { cn, displayPlayerName, formatTimelineParticipantName } from "@/lib/utils";
 
 const MatchEventDialog = dynamic(() => import("./match-event-dialog").then((mod) => mod.MatchEventDialog), { ssr: false });
 
@@ -216,16 +216,11 @@ function TimelineEvent({ event, match, getEventIcon, getEventLabel, isHome, onOp
    */
   const abbreviato = (playerId: string | undefined, testo: string | undefined): string => {
     const p = playerId ? (allPlayers || []).find((x: any) => x.id === playerId) : undefined;
-    if (p) return formatPlayerInitial(displayPlayerName(p));
-
-    // Nessun playerId: o e' un avversario (nome squadra) o un nome libero.
-    // Un nome squadra NON va abbreviato: "Real Milano" diventerebbe
-    // "M. REAL", che non e' niente. Le squadre hanno nomi di due o piu'
-    // parole, i nomi di giocatore quasi sempre due: la distinzione non e'
-    // affidabile, quindi ci si appoggia a un campo dedicato.
-    const t = testo || '';
-    if (isTeamName(t)) return t.toUpperCase();
-    return formatPlayerInitial(t);
+    return formatTimelineParticipantName({
+      player: p,
+      text: testo,
+      opponentName: match?.opponent,
+    });
   };
 
   return (
@@ -274,13 +269,13 @@ function TimelineEvent({ event, match, getEventIcon, getEventLabel, isHome, onOp
             <div className={cn("flex flex-col", alignLeft ? "items-end text-right" : "items-start text-left")}>
               <div className={cn("flex items-center gap-2", alignLeft && "flex-row-reverse")}>
                 <ArrowUp className="h-3 w-3 text-emerald-500" />
-                <p className="font-black leading-tight uppercase text-xs sm:text-sm truncate max-w-[120px] sm:max-w-none">
+                <p className="font-black leading-tight uppercase text-xs sm:text-sm truncate max-w-[130px] sm:max-w-[220px]">
                   {abbreviato(event.playerId, event.playerName)}
                 </p>
               </div>
               <div className={cn("flex items-center gap-2 mt-0.5 opacity-60", alignLeft && "flex-row-reverse")}>
                 <ArrowDown className="h-3 w-3 text-rose-500" />
-                <p className="text-[10px] sm:text-[11px] font-bold leading-tight uppercase">
+                <p className="text-[10px] sm:text-[11px] font-bold leading-tight uppercase truncate max-w-[130px] sm:max-w-[220px]">
                   {abbreviato(event.subOutPlayerId, event.subOutPlayerName)}
                 </p>
               </div>
@@ -304,7 +299,7 @@ function TimelineEvent({ event, match, getEventIcon, getEventLabel, isHome, onOp
             </div>
           ) : (
             <div className={cn("flex flex-col", alignLeft ? "items-end text-right" : "items-start text-left")}>
-              <p className="font-black leading-tight uppercase text-xs sm:text-sm truncate max-w-[120px] sm:max-w-none">
+              <p className="font-black leading-tight uppercase text-xs sm:text-sm truncate max-w-[130px] sm:max-w-[220px]">
                 {abbreviato(event.playerId, mainName)}
               </p>
               <div className={cn("flex items-center gap-2 mt-1", alignLeft ? "flex-row-reverse" : "flex-row")}>
@@ -314,7 +309,7 @@ function TimelineEvent({ event, match, getEventIcon, getEventLabel, isHome, onOp
               </div>
               {event.type === 'goal' && event.assistPlayerName && (
                 <div className={cn("flex items-center gap-1 mt-1 opacity-70", alignLeft ? "flex-row-reverse" : "flex-row")}>
-                  <p className="text-[9px] font-bold uppercase tracking-wider">Assist: {abbreviato(event.assistPlayerId, event.assistPlayerName)}</p>
+                  <p className="text-[9px] font-bold uppercase tracking-wider truncate max-w-[130px] sm:max-w-[220px]">Assist: {abbreviato(event.assistPlayerId, event.assistPlayerName)}</p>
                 </div>
               )}
             </div>
