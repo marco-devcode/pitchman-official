@@ -9,6 +9,7 @@ import {
   resolveFinalResults,
   selectActiveRunnersOrdered,
   selectFinishedRunnersRanked,
+  selectStartedRunnersStable,
   sortPlayersAlphabetically,
   type StopwatchRecordedEntry,
   type StopwatchRunnerState,
@@ -147,6 +148,26 @@ describe('stopwatch-test', () => {
         { playerId: 'p4', finishedMs: 11500 },
         { playerId: 'p3', finishedMs: 14000 },
       ]);
+    });
+
+    it('keeps started runners pinned in stable positions even after finishing', () => {
+      const simultaneous: Record<string, StopwatchRunnerState> = {
+        p3: { startedAtMs: 0, finishedMs: null },
+        p1: { startedAtMs: 0, finishedMs: 11200 },
+        p2: { startedAtMs: 0, finishedMs: null },
+      };
+      expect(
+        selectStartedRunnersStable(simultaneous, ['p1', 'p2', 'p3']).map((x) => x.playerId)
+      ).toEqual(['p1', 'p2', 'p3']);
+
+      const staggered: Record<string, StopwatchRunnerState> = {
+        p1: { startedAtMs: 0, finishedMs: 12100 },
+        p2: { startedAtMs: 5000, finishedMs: null },
+        p3: { startedAtMs: 10000, finishedMs: 9900 },
+      };
+      expect(
+        selectStartedRunnersStable(staggered, ['p1', 'p2', 'p3']).map((x) => x.playerId)
+      ).toEqual(['p1', 'p2', 'p3']);
     });
 
     it('defers the first athlete in queue to the end immutably', () => {

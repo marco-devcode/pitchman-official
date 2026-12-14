@@ -162,6 +162,23 @@ export function selectActiveRunnersOrdered(
     .map(([playerId, state]) => ({ playerId, state }));
 }
 
+export function selectStartedRunnersStable(
+  runners: Record<string, StopwatchRunnerState>,
+  selectedIds: string[]
+): Array<{ playerId: string; state: StopwatchRunnerState }> {
+  const orderMap = new Map<string, number>();
+  selectedIds.forEach((id, idx) => orderMap.set(id, idx));
+
+  return Object.entries(runners)
+    .sort((a, b) => {
+      if (a[1].startedAtMs !== b[1].startedAtMs) {
+        return a[1].startedAtMs - b[1].startedAtMs;
+      }
+      return (orderMap.get(a[0]) ?? 9999) - (orderMap.get(b[0]) ?? 9999);
+    })
+    .map(([playerId, state]) => ({ playerId, state }));
+}
+
 export function selectFinishedRunnersRanked(
   runners: Record<string, StopwatchRunnerState>
 ): Array<{ playerId: string; finishedMs: number }> {

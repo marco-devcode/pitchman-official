@@ -17,7 +17,6 @@ import {
   Loader2,
   Play,
   RotateCcw,
-  Square,
   Timer,
   Volume2,
   VolumeX,
@@ -42,6 +41,7 @@ import {
   resolveFinalResults,
   selectActiveRunnersOrdered,
   selectFinishedRunnersRanked,
+  selectStartedRunnersStable,
   sortPlayersAlphabetically,
   type StopwatchDestination,
   type StopwatchDuplicateRule,
@@ -613,7 +613,15 @@ export function TestStopwatchDialog({
   };
 
   const activeRunners = useMemo(() => selectActiveRunnersOrdered(runners), [runners]);
+  const startedRunners = useMemo(
+    () => selectStartedRunnersStable(runners, selectedIds),
+    [runners, selectedIds]
+  );
   const finishedRunners = useMemo(() => selectFinishedRunnersRanked(runners), [runners]);
+  const finishedRankMap = useMemo(
+    () => new Map(finishedRunners.map((f, idx) => [f.playerId, idx + 1])),
+    [finishedRunners]
+  );
   const totalUniqueTimed = useMemo(() => {
     const ids = new Set(Object.keys(recorded));
     for (const f of finishedRunners) ids.add(f.playerId);
@@ -635,7 +643,7 @@ export function TestStopwatchDialog({
     if (!nextOpen && timerStatusRef.current === 'running') {
       toast({
         title: 'Cronometro attivo',
-        description: 'Ferma prima la sessione per chiudere senza perdere i tempi.',
+        description: 'Completa la batteria o premi Reset per chiudere.',
       });
       return;
     }
@@ -680,7 +688,9 @@ export function TestStopwatchDialog({
             <button
               type="button"
               onClick={() => {
-                if (timerStatus !== 'running') handleFinishToReview();
+                if (totalUniqueTimed > 0 || timerStatus !== 'running') {
+                  handleFinishToReview();
+                }
               }}
               className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tabular-nums border border-primary/40 dark:border-brand-green/40 bg-primary/10 dark:bg-brand-green/15 text-foreground dark:text-white shrink-0"
             >
@@ -1121,48 +1131,101 @@ export function TestStopwatchDialog({
                   </div>
                 )}
 
-              {/* Zone 1: IN CORSA */}
-              {activeRunners.length > 0 ? (
+              {/* Zone 1: Fixed-position runner grid (buttons never shift when stopped) */}
+              {startedRunners.length > 0 ? (
                 <div className="space-y-1.5">
                   <div className="text-[9px] font-black uppercase tracking-wider text-muted-foreground px-0.5">
-                    In corsa ({activeRunners.length}) · tocca all&apos;arrivo
+                    {activeRunners.length > 0
+                      ? `In corsa (${activeRunners.length}) · tocca all'arrivo`
+                      : `Batteria completata (${finishedRunners.length}/${startedRunners.length})`}
                   </div>
                   <div className="grid grid-cols-2 gap-2">
-                    {activeRunners.map(({ playerId, state }) => {
+                    {startedRunners.map(({ playerId, state }) => {
                       const player = playerMap.get(playerId);
+                      const isFinished = state.finishedMs !== null;
+                      const rank = isFinished ? finishedRankMap.get(playerId) : undefined;
                       return (
                         <button
                           key={playerId}
                           type="button"
-                          disabled={timerStatus !== 'running'}
+                          disabled={timerStatus !== 'running' || isFinished}
                           onClick={() => handleRecordFinish(playerId)}
                           className={cn(
-                            'min-h-[74px] rounded-2xl border p-3 flex flex-col justify-between text-left transition-all active:scale-[0.97]',
-                            timerStatus === 'running'
-                              ? 'border-primary dark:border-brand-green bg-card dark:bg-white/[0.04]'
-                              : 'border-border dark:border-white/10 bg-card dark:bg-white/[0.02]'
+                            'min-h-[76px] rounded-2xl border-2 p-3 flex flex-col justify-between text-left transition-colors',
+                            isFinished
+                              ? 'border-[hsl(var(--win-deep))] dark:border-[hsl(var(--win))] bg-[hsl(var(--win-deep)/0.14)] dark:bg-[hsl(var(--win)/0.18)] cursor-default'
+                              : timerStatus === 'running'
+                                ? 'border-primary dark:border-brand-green bg-card dark:bg-white/[0.04] active:scale-[0.97]'
+                                : 'border-border dark:border-white/10 bg-card dark:bg-white/[0.02]'
                           )}
                         >
-                          <div className="text-sm font-black leading-tight truncate w-full text-foreground dark:text-white">
-                            {formatShortLabel(player)}
+                          <div className="flex items-start justify-between gap-1.5 w-full">
+                            <div className="text-sm font-black leading-tight truncate text-foreground dark:text-white">
+                              {formatShortLabel(player)}
+                            </div>
+                            {rank !== undefined && (
+                              <span className="px-1.5 py-0.5 rounded text-[9px] font-black tabular-nums bg-[hsl(var(--win-deep))] dark:bg-[hsl(var(--win))] text-white dark:text-black shrink-0">
+                                {rank}°
+                              </span>
+                            )}
                           </div>
                           <div className="flex items-baseline justify-between gap-1 w-full pt-1">
-                            <span
-                              ref={(el) => {
-                                if (el) netElsRef.current.set(playerId, el);
-                                else netElsRef.current.delete(playerId);
-                              }}
-                              className="text-base font-black tabular-nums text-foreground dark:text-white"
-                            >
-                              {formatNetCompact(performance.now() - state.startedAtMs)}
-                            </span>
-                            <span className="text-[8px] font-black uppercase text-muted-foreground">
-                              Arrivo
-                            </span>
+                            {isFinished ? (
+                              <>
+                                <span className="text-base font-black tabular-nums text-[hsl(var(--win-deep))] dark:text-[hsl(var(--win))]">
+                                  {formatSecondsResult(state.finishedMs as number)}
+                                </span>
+                                <span className="inline-flex items-center gap-0.5 text-[8px] font-black uppercase text-[hsl(var(--win-deep))] dark:text-[hsl(var(--win))]">
+                                  <Check className="h-3 w-3" />
+                                  Fermato
+                                </span>
+                              </>
+                            ) : (
+                              <>
+                                <span
+                                  ref={(el) => {
+                                    if (el) netElsRef.current.set(playerId, el);
+                                    else netElsRef.current.delete(playerId);
+                                  }}
+                                  className="text-base font-black tabular-nums text-foreground dark:text-white"
+                                >
+                                  {formatNetCompact(performance.now() - state.startedAtMs)}
+                                </span>
+                                <span className="text-[8px] font-black uppercase text-muted-foreground">
+                                  Arrivo
+                                </span>
+                              </>
+                            )}
                           </div>
                         </button>
                       );
                     })}
+                  </div>
+                </div>
+              ) : timerStatus === 'idle' && startMode === 'simultaneous' && selectedIds.length > 0 ? (
+                <div className="space-y-1.5">
+                  <div className="text-[9px] font-black uppercase tracking-wider text-muted-foreground px-0.5">
+                    Posizioni pronte ({selectedIds.length} atleti)
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    {selectedIds.map((pid) => (
+                      <div
+                        key={pid}
+                        className="min-h-[76px] rounded-2xl border-2 border-border dark:border-white/10 bg-card dark:bg-white/[0.02] p-3 flex flex-col justify-between text-left opacity-80"
+                      >
+                        <div className="text-sm font-black leading-tight truncate text-foreground dark:text-white">
+                          {formatShortLabel(playerMap.get(pid))}
+                        </div>
+                        <div className="flex items-baseline justify-between gap-1 w-full pt-1">
+                          <span className="text-base font-black tabular-nums text-muted-foreground">
+                            00.0s
+                          </span>
+                          <span className="text-[8px] font-black uppercase text-muted-foreground">
+                            Pronto
+                          </span>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
               ) : timerStatus === 'idle' ? (
@@ -1171,9 +1234,7 @@ export function TestStopwatchDialog({
                     {selectedIds.length} atleti pronti
                   </div>
                   <p className="text-[11px] text-muted-foreground">
-                    {startMode === 'staggered'
-                      ? 'Premi AVVIA SEQUENZA per far partire #1 subito.'
-                      : 'Premi AVVIA BATTERIA per far partire tutti insieme.'}
+                    Premi AVVIA SEQUENZA per far partire #1 subito.
                   </p>
                 </div>
               ) : null}
@@ -1242,26 +1303,15 @@ export function TestStopwatchDialog({
                 )}
 
                 {timerStatus === 'running' && (
-                  <div className="grid grid-cols-[1.4fr_1fr] gap-2">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={handleStop}
-                      className="h-11 rounded-2xl border-[hsl(var(--loss))] bg-[hsl(var(--loss)/0.1)] text-[hsl(var(--loss-deep))] dark:text-[hsl(var(--loss))] font-black uppercase text-xs flex items-center justify-center gap-1.5"
-                    >
-                      <Square className="h-3.5 w-3.5 fill-current" />
-                      <span>Ferma</span>
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={handleResetHeat}
-                      className="h-11 rounded-2xl border-border dark:border-white/15 font-black uppercase text-xs flex items-center justify-center gap-1.5"
-                    >
-                      <RotateCcw className="h-3.5 w-3.5" />
-                      <span>Reset</span>
-                    </Button>
-                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleResetHeat}
+                    className="w-full h-11 rounded-2xl border-border dark:border-white/15 font-black uppercase text-xs flex items-center justify-center gap-1.5"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    <span>Reset</span>
+                  </Button>
                 )}
 
                 {timerStatus === 'stopped' && (
