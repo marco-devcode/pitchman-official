@@ -16,13 +16,15 @@ import {
 import { Button } from '@/components/ui/button';
 import { Download, AlertTriangle, RefreshCw, Loader2, FileText, ChevronRight } from 'lucide-react';
 import type { Season } from '@/lib/types';
+import type { CsvExportScope } from '@/lib/csv-export';
 
 interface PrivacyDataDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   activeSeason: Season | null;
   isExporting: boolean;
-  onExport: () => void;
+  exportingScope?: CsvExportScope | null;
+  onExport: (scope: CsvExportScope) => void;
   isResetting: boolean;
   onResetSeason: () => void;
 }
@@ -32,10 +34,17 @@ export function PrivacyDataDialog({
   onOpenChange,
   activeSeason,
   isExporting,
+  exportingScope = null,
   onExport,
   isResetting,
   onResetSeason,
 }: PrivacyDataDialogProps) {
+  const individualExports: Array<{ scope: CsvExportScope; label: string }> = [
+    { scope: 'players', label: 'Rosa & Stats' },
+    { scope: 'matches', label: 'Partite' },
+    { scope: 'trainings', label: 'Allenamenti' },
+    { scope: 'tests', label: 'Test Fisici' },
+  ];
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[90vw] sm:max-w-md rounded-3xl bg-background border border-border dark:bg-black dark:border-brand-green/30 shadow-xl dark:shadow-theme text-foreground">
@@ -44,17 +53,46 @@ export function PrivacyDataDialog({
           <DialogDescription className="text-muted-foreground">Esporta i tuoi dati o formatta l'account.</DialogDescription>
         </DialogHeader>
         <div className="space-y-6 pt-2">
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             <Button
-              onClick={onExport}
+              type="button"
+              onClick={() => onExport('all')}
               disabled={isExporting}
-              className="w-full font-black uppercase text-xs h-12 bg-primary dark:bg-black border border-primary dark:border-brand-green/30 text-white dark:text-white hover:opacity-90 dark:hover:bg-black/80 hover:border-primary dark:hover:border-brand-green shadow-sm dark:shadow-themesoft transition-all rounded-xl"
+              className="w-full font-black uppercase text-xs h-11 bg-primary dark:bg-brand-green text-primary-foreground hover:opacity-90 shadow-sm transition-all rounded-xl"
             >
-              <Download className="mr-2 h-4 w-4 text-white dark:text-brand-green" />
-              {isExporting ? "Esportazione..." : "Esporta tutto (CSV)"}
+              {exportingScope === 'all' ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <Download className="mr-2 h-4 w-4" />
+              )}
+              {exportingScope === 'all' ? 'Esportazione...' : 'Esporta tutta la stagione (CSV)'}
             </Button>
-            <p className="text-[10px] text-foreground/40 text-center px-4">
-              Ricevi un file per la squadra e uno per le partite nel tuo dispositivo.
+
+            <div className="grid grid-cols-2 gap-2">
+              {individualExports.map(({ scope, label }) => {
+                const active = exportingScope === scope;
+                return (
+                  <Button
+                    key={scope}
+                    type="button"
+                    variant="outline"
+                    disabled={isExporting}
+                    onClick={() => onExport(scope)}
+                    className="h-9 rounded-xl text-[10px] font-black uppercase tracking-wide border-border dark:border-brand-green/30 text-foreground dark:text-white hover:bg-muted dark:hover:bg-white/5"
+                  >
+                    {active ? (
+                      <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin text-primary dark:text-brand-green" />
+                    ) : (
+                      <Download className="mr-1.5 h-3.5 w-3.5 text-primary dark:text-brand-green" />
+                    )}
+                    {label}
+                  </Button>
+                );
+              })}
+            </div>
+
+            <p className="text-[10px] text-muted-foreground text-center px-2">
+              Compatibile con Excel e Google Sheets (UTF-8, separatore ;)
             </p>
           </div>
 

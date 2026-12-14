@@ -161,8 +161,8 @@ const EvoluzioneChart = dynamic<any>(
     } = mod;
     return function Chart({ data, colors, unit }: any) {
       return (
-        <ResponsiveContainer width="100%" height={190}>
-          <ComposedChart data={data} margin={{ top: 5, right: 12, bottom: 5, left: 10 }}>
+        <ResponsiveContainer width="100%" height={124}>
+          <ComposedChart data={data} margin={{ top: 6, right: 10, bottom: 2, left: 4 }}>
             <defs>
               <linearGradient id="bandaSd" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor={colors.accent} stopOpacity={0.30} />
@@ -177,7 +177,7 @@ const EvoluzioneChart = dynamic<any>(
             />
             <YAxis
               tick={{ fontSize: 9, fill: colors.tick, fontWeight: 900 }}
-              width={42}
+              width={38}
               tickFormatter={(v: number) => formatValue(v, unit)}
             />
             <Tooltip
@@ -201,7 +201,7 @@ const EvoluzioneChart = dynamic<any>(
       );
     };
   }),
-  { ssr: false, loading: () => <Skeleton className="h-52 w-full" /> }
+  { ssr: false, loading: () => <Skeleton className="h-[124px] w-full" /> }
 );
 
 /**
@@ -273,8 +273,8 @@ const DistribuzioneChart = dynamic<any>(
     const { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell, ReferenceLine } = mod;
     return function Chart({ data, colors, unit, media, mediaLabel }: any) {
       return (
-        <ResponsiveContainer width="100%" height={190}>
-          <BarChart data={data} margin={{ top: 5, right: 12, bottom: 5, left: 10 }}>
+        <ResponsiveContainer width="100%" height={140}>
+          <BarChart data={data} margin={{ top: 14, right: 10, bottom: 2, left: 4 }}>
             <CartesianGrid stroke={colors.grid} strokeDasharray="3 3" />
             <XAxis
               dataKey="label"
@@ -282,9 +282,9 @@ const DistribuzioneChart = dynamic<any>(
               interval={0}
               angle={-35}
               textAnchor="end"
-              height={48}
+              height={34}
             />
-            <YAxis tick={{ fontSize: 9, fill: colors.tick, fontWeight: 900 }} width={30} allowDecimals={false} />
+            <YAxis tick={{ fontSize: 9, fill: colors.tick, fontWeight: 900 }} width={26} allowDecimals={false} />
             {/* Linea sulla MEDIA CAMPIONARIA: dice in un colpo d'occhio se i
                 giocatori stanno concentrating sopra o sotto la media. Rosso,
                 cosi' non si confonde con le barre verdi.
@@ -321,7 +321,7 @@ const DistribuzioneChart = dynamic<any>(
       );
     };
   }),
-  { ssr: false, loading: () => <Skeleton className="h-52 w-full" /> }
+  { ssr: false, loading: () => <Skeleton className="h-[140px] w-full" /> }
 );
 
 type SubTab = 'evoluzione' | 'distribuzione';
@@ -506,7 +506,7 @@ export function TestChartsTab({ tests, players }: { tests: PhysicalTest[]; playe
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2.5">
       {/* Sotto-tab Evoluzione / Distribuzione */}
       <div className="flex gap-2 p-1 rounded-2xl bg-muted/50 dark:bg-black/40 border border-border dark:border-brand-green/20">
         {([
@@ -540,7 +540,7 @@ export function TestChartsTab({ tests, players }: { tests: PhysicalTest[]; playe
           </p>
           {grouped.map(g => (
             <Card key={g.name} className="rounded-2xl bg-card dark:bg-black/40 border border-border dark:border-brand-green/20 overflow-hidden">
-              <CardHeader className="pb-0 px-4 pt-4">
+              <CardHeader className="pb-0 px-3.5 pt-2.5">
                 <CardTitle className="text-xs font-black uppercase tracking-tight text-foreground dark:text-white flex items-center justify-between">
                   <span className="truncate">{g.name}</span>
                   <span className="text-[9px] font-bold text-muted-foreground dark:text-muted-foreground/50 shrink-0 ml-2">
@@ -551,11 +551,11 @@ export function TestChartsTab({ tests, players }: { tests: PhysicalTest[]; playe
                   Alone: minimo e massimo squadra attorno alla media
                 </p>
               </CardHeader>
-              <CardContent className="px-2 pb-3 pt-1">
+              <CardContent className="px-2 pb-2 pt-1">
                 {g.series.length > 0 ? (
                   <EvoluzioneChart data={g.series} colors={chartColors} unit={g.unit} />
                 ) : (
-                  <div className="h-44 flex items-center justify-center text-[10px] font-bold uppercase text-muted-foreground dark:text-muted-foreground/40">
+                  <div className="h-28 flex items-center justify-center text-[10px] font-bold uppercase text-muted-foreground dark:text-muted-foreground/40">
                     Nessun dato
                   </div>
                 )}
@@ -624,7 +624,7 @@ export function TestChartsTab({ tests, players }: { tests: PhysicalTest[]; playe
 
           {attivo && distribuzione ? (
             <Card className="rounded-2xl bg-card dark:bg-black/40 border border-border dark:border-brand-green/20 overflow-hidden">
-              <CardHeader className="pb-0 px-4 pt-4">
+              <CardHeader className="pb-0 px-3.5 pt-2.5">
                 <CardTitle className="text-xs font-black uppercase tracking-tight text-foreground dark:text-white flex items-center justify-between">
                   <span className="truncate">{attivo.name}</span>
                   <span className="text-[9px] font-bold text-muted-foreground dark:text-muted-foreground/50 shrink-0 ml-2">
@@ -632,10 +632,10 @@ export function TestChartsTab({ tests, players }: { tests: PhysicalTest[]; playe
                   </span>
                 </CardTitle>
                 <p className="text-[9px] uppercase tracking-widest text-muted-foreground dark:text-muted-foreground/40">
-                  10 quantili — clicca una barra per i nomi
+                  10 quantili · clicca una barra per i nomi
                 </p>
               </CardHeader>
-              <CardContent className="px-2 pb-3 pt-1">
+              <CardContent className="px-2 pb-2 pt-1">
                 <DistribuzioneChart
                   data={distribuzione.buckets}
                   colors={chartColors}
@@ -651,7 +651,7 @@ export function TestChartsTab({ tests, players }: { tests: PhysicalTest[]; playe
               </CardContent>
             </Card>
           ) : (
-            <div className="h-44 flex items-center justify-center text-[10px] font-bold uppercase text-muted-foreground dark:text-muted-foreground/40">
+            <div className="h-28 flex items-center justify-center text-[10px] font-bold uppercase text-muted-foreground dark:text-muted-foreground/40">
               Nessun dato
             </div>
           )}

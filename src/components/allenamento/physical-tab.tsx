@@ -221,8 +221,8 @@ const LineChart = dynamic<{
         unit: string;
       }) {
         return (
-          <ResponsiveContainer width="100%" height={160}>
-            <LC data={data} margin={{ top: 8, right: 12, bottom: 5, left: 10 }}>
+          <ResponsiveContainer width="100%" height={116}>
+            <LC data={data} margin={{ top: 6, right: 10, bottom: 2, left: 4 }}>
               <CartesianGrid stroke={colors.grid} strokeDasharray="3 3" />
               <XAxis
                 dataKey="date"
@@ -231,7 +231,7 @@ const LineChart = dynamic<{
               />
               <YAxis
                 tick={{ fontSize: 9, fill: colors.tick, fontWeight: 900 }}
-                width={40}
+                width={38}
                 tickFormatter={(v: number) => formatValue(v, unit)}
               />
               <Tooltip
@@ -256,7 +256,7 @@ const LineChart = dynamic<{
         );
       };
     }),
-  { ssr: false, loading: () => <Skeleton className="h-40 w-full" /> },
+  { ssr: false, loading: () => <Skeleton className="h-[116px] w-full" /> },
 );
 
 export function PhysicalTab() {
@@ -289,19 +289,19 @@ export function PhysicalTab() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2.5">
       {byTestName.map((group) => (
         <Card
           key={group.testName}
-          className="rounded-3xl bg-card dark:bg-black/40 border border-border dark:border-brand-green/20 overflow-hidden"
+          className="rounded-2xl bg-card dark:bg-black/40 border border-border dark:border-brand-green/20 overflow-hidden"
         >
-          <CardHeader className="pb-0 px-4 pt-4">
-            <CardTitle className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground dark:text-white/30 flex items-center gap-2">
+          <CardHeader className="pb-0 px-3.5 pt-2.5">
+            <CardTitle className="text-[11px] font-black uppercase tracking-wider text-foreground dark:text-white flex items-center gap-2">
               <TrendingUp className="h-3.5 w-3.5 text-primary dark:text-brand-green" />
-              {group.testName} - {group.unit}
+              {group.testName}
             </CardTitle>
           </CardHeader>
-          <CardContent className="pt-2 px-2 pb-4">
+          <CardContent className="pt-1 px-2 pb-2">
             <LineChart data={group.sessions} colors={chartColors} unit={group.unit} />
           </CardContent>
         </Card>

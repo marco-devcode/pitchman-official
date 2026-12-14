@@ -129,11 +129,13 @@ describe('PhysicalTab', () => {
     expect(screen.getByText('2° su 3')).toBeInTheDocument();
   });
 
-  it('renders test chart cards and omits the Confronto squadra section below', () => {
+  it('renders test chart cards without raw unit suffixes and omits the Confronto squadra section below', () => {
     render(<PhysicalTab />);
 
-    expect(screen.getByText(/100 Metri Campo/i)).toBeInTheDocument();
-    expect(screen.getByText(/Salto in Lungo/i)).toBeInTheDocument();
+    expect(screen.getByText('100 Metri Campo')).toBeInTheDocument();
+    expect(screen.getByText('Salto in Lungo')).toBeInTheDocument();
+    expect(screen.queryByText(/secondi_ascendente/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/metri_discendente/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Confronto squadra/i)).not.toBeInTheDocument();
   });
 });

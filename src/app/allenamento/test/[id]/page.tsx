@@ -8,12 +8,13 @@ import { usePlayersStore } from '@/store/usePlayersStore';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useSeasonsStore } from '@/store/useSeasonsStore';
 import { testRepository } from '@/lib/repositories/test-repository';
-import { sortResults, formatValue, formatDate, parseDecimal } from '@/lib/test-utils';
+import { sortResults, formatValue, formatDate, parseDecimal, baseUnit } from '@/lib/test-utils';
 import { PhysicalTest, TestResult, Player } from '@/lib/types';
-import { ArrowLeft, Trophy, Edit3, Save, Loader2, Plus, X } from 'lucide-react';
+import { ArrowLeft, Trophy, Edit3, Save, Loader2, Plus, X, Timer } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { TestStopwatchDialog } from '@/components/allenamento/test-stopwatch-dialog';
 import { cn } from '@/lib/utils';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
@@ -73,6 +74,7 @@ export default function TestDetailPage() {
   return (
     <TestDetail
       test={test}
+      allTests={tests}
       players={players}
       getPlayerName={getPlayerName}
       userId={user?.id}
@@ -85,6 +87,7 @@ export default function TestDetailPage() {
 
 function TestDetail({
   test,
+  allTests,
   players,
   getPlayerName,
   userId,
@@ -93,6 +96,7 @@ function TestDetail({
   currentSetNumber,
 }: {
   test: PhysicalTest;
+  allTests: PhysicalTest[];
   players: Player[];
   getPlayerName: (id: string) => string;
   userId: string | undefined;
@@ -101,6 +105,7 @@ function TestDetail({
   currentSetNumber: number;
 }) {
   const [editing, setEditing] = useState(false);
+  const [stopwatchOpen, setStopwatchOpen] = useState(false);
   const [draftResults, setDraftResults] = useState<Map<string, string>>(() => {
     const m = new Map<string, string>();
     test.results.forEach(r => m.set(r.playerId, String(r.value)));
@@ -214,15 +219,29 @@ function TestDetail({
               </Button>
             </div>
           ) : (
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setEditing(true)}
-              className="h-9 w-9 rounded-full bg-primary/10 dark:bg-brand-green/10 text-primary dark:text-brand-green hover:bg-primary/20 dark:hover:bg-brand-green/20"
-              title="Modifica"
-            >
-              <Edit3 className="h-4 w-4" />
-            </Button>
+            <>
+              {baseUnit(test.unit) === 'secondi' && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setStopwatchOpen(true)}
+                  className="h-9 px-3 rounded-full bg-primary/10 dark:bg-brand-green/10 text-foreground dark:text-white hover:bg-primary/20 dark:hover:bg-brand-green/20 font-black uppercase text-[10px] gap-1.5"
+                  title="Cronometro"
+                >
+                  <Timer className="h-3.5 w-3.5 text-primary dark:text-brand-green" />
+                  <span>Cronometro</span>
+                </Button>
+              )}
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setEditing(true)}
+                className="h-9 w-9 rounded-full bg-primary/10 dark:bg-brand-green/10 text-primary dark:text-brand-green hover:bg-primary/20 dark:hover:bg-brand-green/20"
+                title="Modifica"
+              >
+                <Edit3 className="h-4 w-4" />
+              </Button>
+            </>
           )}
         </div>
       </PageHeader>
@@ -277,7 +296,6 @@ function TestDetail({
           SET {currentSetNumber}
         </span>
         <span className="text-[10px] font-bold uppercase text-muted-foreground dark:text-muted-foreground/60">• {formatDate(test.date)}</span>
-        <span className="text-[10px] font-bold uppercase text-muted-foreground dark:text-muted-foreground/60">• {test.unit}</span>
         <span className="text-[10px] font-bold uppercase text-muted-foreground dark:text-muted-foreground/60 ml-auto">
           {test.results.length} {test.results.length === 1 ? 'giocatore' : 'giocatori'}
         </span>
@@ -318,7 +336,7 @@ function TestDetail({
                     className="w-24 h-9 text-right text-xs font-black rounded-lg bg-background dark:bg-black border border-border dark:border-brand-green/20 pr-8 focus-visible:ring-1 focus-visible:ring-primary dark:focus-visible:ring-brand-green focus-visible:border-primary dark:focus-visible:border-brand-green"
                   />
                   <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[9px] text-muted-foreground dark:text-muted-foreground/40 font-bold">
-                    {test.unit === 'secondi' ? 's' : test.unit === 'metri' ? 'm' : ''}
+                    {baseUnit(test.unit) === 'secondi' ? 's' : baseUnit(test.unit) === 'metri' ? 'm' : ''}
                   </span>
                 </div>
               ) : (
@@ -359,6 +377,14 @@ function TestDetail({
           </div>
         </div>
       )}
+      <TestStopwatchDialog
+        open={stopwatchOpen}
+        onOpenChange={setStopwatchOpen}
+        players={players}
+        existingTests={allTests}
+        initialTargetTest={test}
+        onSaved={() => setStopwatchOpen(false)}
+      />
     </div>
   );
 }

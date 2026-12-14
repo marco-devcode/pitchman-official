@@ -9,11 +9,12 @@ import { useAuthStore } from '@/store/useAuthStore';
 import type { PhysicalTest } from '@/lib/types';
 import { sortResults, formatValue, formatDate } from '@/lib/test-utils';
 import { testRepository } from '@/lib/repositories/test-repository';
-import { Plus, Activity, Users, Trophy, Save, ArrowLeft, Trash2, Edit3 } from 'lucide-react';
+import { Plus, Activity, Users, Trophy, Save, ArrowLeft, Trash2, Edit3, Timer } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { PhysicalTestDialog } from '@/components/allenamento/physical-test-dialog';
 import { TestChartsTab } from '@/components/allenamento/test-charts-tab';
+import { TestStopwatchDialog } from '@/components/allenamento/test-stopwatch-dialog';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -50,6 +51,7 @@ export default function PhysicalTestsPage() {
   const [selectedTest, setSelectedTest] = useState<PhysicalTest | null>(null);
   const [testToDelete, setTestToDelete] = useState<PhysicalTest | null>(null);
   const [view, setView] = useState<'list' | 'charts'>('list');
+  const [stopwatchOpen, setStopwatchOpen] = useState(false);
 
   const getPlayerName = useCallback((id: string): string => {
     const p = players.find(pl => pl.id === id);
@@ -161,6 +163,16 @@ export default function PhysicalTestsPage() {
                 nessun'altra parte e risultava un tasto diverso dal resto. */}
             <Button
               variant="ghost"
+              onClick={() => setStopwatchOpen(true)}
+              className="h-10 px-3 rounded-xl bg-muted/30 dark:bg-white/5 border border-border/50 dark:border-brand-green/10 hover:bg-muted dark:hover:bg-brand-green/10 flex items-center justify-center gap-2 group transition-all active:scale-95"
+            >
+              <Timer className="h-4 w-4 text-primary dark:text-brand-green group-hover:scale-110 transition-transform" />
+              <span className="text-[10px] font-black uppercase tracking-tighter text-muted-foreground group-hover:text-foreground dark:group-hover:text-white transition-colors">
+                Cronometro
+              </span>
+            </Button>
+            <Button
+              variant="ghost"
               onClick={() => { setSelectedTest(null); setDialogOpen(true); }}
               className="h-10 px-3 rounded-xl bg-muted/30 dark:bg-white/5 border border-border/50 dark:border-brand-green/10 hover:bg-muted dark:hover:bg-brand-green/10 flex items-center justify-center gap-2 group transition-all active:scale-95"
             >
@@ -256,7 +268,7 @@ export default function PhysicalTestsPage() {
                           )}
                         </div>
                         <p className="text-[9px] text-muted-foreground/50 uppercase mt-0.5">
-                          {formatDate(group.lastTest.date)} • {group.type} • {group.unit}
+                          {formatDate(group.lastTest.date)} · {group.type === 'velocita' ? 'Velocità' : group.type === 'resistenza' ? 'Resistenza' : group.type}
                         </p>
                       </div>
                       <div className="flex items-center gap-1.5 text-[9px] font-black text-muted-foreground/50 shrink-0">
@@ -336,6 +348,16 @@ export default function PhysicalTestsPage() {
       ) : (
         <TestChartsTab tests={tests} players={players} />
       )}
+      <TestStopwatchDialog
+        open={stopwatchOpen}
+        onOpenChange={setStopwatchOpen}
+        players={players}
+        existingTests={tests}
+        onSaved={(id) => {
+          setStopwatchOpen(false);
+          router.push(`/allenamento/test/${id}`);
+        }}
+      />
     </div>
   );
 }

@@ -15,6 +15,16 @@ import { PiTrafficCone } from "react-icons/pi";
 import { useToast } from '@/hooks/use-toast';
 import { playerRepository } from '@/lib/repositories/player-repository';
 import { matchRepository } from '@/lib/repositories/match-repository';
+import { trainingRepository } from '@/lib/repositories/training-repository';
+import { testRepository } from '@/lib/repositories/test-repository';
+import {
+  buildCsvFilename,
+  buildMatchesCsv,
+  buildPhysicalTestsCsv,
+  buildPlayersCsv,
+  buildTrainingsCsv,
+  type CsvExportScope,
+} from '@/lib/csv-export';
 import { GiSoccerBall } from "react-icons/gi";
 import { useThemeStore } from '@/store/useThemeStore';
 import { ThemeColorDialog } from '@/components/theme/theme-color-panel';
@@ -55,7 +65,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 export default function AltroPage() {
   const [isAddingSeason, setIsAddingSeason] = useState(false);
   const [isDeletingSeason, setIsDeletingSeason] = useState(false);
-  const [isExporting, setIsExporting] = useState(false);
+  const [exportingScope, setExportingScope] = useState<CsvExportScope | null>(null);
+  const isExporting = exportingScope !== null;
   const [isResetting, setIsResetting] = useState(false);
   const [newSeasonName, setNewSeasonName] = useState('');
   const [seasonToDelete, setSeasonToDelete] = useState<{ id: string, name: string } | null>(null);
@@ -326,35 +337,6 @@ export default function AltroPage() {
     router.push('/login');
   };
 
-  const convertToCSV = (data: any[]) => {
-    if (data.length === 0) return '';
-    const flattenedData = data.map(item => {
-      const flatItem: { [key: string]: any } = {};
-      for (const key in item) {
-        if (typeof item[key] === 'object' && item[key] !== null && !Array.isArray(item[key])) {
-          for (const subKey in item[key]) {
-            flatItem[`${key}_${subKey}`] = item[key][subKey];
-          }
-        } else {
-          flatItem[key] = item[key];
-        }
-      }
-      return flatItem;
-    });
-    const headers = Object.keys(flattenedData[0]);
-    const csvRows = [headers.join(',')];
-    for (const row of flattenedData) {
-      const values = headers.map(header => {
-        let value = row[header];
-        if (value === null || value === undefined) value = '';
-        else if (typeof value === 'string') value = `"${value.replace(/"/g, '""')}"`;
-        return value;
-      });
-      csvRows.push(values.join(','));
-    }
-    return csvRows.join('\n');
-  }
-
   const downloadCSV = (csvString: string, filename: string) => {
     const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement("a");
@@ -365,28 +347,124 @@ export default function AltroPage() {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-  }
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
 
-  const handleExport = async () => {
+  const handleExport = async (scope: CsvExportScope = 'all') => {
     if (!user || !activeSeason) {
-      toast({ variant: "destructive", title: "Nessuna stagione attiva", description: "Seleziona una stagione prima di esportare." });
+      toast({
+        variant: "destructive",
+        title: "Nessuna stagione attiva",
+        description: "Seleziona una stagione prima di esportare.",
+      });
       return;
     }
-    setIsExporting(true);
-    try {
-      const players = await playerRepository.getAll(user.id, activeSeason.id);
-      const playersCSV = convertToCSV(players);
-      downloadCSV(playersCSV, `pitchman_players_${user.username}.csv`);
 
-      const matches = await matchRepository.getAll(user.id, activeSeason.id);
-      const matchesCSV = convertToCSV(matches);
-      downloadCSV(matchesCSV, `pitchman_matches_${user.username}.csv`);
+    setExportingScope(scope);
+    try {
+      const needDetailed = scope === 'all' || scope === 'players' || scope === 'matches';
+      const needTrainings = scope === 'all' || scope === 'players' || scope === 'trainings';
+      const needTests = scope === 'all' || scope === 'tests';
+
+      if (needDetailed) {
+        await useStatsStore.getState().loadDetailedStats(activeSeason.id);
+      }
+
+      const detailedContext = useStatsStore.getState().loadedSeasonId === activeSeason.id
+        ? useStatsStore.getState().detailedContext
+        : null;
+
+      const [players, matches, sessions, tests] = await Promise.all([
+        scope === 'trainings' || scope === 'players' || scope === 'matches' || scope === 'tests' || scope === 'all'
+          ? (detailedContext?.players?.length
+              ? Promise.resolve(detailedContext.players)
+              : playerRepository.getAll(user.id, activeSeason.id))
+          : Promise.resolve([]),
+        scope === 'all' || scope === 'matches'
+          ? (detailedContext?.matches?.length
+              ? Promise.resolve(detailedContext.matches)
+              : matchRepository.getAll(user.id, activeSeason.id))
+          : Promise.resolve([]),
+        needTrainings ? trainingRepository.getAll(activeSeason.id) : Promise.resolve([]),
+        needTests ? testRepository.getTestsBySeason(activeSeason.id) : Promise.resolve([]),
+      ]);
+
+      const files: Array<{ filename: string; content: string; label: string }> = [];
+
+      if (scope === 'all' || scope === 'players') {
+        const csv = buildPlayersCsv({ players, detailedContext, sessions });
+        if (csv) {
+          files.push({
+            filename: buildCsvFilename('rosa', activeSeason.name),
+            content: csv,
+            label: 'Rosa & Stats',
+          });
+        }
+      }
+
+      if (scope === 'all' || scope === 'matches') {
+        const csv = buildMatchesCsv({ matches, detailedContext, players });
+        if (csv) {
+          files.push({
+            filename: buildCsvFilename('partite', activeSeason.name),
+            content: csv,
+            label: 'Partite',
+          });
+        }
+      }
+
+      if (scope === 'all' || scope === 'trainings') {
+        const csv = buildTrainingsCsv({ sessions, totalPlayers: players.length });
+        if (csv) {
+          files.push({
+            filename: buildCsvFilename('allenamenti', activeSeason.name),
+            content: csv,
+            label: 'Allenamenti',
+          });
+        }
+      }
+
+      if (scope === 'all' || scope === 'tests') {
+        const csv = buildPhysicalTestsCsv({ tests, players });
+        if (csv) {
+          files.push({
+            filename: buildCsvFilename('test_fisici', activeSeason.name),
+            content: csv,
+            label: 'Test Fisici',
+          });
+        }
+      }
+
+      if (files.length === 0) {
+        toast({
+          title: "Nessun dato da esportare",
+          description: "Non ci sono ancora dati registrati per questa sezione.",
+        });
+        return;
+      }
+
+      for (let i = 0; i < files.length; i += 1) {
+        const file = files[i];
+        downloadCSV(file.content, file.filename);
+        if (i < files.length - 1) {
+          await new Promise((resolve) => setTimeout(resolve, 250));
+        }
+      }
+
+      toast({
+        title: "Esportazione completata",
+        description:
+          files.length === 1
+            ? `Scaricato ${files[0].label} (pronto per Excel e Google Sheets).`
+            : `Scaricati ${files.length} file CSV (${files.map((f) => f.label).join(', ')}).`,
+      });
     } catch (error) {
+      console.error("CSV export error:", error);
       toast({ variant: "destructive", title: "Esportazione fallita" });
     } finally {
-      setIsExporting(false);
+      setExportingScope(null);
     }
-  }
+  };
 
   const handleResetSeason = async () => {
     if (!user || !activeSeason) return;
@@ -890,6 +968,7 @@ export default function AltroPage() {
         onOpenChange={setIsPrivacyOpen}
         activeSeason={activeSeason}
         isExporting={isExporting}
+        exportingScope={exportingScope}
         onExport={handleExport}
         isResetting={isResetting}
         onResetSeason={handleResetSeason}
