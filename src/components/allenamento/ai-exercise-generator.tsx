@@ -194,9 +194,22 @@ export function GeneratedDrillResultPanel({
         })}
       </div>
 
-      <p className="text-[11px] text-muted-foreground leading-relaxed">
-        {entry.drill.description}
-      </p>
+      {entry.drill.objectives && (
+        <div className="rounded-xl border border-border/60 dark:border-brand-green/20 bg-muted/30 dark:bg-black/30 px-3 py-2">
+          <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground mb-0.5">
+            Obiettivi
+          </p>
+          <p className="text-[11px] font-semibold text-foreground dark:text-white leading-snug">
+            {entry.drill.objectives}
+          </p>
+        </div>
+      )}
+
+      <div className="rounded-xl border border-border/50 dark:border-white/10 bg-muted/20 dark:bg-black/25 p-3 max-h-48 overflow-y-auto">
+        <p className="text-[11px] text-foreground/85 dark:text-white/85 leading-relaxed whitespace-pre-wrap">
+          {entry.drill.description}
+        </p>
+      </div>
 
       <ExercisePlayer
         key={`${attiva}-${entry.drill.id}`}
@@ -373,8 +386,9 @@ export function AiExerciseGenerator({ open, onOpenChange }: Props) {
     try {
       await addExercise({
         name: entry.drill.name,
+        objectives: entry.drill.objectives,
         description: entry.drill.description,
-        focus: [],
+        focus: entry.drill.category ? [entry.drill.category] : [],
         visibility: 'private',
         media: [],
         playerCount: [String(tattico.playersShown)],
@@ -714,8 +728,9 @@ export function VisionExerciseScanner({ open, onOpenChange }: Props) {
     try {
       await addExercise({
         name: entry.drill.name,
+        objectives: entry.drill.objectives,
         description: entry.drill.description,
-        focus: [],
+        focus: entry.drill.category ? [entry.drill.category] : [],
         visibility: 'private',
         media: [],
         playerCount: [String(tattico.playersShown)],

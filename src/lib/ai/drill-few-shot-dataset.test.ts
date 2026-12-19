@@ -21,6 +21,11 @@ describe('ONSIDE_DRILL_DATASET', () => {
         id: entry.id,
         fixes: [],
       });
+      expect(repaired!.drill.objectives).toBeTruthy();
+      expect(repaired!.drill.description).toContain('ORGANIZZAZIONE');
+      expect(repaired!.drill.description).toContain('SVOLGIMENTO');
+      expect(repaired!.drill.description).toContain('REGOLE');
+      expect(repaired!.drill.description).toContain("TEMI PER L'ALLENATORE");
 
       const tactical = drillToTactical(repaired!.drill);
       expect(tactical.initialEntities.length).toBeGreaterThan(0);

@@ -550,6 +550,7 @@ export function repairDrill(input: Drill | null | undefined): RepairResult | nul
     drill: {
       id: drill.id || 'drill',
       name: drill.name || 'Esercizio',
+      ...(drill.objectives ? { objectives: drill.objectives } : {}),
       description: drill.description || '',
       category: drill.category || '',
       ageGroup: drill.ageGroup || '',

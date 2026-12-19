@@ -99,7 +99,7 @@ const StepSchema = z.object({
   description: z
     .string()
     .describe(
-      'In italiano: cosa succede in questo step e PERCHE\' tatticamente. Due-tre frasi.',
+      "In italiano tecnico da campo (presente indicativo, 1-2 frasi asciutte): azione tattica e principio allenato (es. controllo orientato, smarcamento preventivo, gioco a muro, scarico, attacco della profondita').",
     ),
   duration: z.number().describe('Durata dello step in MILLISECONDI.'),
   actions: z.array(ActionSchema).describe('Cosa avviene dentro questo step.'),
@@ -114,7 +114,17 @@ const PitchSchema = z.object({
 export const DrillSchema = z.object({
   id: z.string().describe("ID univoco della variante, es. 'variante-1'."),
   name: z.string().describe("Titolo dell'esercizio, max 60 caratteri."),
-  description: z.string().describe("Descrizione in italiano, 2-4 frasi: obiettivo e come si esegue."),
+  objectives: z
+    .string()
+    .optional()
+    .describe(
+      'Obiettivi tecnico-tattici in stile manuale calcistico italiano, separati da virgola (es. "Trasmissione, Controllo orientato, Smarcamento, Creazione linee di passaggio, Transizione negativa").',
+    ),
+  description: z
+    .string()
+    .describe(
+      "Scheda tecnica in italiano stile manuale calcistico (YouCoach), divisa con righe vuote in 4 blocchi netti: ORGANIZZAZIONE (1 paragrafo breve con dimensioni campo, materiale, divisione squadre e palla iniziale), SVOLGIMENTO (elenco puntato con '- ', presente indicativo 3a persona, senza punto finale), REGOLE (2-3 vincoli sintetici con '- ', tocchi/punteggio/rotazione), TEMI PER L'ALLENATORE (2-4 coaching point con '- ' all'infinito: Curare..., Verificare..., Incitare...).",
+    ),
   category: z.string().describe('Categoria: costruzione, finalizzazione, pressing, transizione, possesso.'),
   ageGroup: z.string().describe("Fascia d'eta': U8, U10, U12, U14, U16, Senior."),
   pitch: PitchSchema,
@@ -195,7 +205,24 @@ REGOLE OBBLIGATORIE:
 8. Usa 4 "cone" agli angoli per delimitare chiaramente una griglia, rondo o area di partitella (e abbina eventualmente una "zone" centrata esattamente sul rettangolo dei coni con width/height identici). Quando l'esercizio prevede porticine di coni/gates, usa coppie di "cone" distanti 10-16 unita'. Inserisci kind "zone" SOLO se l'esercizio richiede davvero un'area delimitata esplicita (al massimo 2 zone).
 9. Crea una sequenza animata fluida e leggibile di 3-5 step in "sequence", abbinando in ogni step 1 azione palla ("pass"/"shoot"/"dribble") a 1-2 movimenti senza palla sincronizzati ("run"/"move") sfasati tramite "startAt" (200..1200ms).
 10. Un giocatore vicino a un cono sta ACCANTO al cono (scarto di almeno 6 unita'), mai sopra.
-11. Usa "label" brevi (1-2 caratteri: "1".."11", "GK", "J") per mantenere le pedine circolari pulite e leggibili.`;
+11. Usa "label" brevi (1-2 caratteri: "1".."11", "GK", "J") per mantenere le pedine circolari pulite e leggibili.
+
+STILE COPY (MANUALE TECNICO ITALIANO STILE YOUCOACH):
+- Registro oggettivo, tecnico e da campo: zero enfasi, zero frasi motivazionali generiche.
+- "objectives": elenca 4-6 obiettivi tecnico-tattici separati da virgola (es. "Trasmissione, Controllo orientato, Smarcamento, Ampiezza, Transizione negativa").
+- "description": scrivi la scheda divisa esattamente in 4 blocchi separati da una riga vuota, con intestazione MAIUSCOLA su riga propria:
+  ORGANIZZAZIONE
+  (1 paragrafo compatto di 2-4 frasi con verbi all'infinito: "Creare un quadrato/rettangolo di gioco di...", "Suddividere i giocatori in...", "Posizionare...", "Palla a...".)
+
+  SVOLGIMENTO
+  - (2-4 punti elenco al presente indicativo 3a persona: "Al via dell'allenatore...", "trasmette palla a...", "riceve con controllo orientato", "effettua uno smarcamento", "finalizza l'azione", SENZA punto finale sui punti elenco)
+
+  REGOLE
+  - (2-3 vincoli sintetici su tocchi es. "Tocchi liberi" o "Massimo due tocchi", punteggio e rotazione/cambio ruolo, SENZA punto finale)
+
+  TEMI PER L'ALLENATORE
+  - (2-4 coaching point all'infinito o con deve/devono: "Curare l'orientamento del corpo a 180 gradi", "Verificare lo scaglionamento continuo per liberare due linee di passaggio", "Incitare la reazione immediata alla transizione negativa", SENZA punto finale)
+- Privilegia lessico tecnico italiano: controllo orientato, smarcamento preventivo, contromovimento, linea di passaggio, gioco a muro, scarico, cambio gioco, scaglionamento, attaccare la profondita', eludere il pressing, portatore di palla, ricevente, sponde esterne, reazione alla transizione negativa, calciare di prima intenzione.`;
 
 export interface DrillChainResult {
   drill: Drill;
@@ -314,6 +341,7 @@ export async function executeDrillModelChain(params: {
 function summarizeBaseDrill(drill: Drill): string {
   const compact = {
     name: drill.name,
+    objectives: drill.objectives,
     description: drill.description,
     category: drill.category,
     ageGroup: drill.ageGroup,

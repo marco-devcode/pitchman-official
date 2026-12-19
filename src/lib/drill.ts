@@ -102,6 +102,8 @@ export interface DrillPitch {
 export interface Drill {
   id: string;
   name: string;
+  /** Obiettivi tecnico-tattici principali e secondari in stile manuale calcistico italiano. */
+  objectives?: string;
   description: string;
   category: string;
   ageGroup: string;

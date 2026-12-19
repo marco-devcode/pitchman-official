@@ -28,8 +28,27 @@ export const VISION_FEW_SHOT_EXAMPLES: VisionFewShotExample[] = [
     drill: {
       id: 'vision-rondo-6v2',
       name: 'Rondo 6v2 circolare',
-      description:
-        'Sei giocatori blu si dispongono in cerchio alternati a sei coni mentre due pressori rossi difendono all interno. Il possesso parte dal giocatore blu in basso a destra (puntino pieno).',
+      objectives:
+        'Trasmissione, Controllo orientato, Smarcamento, Creazione linee di passaggio, Intercetto, Transizione negativa',
+      description: `ORGANIZZAZIONE
+Creare un perimetro circolare di circa 16x16 metri alternando sei coni ai sei giocatori blu. Posizionare due difendenti rossi all'interno del cerchio. Palla iniziale al giocatore blu in basso a destra (individuato dal puntino nero nel disegno).
+
+SVOLGIMENTO
+- Al via dell'allenatore, i sei blu mantengono il possesso cercando di muovere rapidamente la coppia rossa
+- Il portatore trasmette rasoterra aprendo la linea di passaggio verso il lato meno congestionato
+- I giocatori esterni si aggiustano continuamente tra i coni per offrire due appoggi puliti
+- Quando i rossi intercettano o la palla esce, avviene il cambio di ruolo con chi ha perso il possesso
+
+REGOLE
+- Tocchi liberi o massimo due tocchi per alzare la velocità di esecuzione
+- Ogni 10 passaggi consecutivi si conquista un punto
+- Cambio immediato del difendente al recupero del pallone
+
+TEMI PER L'ALLENATORE
+- Curare la postura aperta e il controllo orientato dei giocatori esterni
+- Verificare la qualità del sostegno senza creare linee di passaggio piatte
+- Incitare i due rossi a lavorare in coppia chiudendo lo spazio centrale
+- Sollecitare reazione immediata alla transizione negativa`,
       category: 'possesso',
       ageGroup: 'U14',
       pitch: { shape: 'rectangle', width: 16, height: 16 },
@@ -92,8 +111,26 @@ export const VISION_FEW_SHOT_EXAMPLES: VisionFewShotExample[] = [
     drill: {
       id: 'vision-rondo-4v2',
       name: 'Rondo 4v2 nel quadrato',
-      description:
-        'Quattro giocatori blu ai vertici del quadrato delimitato dai quattro coni contro due pressori rossi interni. Il pallone parte dal giocatore blu in alto a destra (puntino nero).',
+      objectives:
+        'Trasmissione, Controllo orientato, Smarcamento, Linee di passaggio, Intercetto, Reazione alla perdita palla',
+      description: `ORGANIZZAZIONE
+Creare un quadrato di gioco di 12x12 metri delimitato da quattro coni agli angoli. Disporre quattro giocatori blu accanto ai coni esterni e due difendenti rossi all'interno. Palla iniziale al giocatore blu in alto a destra (puntino nero nel disegno).
+
+SVOLGIMENTO
+- Al segnale dell'allenatore, i quattro blu mantengono il possesso lungo il perimetro del quadrato
+- Il portatore trasmette sul lato libero o in diagonale per eludere la pressione centrale
+- I compagni senza palla si spostano lungo il lato per garantire angoli di passaggio puliti
+- A recupero avvenuto o palla uscita, chi ha perso il possesso entra come difendente
+
+REGOLE
+- Massimo due tocchi per favorire velocità di scelta e trasmissione
+- Cambio del difendente ogni volta che un rosso intercetta il pallone
+- Passaggi consentiti solo rasoterra
+
+TEMI PER L'ALLENATORE
+- Curare l'orientamento del corpo prima della ricezione per guardare l'appoggio successivo
+- Incitare a muoversi subito dopo il passaggio mantenendo ampiezza accanto ai coni
+- Verificare la collaborazione difensiva nella chiusura della linea interna`,
       category: 'possesso',
       ageGroup: 'U14',
       pitch: { shape: 'rectangle', width: 12, height: 12 },
@@ -152,8 +189,26 @@ export const VISION_FEW_SHOT_EXAMPLES: VisionFewShotExample[] = [
     drill: {
       id: 'vision-onside-2v2-small-goals',
       name: '2v2 su mini-porte con file in attesa',
-      description:
-        'Una coppia blu sfida una coppia rossa con una mini-porta per lato. I quattro giocatori rossi in alto a sinistra e i quattro blu in basso a destra restano visibili fuori dal campo in attesa del proprio turno.',
+      objectives:
+        'Duello 2 contro 2, Smarcamento, Transizione offensiva e difensiva, Conduzione, Finalizzazione',
+      description: `ORGANIZZAZIONE
+Creare un campo di 20x15 metri con una mini-porta su ciascuna linea di fondo. Schierare una coppia blu contro una coppia rossa all'interno dello spazio attivo, lasciando visibili fuori dal campo le due file in attesa: quattro rossi in alto a sinistra e quattro blu in basso a destra. Palla iniziale al blu numero 9.
+
+SVOLGIMENTO
+- Al via dell'allenatore, i due blu attaccano la mini-porta opposta sfruttando conduzione e combinazione rapida
+- Il portatore punta il primo difensore per liberare la linea di passaggio verso il compagno smarcato
+- I due rossi difendono in collaborazione cercando di ripartire subito in transizione dopo il recupero
+- Le coppie esterne restano pronte fuori dal campo per dare il cambio al termine di ogni azione
+
+REGOLE
+- Tocchi liberi con conclusione rapida una volta creata la linea di tiro
+- Ripresa immediata dal lato opposto al termine del duello o se la palla esce
+- Rotazione continua tra le coppie attive e i gruppi in attesa
+
+TEMI PER L'ALLENATORE
+- Curare la conduzione a testa alta per leggere subito lo spazio libero davanti alla mini-porta
+- Verificare la distanza di collaborazione tra i due compagni sia in fase offensiva sia difensiva
+- Incitare la massima intensità nelle transizioni subito dopo il recupero o la perdita del pallone`,
       category: 'transizione',
       ageGroup: 'U12',
       pitch: { shape: 'rectangle', width: 20, height: 15 },
@@ -216,8 +271,26 @@ export const VISION_FEW_SHOT_EXAMPLES: VisionFewShotExample[] = [
     drill: {
       id: 'vision-1v1-finish',
       name: 'Conclusione 1 contro portiere',
-      description:
-        'L attaccante parte fronte alla porta con il pallone (puntino nero) e conclude contro il portiere posizionato davanti alla porta con rete.',
+      objectives:
+        'Conduzione rapida, Finalizzazione, Tiro di precisione, Presa di posizione del portiere',
+      description: `ORGANIZZAZIONE
+Utilizzare una porzione di metà campo di 30x25 metri con una porta grande sul lato basso difesa dal portiere (cerchio nero posizionato davanti alla porta con rete nel disegno). Collocare l'attaccante blu frontalmente con la palla iniziale (puntino nero).
+
+SVOLGIMENTO
+- Al segnale dell'allenatore, l'attaccante conduce frontalmente verso la porta riducendo la distanza dal portiere
+- Il portiere si posiziona sull'asse palla-centro porta pronto ad accorciare lo specchio
+- Seguendo la direzione indicata, l'attaccante finalizza con un tiro preciso verso l'angolo libero
+- Al termine dell'azione si recupera la sfera e si riparte dalla stazione iniziale
+
+REGOLE
+- Tiro da effettuare entro la distanza prevista dall'area
+- Non è ammesso rallentare eccessivamente prima della conclusione
+- Recupero rapido tra una ripetizione e l'altra per mantenere alta la concentrazione
+
+TEMI PER L'ALLENATORE
+- Curare la rapidità e il controllo della conduzione prima del calcio
+- Verificare che il tiratore alzi lo sguardo per leggere il posizionamento del portiere
+- Curare postura del corpo, caviglia rigida e punto d'impatto al momento del tiro`,
       category: 'finalizzazione',
       ageGroup: 'U14',
       pitch: { shape: 'half-pitch', width: 30, height: 25 },

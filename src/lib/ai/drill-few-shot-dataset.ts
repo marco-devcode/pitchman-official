@@ -39,8 +39,27 @@ export const ONSIDE_DRILL_DATASET: DrillFewShotEntry[] = [
     drill: {
       id: 'onside-rondo-4v2',
       name: 'Rondo 4v2 con apertura di linea',
-      description:
-        'Quattro possessori blu sui lati di un quadrato delimitato da coni sfidano due pressori rossi interni. Chi non ha palla si muove sul lato per aprire sempre due linee di passaggio pulite.',
+      objectives:
+        'Trasmissione, Controllo orientato, Smarcamento, Creazione linee di passaggio, Intercetto, Transizione negativa',
+      description: `ORGANIZZAZIONE
+Creare un quadrato di gioco di 12x12 metri con quattro coni agli angoli. Posizionare quattro giocatori blu lungo il perimetro esterno e due difendenti rossi all'interno. Palla iniziale al giocatore blu sul lato alto.
+
+SVOLGIMENTO
+- Al via dell'allenatore, i quattro blu mantengono il possesso della palla cercando di eludere la pressione dei due rossi interni
+- Il portatore di palla trasmette lungo il perimetro oppure trova la linea diagonale aperta
+- I giocatori senza palla modificano costantemente la posizione sul lato per garantire due appoggi liberi
+- Quando i difendenti intercettano o fanno uscire il pallone, avviene il cambio di ruolo con il possessore che ha commesso l'errore
+
+REGOLE
+- Tocchi liberi in prima fase, poi massimo due tocchi
+- Ogni 8 passaggi consecutivi la coppia in possesso conquista un punto
+- Cambio immediato del difendente al recupero della palla
+
+TEMI PER L'ALLENATORE
+- Curare l'orientamento del corpo del ricevente per vedere sia la palla sia il compagno successivo
+- Verificare lo scaglionamento continuo dei blu esterni evitando linee piatte
+- Incitare i due rossi a chiudere le linee di passaggio interne prima di uscire sul portatore
+- Sollecitare una reazione immediata alla transizione negativa in caso di palla persa`,
       category: 'possesso',
       ageGroup: 'U14',
       pitch: { shape: 'rectangle', width: 12, height: 12 },
@@ -126,8 +145,27 @@ export const ONSIDE_DRILL_DATASET: DrillFewShotEntry[] = [
     drill: {
       id: 'onside-rondo-3v3-plus-3',
       name: 'Possesso posizionale 3v3+3',
-      description:
-        'Tre blu e tre rossi si contendono il possesso aiutati da tre jolly gialli: due sui lati corti e uno dentro il campo. Obiettivo: collegare un lato corto all altro usando il jolly centrale come terzo uomo.',
+      objectives:
+        'Mantenimento del possesso, Gioco posizionale, Terzo uomo, Cambio gioco, Orientamento del corpo, Transizioni',
+      description: `ORGANIZZAZIONE
+Creare un rettangolo di gioco di 22x16 metri con quattro coni agli angoli. Suddividere i giocatori in due squadre da tre elementi (blu contro rossi) più tre jolly gialli: due collocati sui lati corti come sponde esterne e uno all'interno del campo. Palla iniziale al jolly giallo sinistro.
+
+SVOLGIMENTO
+- Al segnale dell'allenatore, la squadra blu si associa ai tre jolly gialli per creare superiorità numerica 6 contro 3
+- Il gioco si sviluppa da un lato corto all'altro cercando di attivare il jolly centrale come terzo uomo
+- I tre rossi lavorano in blocco per chiudere il corridoio centrale e indirizzare la manovra verso l'esterno
+- A palla recuperata i ruoli si invertono immediatamente e i rossi diventano la squadra in possesso
+
+REGOLE
+- Massimo due tocchi per i jolly esterni, liberi o due tocchi per i giocatori interni
+- Si conquista un punto collegando le due sponde corte opposte passando almeno una volta dal centro
+- Rotazione dei jolly al termine di ogni serie
+
+TEMI PER L'ALLENATORE
+- Curare la postura aperta del jolly centrale per leggere le intenzioni del portatore prima di ricevere
+- Incitare i blu a creare triangoli di possesso e non affollare la stessa zona
+- Verificare i tempi di smarcamento preventivo sul lato opposto alla palla
+- Richiedere riaggressione immediata sul portatore al momento della transizione negativa`,
       category: 'possesso',
       ageGroup: 'U16',
       pitch: { shape: 'rectangle', width: 22, height: 16 },
@@ -215,8 +253,27 @@ export const ONSIDE_DRILL_DATASET: DrillFewShotEntry[] = [
     drill: {
       id: 'onside-2v2-small-goals',
       name: '2v2 su quattro mini porte',
-      description:
-        'Due blu contro due rossi dentro un campo rettangolare con due mini porte per linea di fondo. La combinazione punta ad isolare il 2v1 lato debole per chiudere nella porticina opposta.',
+      objectives:
+        'Smarcamento, Duelli 2 contro 2, Sovrapposizione, Transizione offensiva, Difesa della porta, Finalizzazione',
+      description: `ORGANIZZAZIONE
+Creare un rettangolo di gioco di 20x15 metri delimitato da quattro coni agli angoli. Collocare due mini-porte su ciascuna linea di fondo. Disporre due giocatori blu contro due rossi all'interno dello spazio di gioco; palla iniziale al blu numero 7.
+
+SVOLGIMENTO
+- Al via dell'allenatore, la coppia blu attacca le due mini-porte avversarie puntando a isolare il lato debole
+- Il portatore conduce per fissare il primo difendente mentre il compagno attacca la corsia esterna
+- Sulla pressione laterale si ricerca lo scarico diagonale o il taglio senza palla per liberare la porta opposta
+- In caso di recupero rosso, transizione rapida verso le due mini-porte difese dai blu
+
+REGOLE
+- Tocchi liberi con obbligo di concludere entro 10 secondi dal recupero palla
+- Il gol vale doppio se preceduto da un passaggio diagonale o da un uno-due
+- Inversione di possesso immediata ogni volta che la palla esce
+
+TEMI PER L'ALLENATORE
+- Curare la guida palla a testa alta per riconoscere quale mini-porta rimane scoperta
+- Verificare il timing del taglio alle spalle del difendente quando la palla è sul lato esterno
+- Incitare i difendenti a scaglionarsi per proteggere contemporaneamente entrambe le porte
+- Richiedere reazione immediata alla perdita della palla per chiudere subito la conclusione`,
       category: 'transizione',
       ageGroup: 'U12',
       pitch: { shape: 'rectangle', width: 20, height: 15 },
@@ -303,8 +360,27 @@ export const ONSIDE_DRILL_DATASET: DrillFewShotEntry[] = [
     drill: {
       id: 'onside-triangle-passing-goal',
       name: 'Triangolo di passaggi con tiro in porta',
-      description:
-        'Tre stazioni a triangolo davanti all area di rigore portano alla conclusione contro il portiere. Combinazione rapida uno-due, terzo uomo e attacco frontale della porta.',
+      objectives:
+        'Trasmissione, Controllo orientato, Gioco a muro, Terzo uomo, Smarcamento, Tiro in porta',
+      description: `ORGANIZZAZIONE
+Utilizzare metà campo davanti all'area di rigore posizionando una porta con il portiere e tre coni a formare un triangolo di gioco. Collocare tre giocatori blu sulle rispettive stazioni (vertice basso e due mezzeali/attaccanti laterali). Palla iniziale al vertice basso.
+
+SVOLGIMENTO
+- Al via dell'allenatore, il giocatore 6 trasmette sulla stazione sinistra e accompagna l'azione in sostegno
+- Sulla ricezione orientata parte lo sviluppo in diagonale verso la stazione destra con taglio centrale di p2
+- Il ricevente destro gioca una palla filtrante nello spazio per l'inserimento frontale al limite dell'area
+- Il tiratore finalizza di prima intenzione o dopo un solo controllo sul secondo palo
+
+REGOLE
+- Massimo due tocchi sulle stazioni di trasmissione e scarico
+- Rotazione progressiva delle posizioni al termine di ogni conclusione (gioco e seguo)
+- Ripresa immediata dal vertice basso quando il pallone esce
+
+TEMI PER L'ALLENATORE
+- Curare la qualità e la velocità del passaggio sul piede forte del compagno
+- Verificare che il controllo orientato indirizzi già il corpo verso la giocata successiva
+- Sollecitare il timing dell'inserimento senza palla per evitare di arrivare in anticipo
+- Richiedere precisione e caviglia rigida nel punto d'impatto al momento della conclusione`,
       category: 'finalizzazione',
       ageGroup: 'U14',
       pitch: { shape: 'half-pitch', width: 40, height: 35 },
@@ -385,8 +461,27 @@ export const ONSIDE_DRILL_DATASET: DrillFewShotEntry[] = [
     drill: {
       id: 'onside-gates-passing',
       name: 'Passaggi a coppie tra porticine di coni',
-      description:
-        'Tre porticine formate da coppie di coni sul campo. Le coppie devono far filtrare il passaggio dentro una porticina, riceverlo orientati e condurre rapidamente verso la porticina successiva.',
+      objectives:
+        'Trasmissione rasoterra, Ricezione, Controllo orientato, Conduzione palla, Visione periferica, Mobilita',
+      description: `ORGANIZZAZIONE
+Allestire un'area rettangolare di 24x18 metri posizionando tre porticine formate ciascuna da una coppia di coni. Formare coppie di giocatori (blu e rossi in figura) con un pallone per sequenza. Palla iniziale al giocatore blu numero 1 davanti alla porticina centrale.
+
+SVOLGIMENTO
+- Al via dell'allenatore, il giocatore 1 trasmette d'interno piede attraverso la porticina centrale verso il compagno
+- Il ricevente effettua un controllo orientato verso l'esterno e conduce in rapidità verso il settore destro
+- Dalla nuova linea di trasmissione parte un passaggio filtrante verso la coppia rossa collocata sulla porticina laterale
+- I rossi collegano subito la porticina opposta per dare continuità al circuito tecnico
+
+REGOLE
+- Il passaggio assegna un punto solo se attraversa integralmente la porticina senza toccare i coni
+- Non è consentito attraversare due volte consecutive la stessa porticina
+- Tempo minimo tra controllo e passaggio successivo
+
+TEMI PER L'ALLENATORE
+- Curare la precisione e la forza calibrata del passaggio rasoterra
+- Incitare i giocatori a guardare prima di ricevere per individuare la porticina libera
+- Verificare la qualità della conduzione alternando interno ed esterno piede
+- Sollecitare la mobilità continua senza palla dopo ogni trasmissione`,
       category: 'possesso',
       ageGroup: 'U10',
       pitch: { shape: 'rectangle', width: 24, height: 18 },
@@ -468,8 +563,27 @@ export const ONSIDE_DRILL_DATASET: DrillFewShotEntry[] = [
     drill: {
       id: 'onside-crossing-shooting',
       name: 'Apertura, cross dalla fascia e tiro',
-      description:
-        'Il centrocampista apre sull esterno destro che guadagna il fondo e crossa in area mentre punta centrale ed esterno opposto incrociano sul primo e secondo palo.',
+      objectives:
+        'Cambio gioco, Ampiezza, Traversone, Tempi di inserimento, Finalizzazione, Tiro al volo',
+      description: `ORGANIZZAZIONE
+Utilizzare una metà campo di 65x50 metri con una porta grande difesa dal portiere. Posizionare due coni di riferimento sulla linea centrale e lungo la corsia destra. Schierare quattro attaccanti blu (centrocampista, esterno destro, punta ed esterno sinistro) contro un difensore centrale rosso. Palla iniziale al centrocampista blu.
+
+SVOLGIMENTO
+- Al segnale dell'allenatore, il centrocampista trasmette sulla corsia esterna per l'esterno destro che supera il cono di riferimento
+- L'esterno destro attacca il fondo in conduzione mentre la punta incrocia sul primo palo per attirare il difensore
+- L'esterno opposto attacca il secondo palo con tempo d'inserimento coordinato e il centrocampista segue a rimorchio
+- Dal fondo parte un traversone teso per la conclusione al volo o di prima intenzione in area
+
+REGOLE
+- Cross da effettuare preferibilmente al primo tocco utile superato il cono laterale
+- Il difensore centrale può intercettare o contrastare attivamente la prima traiettoria
+- Rotazione tra esterni, punta e centrocampista al termine della serie
+
+TEMI PER L'ALLENATORE
+- Curare la precisione della palla aperta in fascia per consentire la corsa senza rallentare
+- Verificare i movimenti d'incrocio in area per liberare lo spazio sul secondo palo
+- Incitare l'esterno a calciare il traversone con visione periferica sui tempi dei compagni
+- Curare coordinazione e punto d'impatto nella conclusione al volo`,
       category: 'finalizzazione',
       ageGroup: 'U16',
       pitch: { shape: 'half-pitch', width: 65, height: 50 },
@@ -550,8 +664,27 @@ export const ONSIDE_DRILL_DATASET: DrillFewShotEntry[] = [
     drill: {
       id: 'onside-buildup-lines',
       name: 'Costruzione dal basso superando il pressing',
-      description:
-        'Il portiere e i due difensori centrali costruiscono contro la prima linea rossa di pressing cercando il terzino o il centrocampista tra le linee per avanzare nella zona meta.',
+      objectives:
+        'Costruzione dal basso, Uscita dal pressing, Ampiezza, Terzo uomo, Smarcamento tra le linee, Transizione',
+      description: `ORGANIZZAZIONE
+Preparare metà campo di 65x50 metri con una porta grande sul lato basso e una zona meta larga sul lato opposto delimitata da due coni. Schierare portiere, due difensori centrali, terzino destro e centrocampista blu contro tre attaccanti rossi in prima pressione. Palla iniziale al portiere.
+
+SVOLGIMENTO
+- Al via dell'allenatore, il portiere invita il pressing e trasmette al centrale destro aperto in ampiezza
+- Sulla pressione rossa, il difensore serve il terzino largo mentre il centrocampista si smarca alle spalle della prima linea
+- Il terzino effettua uno scarico interno sul centrocampista ormai orientato fronte alla porta avversaria
+- Il ricevente attacca in conduzione la zona meta superando integralmente la linea di pressione
+
+REGOLE
+- Tocchi liberi per la squadra in costruzione in prima fase, poi massimo tre tocchi
+- I blu ottengono un punto entrando con palla controllata nella zona meta
+- Se i rossi recuperano palla hanno 6 secondi per concludere nella porta grande
+
+TEMI PER L'ALLENATORE
+- Curare la postura dei centrali aperta verso l'ampiezza per non farsi chiudere su un lato
+- Verificare la mobilità del play nel liberare la linea di passaggio al momento dello scarico
+- Incitare la squadra a non buttare via la palla riconoscendo l'uomo libero con il terzo uomo
+- Richiedere pressione coordinata ai rossi sulle linee di passaggio interne`,
       category: 'costruzione',
       ageGroup: 'Senior',
       pitch: { shape: 'half-pitch', width: 65, height: 50 },
@@ -636,8 +769,27 @@ export const ONSIDE_DRILL_DATASET: DrillFewShotEntry[] = [
     drill: {
       id: 'onside-1v1-warmup-finish',
       name: 'Combinazione e 1v1 finale in porta',
-      description:
-        'Un server trasmette all attaccante spalle alla porta che scarica e attacca in 1v1 il difensore centrale uscito dal cono laterale per concludere verso il portiere.',
+      objectives:
+        'Sponda, Smarcamento preventivo, Controllo orientato, Duello 1 contro 1, Finta, Finalizzazione',
+      description: `ORGANIZZAZIONE
+Allestire una porzione di metà campo di 35x30 metri con una porta grande difesa dal portiere e due coni di partenza. Posizionare il server blu sul vertice basso, l'attaccante blu spalle alla porta e il difensore rosso sul cono laterale sinistro. Palla iniziale al server.
+
+SVOLGIMENTO
+- Al via dell'allenatore, il server trasmette teso sull'attaccante che effettua un contromovimento corto verso la palla
+- Sull'uscita del difensore rosso, l'attaccante esegue uno scarico di prima e apre sul lato esterno per isolare il duello
+- Il server imbuca nello spazio sul piede forte dell'attaccante che punta in conduzione 1 contro 1 verso l'area
+- L'azione termina con finta e tiro in diagonale per battere il portiere
+
+REGOLE
+- Il difensore può attivarsi solo sul primo passaggio diretto all'attaccante
+- L'attaccante dispone di al massimo 6 secondi per concludere dopo il controllo finale
+- Alternare il cono di uscita del difensore e il lato di imbucata a ogni ripetizione
+
+TEMI PER L'ALLENATORE
+- Curare il contromovimento dell'attaccante per creare spazio luce davanti al marcatore
+- Verificare precisione e tempi dello scarico a muro sul server
+- Incitare l'attaccante a puntare con decisione il difensore variando ritmo di conduzione
+- Sollecitare determinazione e precisione nella scelta finale sul palo lontano`,
       category: 'finalizzazione',
       ageGroup: 'U14',
       pitch: { shape: 'half-pitch', width: 35, height: 30 },
