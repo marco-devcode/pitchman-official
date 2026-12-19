@@ -14,7 +14,7 @@
  */
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { Stage, Layer, Rect, Circle, Line, Arrow, Text as KonvaText, Group } from 'react-konva';
+import { Stage, Layer, Rect, Circle, Line, Arrow, Arc, Text as KonvaText, Group } from 'react-konva';
 import {
   Play, Pause, ChevronLeft, ChevronRight, RotateCcw, Plus, Trash2, Undo2,
 } from 'lucide-react';
@@ -37,51 +37,89 @@ const INNER_W = FIELD_W - PAD * 2;
 const INNER_H = FIELD_H - PAD * 2;
 
 const TEAM_FILL: Record<string, string> = {
-  blue: '#3b82f6',
-  red: '#ef4444',
+  blue: '#1d4ed8',
+  red: '#dc2626',
   yellow: '#eab308',
-  gk: '#10b981',
-  // Squadra "senza squadra": grigio. Non e' una tifoseria avversaria, quindi
-  // non si prende un colore di squadra: si prende il colore dell'assenza.
-  neutral: '#9ca3af',
+  gk: '#f59e0b',
+  // Squadra "senza squadra": grigio neutro, distinto dalle due squadre in campo.
+  neutral: '#64748b',
 };
 
-function arrowStyleForAction(type: TacticalAction['type']) {
+const TEAM_ARROW_STROKE: Record<string, string> = {
+  blue: '#60a5fa',
+  red: '#f87171',
+  yellow: '#fde047',
+  gk: '#fbbf24',
+  neutral: '#cbd5e1',
+};
+
+const TURF_STRIPE_COUNT = 10;
+const TURF_LIGHT = '#258f3e';
+const TURF_DARK = '#1f7f35';
+const LINE_WHITE = 'rgba(255,255,255,0.82)';
+
+function buildWavyArrowPoints(x1: number, y1: number, x2: number, y2: number): number[] {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.hypot(dx, dy);
+  if (len < 6) return [x1, y1, x2, y2];
+
+  const ux = dx / len;
+  const uy = dy / len;
+  const nx = -uy;
+  const ny = ux;
+  const waveLen = 10;
+  const amplitude = 2.8;
+  const bodyLen = Math.max(2, len - 5);
+  const steps = Math.max(4, Math.round(bodyLen / 2.5));
+  const points: number[] = [];
+
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const dist = t * bodyLen;
+    const envelope = t < 0.08 || t > 0.92 ? 0 : 1;
+    const offset = Math.sin((dist / waveLen) * Math.PI * 2) * amplitude * envelope;
+    points.push(x1 + ux * dist + nx * offset, y1 + uy * dist + ny * offset);
+  }
+  return points;
+}
+
+function arrowStyleForAction(type: TacticalAction['type'], team?: TacticalEntity['team']) {
+  const teamColor = TEAM_ARROW_STROKE[team ?? 'blue'] ?? '#60a5fa';
   switch (type) {
     case 'pass':
       return {
-        stroke: 'rgba(255,255,255,0.65)',
-        fill: 'rgba(255,255,255,0.65)',
-        strokeWidth: 1.8,
-        pointerLength: 6,
-        pointerWidth: 6,
+        stroke: '#ffffff',
+        fill: '#ffffff',
+        strokeWidth: 2,
+        pointerLength: 6.5,
+        pointerWidth: 6.5,
       };
     case 'shoot':
       return {
-        stroke: '#facc15',
-        fill: '#facc15',
-        strokeWidth: 2.2,
-        pointerLength: 7,
-        pointerWidth: 7,
+        stroke: '#fde047',
+        fill: '#fde047',
+        strokeWidth: 2.5,
+        pointerLength: 7.5,
+        pointerWidth: 7.5,
       };
     case 'dribble':
       return {
-        stroke: 'rgba(172,229,4,0.85)',
-        fill: 'rgba(172,229,4,0.85)',
-        strokeWidth: 1.8,
-        dash: [3, 3],
-        pointerLength: 5,
-        pointerWidth: 5,
+        stroke: teamColor,
+        fill: teamColor,
+        strokeWidth: 2.1,
+        pointerLength: 6,
+        pointerWidth: 6,
       };
     case 'run':
     default:
       return {
-        stroke: 'rgba(255,255,255,0.5)',
-        fill: 'rgba(255,255,255,0.5)',
-        strokeWidth: 1.6,
-        dash: [5, 4],
-        pointerLength: 5,
-        pointerWidth: 5,
+        stroke: teamColor,
+        fill: teamColor,
+        strokeWidth: 2,
+        dash: [6, 4],
+        pointerLength: 6,
+        pointerWidth: 6,
       };
   }
 }
@@ -572,46 +610,129 @@ export default function ExercisePlayerInner({ data, className, editable = false,
           onTouchStart={editable ? () => setSelezionato(null) : undefined}
         >
           <Layer>
-            <Rect x={0} y={0} width={FIELD_W} height={FIELD_H} fill="#052e16" />
+            {/* Sfondo erba bicolore a strisce orizzontali stile Onside */}
+            <Rect x={0} y={0} width={FIELD_W} height={FIELD_H} fill="#176329" />
+            {Array.from({ length: TURF_STRIPE_COUNT }, (_, i) => {
+              const stripeH = INNER_H / TURF_STRIPE_COUNT;
+              return (
+                <Rect
+                  key={`stripe-${i}`}
+                  x={PAD}
+                  y={PAD + i * stripeH}
+                  width={INNER_W}
+                  height={stripeH + 0.5}
+                  fill={i % 2 === 0 ? TURF_LIGHT : TURF_DARK}
+                  listening={false}
+                />
+              );
+            })}
+            {/* Linee perimetrali e di metacampo */}
             <Rect
               x={PAD}
               y={PAD}
               width={INNER_W}
               height={INNER_H}
-              stroke="rgba(255,255,255,0.35)"
-              strokeWidth={1.5}
+              stroke={LINE_WHITE}
+              strokeWidth={1.6}
+              listening={false}
             />
             <Line
               points={[PAD, PAD + INNER_H / 2, PAD + INNER_W, PAD + INNER_H / 2]}
-              stroke="rgba(255,255,255,0.35)"
+              stroke={LINE_WHITE}
               strokeWidth={1.5}
+              listening={false}
             />
             <Circle
               x={PAD + INNER_W / 2}
               y={PAD + INNER_H / 2}
               radius={34}
-              stroke="rgba(255,255,255,0.35)"
+              stroke={LINE_WHITE}
               strokeWidth={1.5}
+              listening={false}
             />
-            {/* aree */}
+            <Circle
+              x={PAD + INNER_W / 2}
+              y={PAD + INNER_H / 2}
+              radius={2.3}
+              fill={LINE_WHITE}
+              listening={false}
+            />
+            {/* Aree di rigore, aree piccole, dischetti e lunette */}
             <Rect
-              x={PAD + INNER_W * 0.25}
+              x={PAD + INNER_W * 0.21}
               y={PAD}
-              width={INNER_W * 0.5}
+              width={INNER_W * 0.58}
               height={INNER_H * 0.16}
-              stroke="rgba(255,255,255,0.3)"
+              stroke={LINE_WHITE}
               strokeWidth={1.5}
+              listening={false}
             />
             <Rect
-              x={PAD + INNER_W * 0.25}
-              y={PAD + INNER_H * 0.84}
-              width={INNER_W * 0.5}
-              height={INNER_H * 0.16}
-              stroke="rgba(255,255,255,0.3)"
-              strokeWidth={1.5}
+              x={PAD + INNER_W * 0.35}
+              y={PAD}
+              width={INNER_W * 0.3}
+              height={INNER_H * 0.06}
+              stroke={LINE_WHITE}
+              strokeWidth={1.3}
+              listening={false}
+            />
+            <Circle
+              x={PAD + INNER_W / 2}
+              y={PAD + INNER_H * 0.11}
+              radius={2}
+              fill={LINE_WHITE}
+              listening={false}
+            />
+            <Arc
+              x={PAD + INNER_W / 2}
+              y={PAD + INNER_H * 0.11}
+              innerRadius={24}
+              outerRadius={24}
+              angle={106}
+              rotation={37}
+              stroke={LINE_WHITE}
+              strokeWidth={1.4}
+              listening={false}
             />
 
-            {/* Zone: rettangoli semitrasparenti, disegnati sotto tutto il resto */}
+            <Rect
+              x={PAD + INNER_W * 0.21}
+              y={PAD + INNER_H * 0.84}
+              width={INNER_W * 0.58}
+              height={INNER_H * 0.16}
+              stroke={LINE_WHITE}
+              strokeWidth={1.5}
+              listening={false}
+            />
+            <Rect
+              x={PAD + INNER_W * 0.35}
+              y={PAD + INNER_H * 0.94}
+              width={INNER_W * 0.3}
+              height={INNER_H * 0.06}
+              stroke={LINE_WHITE}
+              strokeWidth={1.3}
+              listening={false}
+            />
+            <Circle
+              x={PAD + INNER_W / 2}
+              y={PAD + INNER_H * 0.89}
+              radius={2}
+              fill={LINE_WHITE}
+              listening={false}
+            />
+            <Arc
+              x={PAD + INNER_W / 2}
+              y={PAD + INNER_H * 0.89}
+              innerRadius={24}
+              outerRadius={24}
+              angle={106}
+              rotation={217}
+              stroke={LINE_WHITE}
+              strokeWidth={1.4}
+              listening={false}
+            />
+
+            {/* Zone: griglie tratteggiate bianche stile Onside */}
             {entities
               .filter((e) => e.type === 'zone')
               .map((zone) => {
@@ -623,10 +744,11 @@ export default function ExercisePlayerInner({ data, className, editable = false,
                     y={p.y}
                     width={((zone.width ?? 20) / 100) * INNER_W}
                     height={((zone.height ?? 20) / 100) * INNER_H}
-                    fill={selezionato === zone.id ? "rgba(172,229,4,0.25)" : "rgba(172,229,4,0.12)"}
-                    stroke={selezionato === zone.id ? "#ffffff" : "rgba(172,229,4,0.5)"}
-                    strokeWidth={selezionato === zone.id ? 2 : 1}
-                    cornerRadius={4}
+                    fill={selezionato === zone.id ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.08)"}
+                    stroke={selezionato === zone.id ? "#fde047" : "rgba(255,255,255,0.85)"}
+                    strokeWidth={selezionato === zone.id ? 2 : 1.4}
+                    dash={[6, 4]}
+                    cornerRadius={3}
                     draggable={editable}
                     onDragStart={() => setSelezionato(zone.id)}
                     onDragEnd={(e) => spostaEntita(zone.id, e.target.x(), e.target.y())}
@@ -636,30 +758,39 @@ export default function ExercisePlayerInner({ data, className, editable = false,
                 );
               })}
 
-            {/* Coni */}
+            {/* Coni arancioni stile disco/triangolo */}
             {entities
               .filter((e) => e.type === 'cone')
               .map((cone) => {
                 const p = toPx(cone);
                 return (
-                  <Circle
+                  <Group
                     key={cone.id}
                     x={p.x}
                     y={p.y}
-                    radius={4}
-                    fill="#f97316"
-                    stroke={selezionato === cone.id ? '#ffffff' : undefined}
-                    strokeWidth={selezionato === cone.id ? 1.5 : 0}
                     draggable={editable}
                     onDragStart={() => setSelezionato(cone.id)}
                     onDragEnd={(e) => spostaEntita(cone.id, e.target.x(), e.target.y())}
                     onClick={() => editable && setSelezionato(cone.id)}
                     onTap={() => editable && setSelezionato(cone.id)}
-                  />
+                  >
+                    {selezionato === cone.id && (
+                      <Circle radius={8.5} stroke="#fde047" strokeWidth={1.3} dash={[2, 2]} />
+                    )}
+                    <Circle y={2.5} radius={4.5} fill="rgba(0,0,0,0.28)" />
+                    <Line
+                      points={[-4.8, 3.2, 4.8, 3.2, 0.8, -5, -0.8, -5]}
+                      closed
+                      fill="#f97316"
+                      stroke="#9a3412"
+                      strokeWidth={0.9}
+                    />
+                    <Circle y={-4.6} radius={1.2} fill="#fed7aa" />
+                  </Group>
                 );
               })}
 
-            {/* Porte / porticine */}
+            {/* Porte / porticine con rete tratteggiata */}
             {entities
               .filter((e) => e.type === 'goal')
               .map((goal) => {
@@ -669,27 +800,58 @@ export default function ExercisePlayerInner({ data, className, editable = false,
                 const ghPct = sideGoal ? (goal.width ?? 14) : (goal.height ?? 4);
                 const gw = (gwPct / 100) * INNER_W;
                 const gh = (ghPct / 100) * INNER_H;
+                const vSteps = Math.max(2, Math.floor(gw / 6));
+                const hSteps = Math.max(1, Math.floor(gh / 6));
                 return (
-                  <Rect
+                  <Group
                     key={goal.id}
-                    x={p.x - gw / 2}
-                    y={p.y - gh / 2}
-                    width={gw}
-                    height={gh}
-                    fill={selezionato === goal.id ? 'rgba(255,255,255,0.3)' : 'rgba(255,255,255,0.18)'}
-                    stroke="#ffffff"
-                    strokeWidth={selezionato === goal.id ? 2.5 : 1.8}
-                    cornerRadius={2}
+                    x={p.x}
+                    y={p.y}
                     draggable={editable}
                     onDragStart={() => setSelezionato(goal.id)}
-                    onDragEnd={(e) => spostaEntita(goal.id, e.target.x() + gw / 2, e.target.y() + gh / 2)}
+                    onDragEnd={(e) => spostaEntita(goal.id, e.target.x(), e.target.y())}
                     onClick={() => editable && setSelezionato(goal.id)}
                     onTap={() => editable && setSelezionato(goal.id)}
-                  />
+                  >
+                    <Rect
+                      x={-gw / 2}
+                      y={-gh / 2}
+                      width={gw}
+                      height={gh}
+                      fill={selezionato === goal.id ? 'rgba(255,255,255,0.28)' : 'rgba(255,255,255,0.16)'}
+                      stroke={selezionato === goal.id ? '#fde047' : '#ffffff'}
+                      strokeWidth={selezionato === goal.id ? 2.4 : 1.9}
+                      cornerRadius={1.5}
+                    />
+                    {Array.from({ length: vSteps - 1 }, (_, vi) => {
+                      const lx = -gw / 2 + ((vi + 1) * gw) / vSteps;
+                      return (
+                        <Line
+                          key={`gv-${vi}`}
+                          points={[lx, -gh / 2, lx, gh / 2]}
+                          stroke="rgba(255,255,255,0.38)"
+                          strokeWidth={0.7}
+                          listening={false}
+                        />
+                      );
+                    })}
+                    {Array.from({ length: hSteps - 1 }, (_, hi) => {
+                      const ly = -gh / 2 + ((hi + 1) * gh) / hSteps;
+                      return (
+                        <Line
+                          key={`gh-${hi}`}
+                          points={[-gw / 2, ly, gw / 2, ly]}
+                          stroke="rgba(255,255,255,0.38)"
+                          strokeWidth={0.7}
+                          listening={false}
+                        />
+                      );
+                    })}
+                  </Group>
                 );
               })}
 
-            {/* Frecce tattiche dello step corrente: partono dalla posizione reale */}
+            {/* Frecce tattiche stile Onside: passaggi bianchi, conduzioni ondulate, corse tratteggiate */}
             {Array.from(segmenti.entries())
               .flatMap(([entityId, lista]) =>
                 lista
@@ -704,12 +866,41 @@ export default function ExercisePlayerInner({ data, className, editable = false,
                 const dy = rawTp.y - fp.y;
                 const len = Math.hypot(dx, dy);
                 if (len < 2) return null;
-                const trim = seg.type === 'pass' && len > 24 ? 11 : 0;
+                const trim = seg.type === 'pass' && len > 24 ? 12 : 0;
                 const tp =
                   trim > 0
                     ? { x: rawTp.x - (dx / len) * trim, y: rawTp.y - (dy / len) * trim }
                     : rawTp;
-                const style = arrowStyleForAction(seg.type);
+                const actingEntity = entities.find((e) => e.id === entityId);
+                const style = arrowStyleForAction(seg.type, actingEntity?.team);
+
+                if (seg.type === 'dribble') {
+                  const wavePoints = buildWavyArrowPoints(fp.x, fp.y, tp.x, tp.y);
+                  const ux = dx / len;
+                  const uy = dy / len;
+                  const headStartX = tp.x - ux * 7;
+                  const headStartY = tp.y - uy * 7;
+                  return (
+                    <Group key={`${entityId}-${seg.type}-${seg.indiceAzione}-${idx}`} listening={false}>
+                      <Line
+                        points={wavePoints}
+                        stroke={style.stroke}
+                        strokeWidth={style.strokeWidth}
+                        tension={0.4}
+                        lineCap="round"
+                      />
+                      <Arrow
+                        points={[headStartX, headStartY, tp.x, tp.y]}
+                        stroke={style.stroke}
+                        fill={style.fill}
+                        strokeWidth={style.strokeWidth}
+                        pointerLength={style.pointerLength}
+                        pointerWidth={style.pointerWidth}
+                      />
+                    </Group>
+                  );
+                }
+
                 return (
                   <Arrow
                     key={`${entityId}-${seg.type}-${seg.indiceAzione}-${idx}`}
@@ -720,40 +911,55 @@ export default function ExercisePlayerInner({ data, className, editable = false,
                     dash={style.dash}
                     pointerLength={style.pointerLength}
                     pointerWidth={style.pointerWidth}
+                    lineCap="round"
                     listening={false}
                   />
                 );
               })}
 
-            {/* Pallone */}
+            {/* Pallone classico a pentagoni */}
             {entities
               .filter((e) => e.type === 'ball')
               .map((ball) => {
                 const p = positionOf(ball);
                 return (
-                  <Circle
+                  <Group
                     key={ball.id}
                     x={p.x}
                     y={p.y}
-                    radius={5}
-                    fill="#ffffff"
-                    stroke={selezionato === ball.id ? '#ffffff' : '#000000'}
-                    strokeWidth={selezionato === ball.id ? 3 : 1}
-                    opacity={editable ? 1 : undefined}
                     draggable={editable}
                     onDragStart={() => setSelezionato(ball.id)}
                     onDragEnd={(e) => spostaEntita(ball.id, e.target.x(), e.target.y())}
                     onClick={() => editable && setSelezionato(ball.id)}
                     onTap={() => editable && setSelezionato(ball.id)}
-                  />
+                  >
+                    {selezionato === ball.id && (
+                      <Circle radius={8.5} stroke="#fde047" strokeWidth={1.5} dash={[2, 2]} />
+                    )}
+                    <Circle
+                      radius={5.5}
+                      fill="#ffffff"
+                      stroke="#111827"
+                      strokeWidth={1.2}
+                      shadowColor="rgba(0,0,0,0.4)"
+                      shadowBlur={3}
+                      shadowOffsetY={1}
+                    />
+                    <Circle radius={1.9} fill="#111827" listening={false} />
+                    <Circle x={-3.2} y={-1.8} radius={1} fill="#111827" listening={false} />
+                    <Circle x={3.2} y={-1.8} radius={1} fill="#111827" listening={false} />
+                    <Circle x={-2.2} y={3.1} radius={1} fill="#111827" listening={false} />
+                    <Circle x={2.2} y={3.1} radius={1} fill="#111827" listening={false} />
+                  </Group>
                 );
               })}
 
-            {/* Giocatori */}
+            {/* Giocatori: pedine piatte vivide con bordo scuro stile Onside */}
             {entities
               .filter((e) => e.type === 'player')
               .map((player) => {
                 const p = positionOf(player);
+                const isYellow = player.team === 'yellow';
                 return (
                   <Group
                     key={player.id}
@@ -768,22 +974,25 @@ export default function ExercisePlayerInner({ data, className, editable = false,
                     {/* alone di selezione: disegnato sotto, quindi non copre
                         numero ed etichetta */}
                     {selezionato === player.id && (
-                      <Circle radius={15} stroke="#ffffff" strokeWidth={1.5} dash={[3, 3]} />
+                      <Circle radius={15.5} stroke="#fde047" strokeWidth={1.8} dash={[3, 3]} />
                     )}
                     <Circle
                       radius={12}
-                      fill={TEAM_FILL[player.team ?? 'blue'] ?? '#3b82f6'}
-                      stroke="#ffffff"
-                      strokeWidth={1.5}
+                      fill={TEAM_FILL[player.team ?? 'blue'] ?? '#1d4ed8'}
+                      stroke="#0f172a"
+                      strokeWidth={1.8}
+                      shadowColor="rgba(0,0,0,0.35)"
+                      shadowBlur={4}
+                      shadowOffsetY={1.5}
                     />
                     {player.label && (
                       <KonvaText
                         x={-9}
-                        y={-6}
+                        y={-5.5}
                         width={18}
                         align="center"
                         text={player.label}
-                        fill="#ffffff"
+                        fill={isYellow ? '#111827' : '#ffffff'}
                         fontSize={10}
                         fontStyle="bold"
                       />

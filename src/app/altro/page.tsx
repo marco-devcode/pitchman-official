@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,7 +10,8 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
-import { Download, Moon, Sun, Plus, CheckCircle2, History, AlertTriangle, RefreshCw, User, Trash2, Clock, Loader2, Bell, Shield, ChevronRight, Shirt, Share2, Copy, Pencil, BarChart3, FileText } from 'lucide-react';
+import { Download, Moon, Sun, Plus, CheckCircle2, History, AlertTriangle, RefreshCw, User, Trash2, Clock, Loader2, Bell, Shield, ChevronRight, Shirt, Share2, Copy, Pencil, BarChart3, FileText, Upload } from 'lucide-react';
+import { processTeamLogoFile } from '@/lib/team-logo';
 import { PiTrafficCone } from "react-icons/pi";
 import { useToast } from '@/hooks/use-toast';
 import { playerRepository } from '@/lib/repositories/player-repository';
@@ -118,6 +119,7 @@ export default function AltroPage() {
   const setAutoSetPresenceOnGenerate = useSettingsStore((s) => s.setAutoSetPresenceOnGenerate);
   const teamName = useSettingsStore((s) => s.teamName);
   const setTeamName = useSettingsStore((s) => s.setTeamName);
+  const teamLogo = useSettingsStore((s) => s.teamLogo);
   const saveSettings = useSettingsStore((s) => s.saveSettings);
   const fetchSettings = useSettingsStore((s) => s.fetchSettings);
   const matchNotificationEnabled = useSettingsStore((s) => s.matchNotificationEnabled);
@@ -129,6 +131,9 @@ export default function AltroPage() {
   const applyDefaultFilter = useStatsStore((s) => s.applyDefaultFilter);
 
   const [localTeamName, setLocalTeamName] = useState('');
+  const [localTeamLogo, setLocalTeamLogo] = useState('');
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const logoInputRef = useRef<HTMLInputElement>(null);
   const [localDefaultDuration, setLocalDefaultDuration] = useState(90);
   const [localTrainingDays, setLocalTrainingDays] = useState<number[]>([]);
   const [localAutoSetPresenceOnGenerate, setLocalAutoSetPresenceOnGenerate] = useState(false);
@@ -141,12 +146,13 @@ export default function AltroPage() {
   useEffect(() => {
     if (isSquadraOpen) {
       setLocalTeamName(teamName);
+      setLocalTeamLogo(teamLogo ?? '');
       setLocalDefaultDuration(defaultDuration);
       setLocalTrainingDays(trainingDays);
       setLocalAutoSetPresenceOnGenerate(autoSetPresenceOnGenerate);
       setLocalStatsDefaultFilter(statsDefaultFilter ?? 'all');
     }
-  }, [isSquadraOpen, teamName, defaultDuration, trainingDays, autoSetPresenceOnGenerate, statsDefaultFilter]);
+  }, [isSquadraOpen, teamName, teamLogo, defaultDuration, trainingDays, autoSetPresenceOnGenerate, statsDefaultFilter]);
 
   useEffect(() => {
     if (isNotificheOpen) {
@@ -165,6 +171,7 @@ export default function AltroPage() {
     setStatsDefaultFilter(localStatsDefaultFilter);
     await saveSettings(user.id, {
       teamName: localTeamName,
+      teamLogo: localTeamLogo,
       defaultDuration: localDefaultDuration,
       trainingDays: localTrainingDays,
       sessionsPerWeek: localTrainingDays.length,
@@ -732,6 +739,93 @@ export default function AltroPage() {
                 onChange={(e) => setLocalTeamName(e.target.value)}
                 className="font-bold uppercase text-xs bg-background dark:bg-black border border-border dark:border-brand-green/30 focus-visible:ring-1 focus-visible:ring-primary dark:focus-visible:ring-brand-green h-12 rounded-xl text-foreground"
               />
+            </div>
+
+            {/* Stemma Squadra */}
+            <div className="space-y-3">
+              <h3 className="text-sm font-black uppercase tracking-widest text-foreground">Stemma Squadra</h3>
+              <div className="flex items-center gap-3.5 p-3 rounded-2xl bg-muted/30 dark:bg-card/20 border border-border dark:border-brand-green/20">
+                <div
+                  className={cn(
+                    "h-14 w-14 shrink-0 rounded-2xl border flex items-center justify-center overflow-hidden",
+                    localTeamLogo
+                      ? "bg-white border-border p-1"
+                      : "bg-muted dark:bg-black/40 border-border dark:border-brand-green/20"
+                  )}
+                >
+                  {localTeamLogo ? (
+                    <img
+                      src={localTeamLogo}
+                      alt="Stemma squadra"
+                      className="h-full w-full object-contain"
+                    />
+                  ) : (
+                    <Shield className="h-6 w-6 text-primary dark:text-brand-green opacity-70" />
+                  )}
+                </div>
+                <div className="flex-1 min-w-0 space-y-2">
+                  <p className="text-[10px] text-muted-foreground font-medium leading-tight">
+                    Appare nell&apos;intestazione della Distinta Gara FIGC e nei PDF esportati.
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      ref={logoInputRef}
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = '';
+                        if (!file) return;
+                        setUploadingLogo(true);
+                        try {
+                          const dataUrl = await processTeamLogoFile(file);
+                          setLocalTeamLogo(dataUrl);
+                          toast({
+                            title: "Logo caricato",
+                            description: "Premi Salva Modifiche per confermare.",
+                          });
+                        } catch (err) {
+                          toast({
+                            variant: "destructive",
+                            title: "Errore caricamento logo",
+                            description: (err as Error)?.message || "Immagine non valida.",
+                          });
+                        } finally {
+                          setUploadingLogo(false);
+                        }
+                      }}
+                    />
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={uploadingLogo}
+                      onClick={() => logoInputRef.current?.click()}
+                      className="h-8 px-3 rounded-xl text-[10px] font-black uppercase tracking-wider border-primary/40 dark:border-brand-green/40 text-foreground dark:text-white gap-1.5"
+                    >
+                      {uploadingLogo ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin text-primary dark:text-brand-green" />
+                      ) : (
+                        <Upload className="h-3.5 w-3.5 text-primary dark:text-brand-green" />
+                      )}
+                      {localTeamLogo ? 'Cambia' : 'Carica Logo'}
+                    </Button>
+                    {localTeamLogo && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setLocalTeamLogo('')}
+                        className="h-8 px-2.5 rounded-xl text-[10px] font-black uppercase tracking-wider text-rose-500 hover:bg-rose-500/10"
+                      >
+                        <Trash2 className="h-3.5 w-3.5 mr-1" />
+                        Rimuovi
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </div>
             </div>
 
             {/* Allenamenti / Gare */}

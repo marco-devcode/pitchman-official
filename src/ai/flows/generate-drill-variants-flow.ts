@@ -14,6 +14,10 @@ import { z } from 'genkit';
 import { ai } from '@/ai/genkit';
 import type { Drill } from '@/lib/drill';
 import { DEMO_DRILL } from '@/lib/demo-drill';
+import {
+  formatFewShotExamplesForPrompt,
+  selectRelevantDrillExamples,
+} from '@/lib/ai/drill-few-shot-dataset';
 
 // --- Schema Zod per output strutturato Gemini (senza $ref riusati né z.tuple) ---
 const PointTo = z.object({
@@ -175,7 +179,7 @@ function shouldSkipRetriesOnError(message: string): boolean {
   );
 }
 
-export const DRILL_SYSTEM_PROMPT = `Sei un allenatore di calcio professionista UEFA Pro e un progettista di lavagne tattiche animate (stile FootballGPT).
+export const DRILL_SYSTEM_PROMPT = `Sei un allenatore di calcio professionista UEFA Pro e un progettista di lavagne tattiche animate (stile Onside Training / FootballGPT).
 
 Restituisci SOLO il JSON strutturato richiesto dallo schema.
 Le coordinate sono percentuali da 0 a 100 con origine in ALTO a SINISTRA: x cresce verso destra (5..95), y cresce verso il basso (5..95). Tieni tutto ben spaziato dentro il campo (minimo 10-12 unita' di distanza tra i giocatori, mai sovrapposti). Descrizioni in italiano, chiare e concrete.
@@ -188,21 +192,10 @@ REGOLE OBBLIGATORIE:
 5. Un giocatore CON la palla che si muove usa type = "dribble" con subject = id del giocatore e to = {x, y}.
 6. Un giocatore SENZA palla che si muove usa type = "run" (corsa/smarcamento) o "move" con subject = id del giocatore e to = {x, y}.
 7. Il possesso deve restare coerente di step in step: chi riceve un passaggio diventa il possessore nello step successivo.
-8. Usa "cone" o "goal" per coni e porte. Inserisci kind "zone" SOLO se l'esercizio richiede davvero un'area delimitata esplicita (es. quadrato di rondo, zona possesso, corridoio laterale, zona target di ricezione/tiro): altrimenti NON aggiungere nessuna zona. Quando usi una "zone", x e y sono il CENTRO esatto del rettangolo (centrato sui giocatori o coni che delimita) con width e height coerenti (al massimo 2 zone).
-9. Crea una sequenza animata fluida e leggibile di 3-5 step in "sequence", sfasando le azioni nello stesso step tramite "startAt" (0..2200ms) cosi' passaggi, ricezioni, smarcamenti e sovrapposizioni risultino sincronizzati.
-10. Un giocatore vicino a un cono sta ACCANTO al cono (scarto di 5 unita'), mai sopra.
-
-Esempio di step ricco e coerente (passaggio + smarcamento senza palla):
-{
-  "id": "s1",
-  "description": "Il centrale apre sul terzino mentre la mezzala attacca lo spazio tra le linee.",
-  "duration": 2600,
-  "actions": [
-    { "id": "s1-a1", "type": "pass", "subject": "ball", "target": "td", "duration": 800, "startAt": 0, "easing": "easeOut" },
-    { "id": "s1-a2", "type": "run", "subject": "cc", "to": { "x": 62, "y": 34 }, "duration": 1400, "startAt": 300, "easing": "easeInOut" },
-    { "id": "s1-a3", "type": "move", "subject": "pv1", "to": { "x": 42, "y": 26 }, "duration": 1200, "startAt": 400, "easing": "easeInOut" }
-  ]
-}`;
+8. Usa 4 "cone" agli angoli per delimitare chiaramente una griglia, rondo o area di partitella (e abbina eventualmente una "zone" centrata esattamente sul rettangolo dei coni con width/height identici). Quando l'esercizio prevede porticine di coni/gates, usa coppie di "cone" distanti 10-16 unita'. Inserisci kind "zone" SOLO se l'esercizio richiede davvero un'area delimitata esplicita (al massimo 2 zone).
+9. Crea una sequenza animata fluida e leggibile di 3-5 step in "sequence", abbinando in ogni step 1 azione palla ("pass"/"shoot"/"dribble") a 1-2 movimenti senza palla sincronizzati ("run"/"move") sfasati tramite "startAt" (200..1200ms).
+10. Un giocatore vicino a un cono sta ACCANTO al cono (scarto di almeno 6 unita'), mai sopra.
+11. Usa "label" brevi (1-2 caratteri: "1".."11", "GK", "J") per mantenere le pedine circolari pulite e leggibili.`;
 
 export interface DrillChainResult {
   drill: Drill;
@@ -368,10 +361,16 @@ function buildUserPrompt(brief: string, mode: DrillGenerationMode, baseDrill?: D
       .join('\n\n');
   }
 
+  const examples = selectRelevantDrillExamples(brief, 2);
+  const examplesBlock = formatFewShotExamplesForPrompt(examples);
+
   return [
+    examplesBlock,
     `RICHIESTA ALLENATORE:\n${brief}`,
-    `Genera l'esercizio ESATTAMENTE come richiesto sopra, con disposizione spaziale realistica su tutto il campo (8..92) e 3-5 step di animazione fluidi e dettagliati.`,
-  ].join('\n\n');
+    `Genera l'esercizio ESATTAMENTE come richiesto sopra (senza copiare gli esempi, adattando struttura, spaziature e ritmo di animazione), con disposizione spaziale realistica su tutto il campo (8..92) e 3-5 step di animazione fluidi e dettagliati.`,
+  ]
+    .filter(Boolean)
+    .join('\n\n');
 }
 
 /**

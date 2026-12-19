@@ -11,6 +11,7 @@ const DEFAULT_SETTINGS: UserSettings = {
   trainingDays: [1, 3, 5],
   autoSetPresenceOnGenerate: false,
   teamName: '',
+  teamLogo: '',
   matchNotificationEnabled: false,
   matchNotificationTime: '20:00',
   trainingNotificationEnabled: false,
@@ -24,6 +25,7 @@ interface SettingsState extends UserSettings {
   setTrainingDays: (days: number[]) => void;
   setAutoSetPresenceOnGenerate: (val: boolean) => void;
   setTeamName: (name: string) => void;
+  setTeamLogo: (logo: string) => void;
   setMatchNotificationEnabled: (val: boolean) => void;
   setMatchNotificationTime: (time: string) => void;
   setTrainingNotificationEnabled: (val: boolean) => void;
@@ -43,6 +45,7 @@ export const useSettingsStore = create<SettingsState>()(
       setTrainingDays: (days) => set({ trainingDays: days }),
       setAutoSetPresenceOnGenerate: (val) => set({ autoSetPresenceOnGenerate: val }),
       setTeamName: (name) => set({ teamName: name }),
+      setTeamLogo: (logo) => set({ teamLogo: logo }),
       setMatchNotificationEnabled: (val) => set({ matchNotificationEnabled: val }),
       setMatchNotificationTime: (time) => set({ matchNotificationTime: time }),
       setTrainingNotificationEnabled: (val) => set({ trainingNotificationEnabled: val }),
@@ -56,7 +59,11 @@ export const useSettingsStore = create<SettingsState>()(
           if (settings) {
             // settingsDefaultFilter può non esistere su documenti vecchi: senza
             // fallback il tab si troverebbe `undefined` e nessuna tab risulterebbe attiva.
-            set({ ...settings, statsDefaultFilter: settings.statsDefaultFilter ?? 'all' });
+            set({
+              ...settings,
+              teamLogo: settings.teamLogo ?? '',
+              statsDefaultFilter: settings.statsDefaultFilter ?? 'all',
+            });
           } else {
             // New user with no saved settings — reset to defaults
             // to avoid leaking previous user's data from localStorage
@@ -77,6 +84,7 @@ export const useSettingsStore = create<SettingsState>()(
             trainingDays: currentSettings.trainingDays,
             autoSetPresenceOnGenerate: currentSettings.autoSetPresenceOnGenerate,
             teamName: currentSettings.teamName,
+            teamLogo: currentSettings.teamLogo ?? '',
             matchNotificationEnabled: currentSettings.matchNotificationEnabled,
             matchNotificationTime: currentSettings.matchNotificationTime,
             trainingNotificationEnabled: currentSettings.trainingNotificationEnabled,

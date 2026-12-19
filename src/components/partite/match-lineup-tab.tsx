@@ -17,7 +17,11 @@ import {
   AlertCircle,
   Activity,
   Ban,
-  Share2
+  Share2,
+  FileText,
+  Loader2,
+  Upload,
+  Shield
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { TacticalPitchEditor } from "./tactical-pitch-editor";
@@ -31,17 +35,34 @@ import {
   SelectValue
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { isPlayerInjured, activeInjury, formatInjuryDate } from "@/lib/player-utils";
 import { shareLineupAsImage, buildShareNode } from "@/lib/lineup-share";
 import { MATCH_FORMATIONS } from "@/lib/lineup-mapping";
 import { displayPlayerName, cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useSettingsStore } from "@/store/useSettingsStore";
+import { useSeasonsStore } from "@/store/useSeasonsStore";
+import { useAuthStore } from "@/store/useAuthStore";
+import { exportFigcMatchSheetPdf } from "@/lib/pdf-export";
+import { processTeamLogoFile } from "@/lib/team-logo";
 import { DraggablePlayer } from "./draggable-player";
 
 export function MatchLineupTab() {
   const { lineup, allPlayers, saveLineup, loading } = useMatchDetailStore();
   const teamName = useSettingsStore((state) => state.teamName);
+  const teamLogo = useSettingsStore((state) => state.teamLogo);
+  const setTeamLogo = useSettingsStore((state) => state.setTeamLogo);
+  const saveSettings = useSettingsStore((state) => state.saveSettings);
+  const user = useAuthStore((state) => state.user);
+  const seasonName = useSeasonsStore((state) => state.activeSeason?.name);
   const { match } = useMatchDetailStore();
   const { toast } = useToast();
 
@@ -52,6 +73,10 @@ export function MatchLineupTab() {
   const [editingSlot, setEditingSlot] = useState<number | null>(null);
   const [isEditing, setIsEditing] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
+  const [exportingPdf, setExportingPdf] = useState(false);
+  const [isLogoPromptOpen, setIsLogoPromptOpen] = useState(false);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const logoInputRef = useRef<HTMLInputElement>(null);
   const pitchRef = useRef<HTMLDivElement>(null);
 
   // Inizializza lo stato locale dal lineup dello store
@@ -171,6 +196,38 @@ export function MatchLineupTab() {
     setIsDirty(true);
   };
 
+  const runFigcExport = async (logoOverride?: string) => {
+    if (!match || exportingPdf) return;
+    setExportingPdf(true);
+    try {
+      const outcome = await exportFigcMatchSheetPdf({
+        match,
+        starters,
+        substitutes,
+        formation: modulo,
+        allPlayers,
+        teamName,
+        teamLogo: logoOverride !== undefined ? logoOverride : teamLogo,
+        seasonName,
+      });
+      if (outcome === 'downloaded') {
+        toast({
+          title: "Distinta FIGC pronta",
+          description: "File PDF scaricato.",
+        });
+      }
+    } catch (e) {
+      console.error(e);
+      toast({
+        title: "Errore",
+        description: "Impossibile generare la distinta PDF.",
+        variant: "destructive",
+      });
+    } finally {
+      setExportingPdf(false);
+    }
+  };
+
   if (loading && !lineup) {
     return <div className="py-20 text-center text-muted-foreground animate-pulse font-black uppercase text-xs tracking-widest">Caricamento Formazione...</div>;
   }
@@ -208,24 +265,119 @@ export function MatchLineupTab() {
           )}
         </div>
 
-        <Button
-          onClick={async () => {
-            if (!pitchRef.current) return;
-            try {
-              await shareLineupAsImage(pitchRef.current, (pitch) =>
-                // nodo separato (campo + colonna panchinari): modificare il
-                // campo a schermo produrrebbe uno scatto durante la cattura.
-                buildShareNode(pitch, { substitutes, allPlayers, formation: modulo, teamName }),
-              );
-            } catch (e) {
-              toast({ title: "Errore", description: "Impossibile generare l'immagine.", variant: "destructive" });
-            }
-          }}
-          variant="outline"
-          className="h-10 px-4 rounded-2xl font-black uppercase text-[10px] border-border hover:bg-muted dark:hover:bg-white/5 transition-all"
-        >
-          <Share2 className="mr-2 h-4 w-4" /> Condividi
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            onClick={async () => {
+              if (!pitchRef.current) return;
+              try {
+                await shareLineupAsImage(pitchRef.current, (pitch) =>
+                  // nodo separato (campo + colonna panchinari): modificare il
+                  // campo a schermo produrrebbe uno scatto durante la cattura.
+                  buildShareNode(pitch, { substitutes, allPlayers, formation: modulo, teamName }),
+                );
+              } catch (e) {
+                toast({ title: "Errore", description: "Impossibile generare l'immagine.", variant: "destructive" });
+              }
+            }}
+            variant="outline"
+            className="h-10 px-4 rounded-2xl font-black uppercase text-[10px] border-border hover:bg-muted dark:hover:bg-white/5 transition-all"
+          >
+            <Share2 className="mr-2 h-4 w-4" /> Condividi
+          </Button>
+          <Button
+            onClick={() => {
+              if (!match || exportingPdf) return;
+              if (teamLogo) {
+                void runFigcExport();
+              } else {
+                setIsLogoPromptOpen(true);
+              }
+            }}
+            disabled={!match || exportingPdf}
+            variant="outline"
+            className="h-10 px-4 rounded-2xl font-black uppercase text-[10px] border-primary/30 dark:border-brand-green/30 text-foreground dark:text-white hover:bg-muted dark:hover:bg-white/5 transition-all"
+          >
+            {exportingPdf ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin text-primary dark:text-brand-green" />
+            ) : (
+              <FileText className="mr-2 h-4 w-4 text-primary dark:text-brand-green" />
+            )}
+            Distinta FIGC
+          </Button>
+          <Dialog open={isLogoPromptOpen} onOpenChange={setIsLogoPromptOpen}>
+            <DialogContent className="max-w-[92vw] sm:max-w-md rounded-3xl bg-card dark:bg-zinc-950 border border-border dark:border-brand-green/30 text-foreground">
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2 text-lg font-black uppercase tracking-tight">
+                  <Shield className="h-5 w-5 text-primary dark:text-brand-green" />
+                  Stemma Squadra per Distinta FIGC
+                </DialogTitle>
+                <DialogDescription className="text-xs text-muted-foreground">
+                  Carica una volta sola il logo della tua società: verrà salvato nelle impostazioni e inserito automaticamente nella Distinta Gara e nei PDF.
+                </DialogDescription>
+              </DialogHeader>
+              <input
+                ref={logoInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (!file) return;
+                  setUploadingLogo(true);
+                  try {
+                    const dataUrl = await processTeamLogoFile(file);
+                    setTeamLogo(dataUrl);
+                    if (user) {
+                      await saveSettings(user.id, { teamLogo: dataUrl });
+                    }
+                    setIsLogoPromptOpen(false);
+                    toast({
+                      title: "Logo salvato",
+                      description: "Generazione Distinta FIGC in corso...",
+                    });
+                    await runFigcExport(dataUrl);
+                  } catch (err) {
+                    toast({
+                      variant: "destructive",
+                      title: "Errore caricamento logo",
+                      description: (err as Error)?.message || "Immagine non valida.",
+                    });
+                  } finally {
+                    setUploadingLogo(false);
+                  }
+                }}
+              />
+              <DialogFooter className="flex-col sm:flex-row gap-2 pt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={uploadingLogo}
+                  onClick={() => {
+                    setIsLogoPromptOpen(false);
+                    void runFigcExport('');
+                  }}
+                  className="rounded-xl text-[10px] font-black uppercase tracking-wider"
+                >
+                  Genera senza logo
+                </Button>
+                <Button
+                  type="button"
+                  disabled={uploadingLogo}
+                  onClick={() => logoInputRef.current?.click()}
+                  className="rounded-xl bg-primary dark:bg-black border border-primary dark:border-brand-green text-white text-[10px] font-black uppercase tracking-wider gap-1.5"
+                >
+                  {uploadingLogo ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Upload className="h-3.5 w-3.5 text-white dark:text-brand-green" />
+                  )}
+                  Carica Logo e Genera
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </div>
 
         {isEditing && (
           <div className="flex flex-wrap items-center gap-2 animate-in fade-in slide-in-from-top-2">

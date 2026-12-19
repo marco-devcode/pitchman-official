@@ -15,7 +15,17 @@ import { trainingRepository } from "@/lib/repositories/training-repository";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useSeasonsStore } from "@/store/useSeasonsStore";
 import { usePlayersStore } from "@/store/usePlayersStore";
-import { ArrowLeft, Save, ClipboardList, Users, CheckCircle2, Clock, XCircle, Loader2, Target, Calendar, ExternalLink, Info } from "lucide-react";
+import { useSettingsStore } from "@/store/useSettingsStore";
+import { useToast } from "@/hooks/use-toast";
+import { ArrowLeft, Save, ClipboardList, Users, CheckCircle2, Clock, XCircle, Loader2, Target, Calendar, ExternalLink, Info, FileDown } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { exportTrainingSessionPdf } from "@/lib/pdf-export";
+import type { PdfTrainingVariant } from "@/lib/pdf-export-data";
 import { cn } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -44,7 +54,11 @@ export default function TrainingDetailPage() {
   const players = usePlayersStore((s) => s.players);
   const fetchPlayers = usePlayersStore((s) => s.fetchAll);
   // Le sessioni stanno sotto la stagione, non sotto l'utente.
-  const seasonId = useSeasonsStore((s) => s.activeSeason?.id);
+  const activeSeason = useSeasonsStore((s) => s.activeSeason);
+  const seasonId = activeSeason?.id;
+  const teamName = useSettingsStore((s) => s.teamName);
+  const teamLogo = useSettingsStore((s) => s.teamLogo);
+  const { toast } = useToast();
   
   const [session, setSession] = useState<TrainingSession | null>(null);
   const [attendance, setAttendance] = useState<TrainingAttendance[]>([]);
@@ -62,6 +76,7 @@ export default function TrainingDetailPage() {
   
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [exportingPdf, setExportingPdf] = useState(false);
   const [activeTab, setActiveTab] = useState("programma");
 
   const exercises = useExerciseStore((s) => s.exercises);
@@ -185,6 +200,46 @@ export default function TrainingDetailPage() {
     }
   };
 
+  const handleExportPdf = async (variant: PdfTrainingVariant) => {
+    if (!session || exportingPdf) return;
+    setExportingPdf(true);
+    try {
+      const outcome = await exportTrainingSessionPdf(
+        {
+          session,
+          exercises,
+          sessionExercises,
+          players,
+          attendance,
+          focus,
+          notes,
+          teamName,
+          teamLogo,
+          seasonName: activeSeason?.name,
+        },
+        variant,
+      );
+      if (outcome === 'downloaded') {
+        toast({
+          title: 'PDF pronto',
+          description:
+            variant === 'ridotta'
+              ? 'Scheda ridotta scaricata.'
+              : 'Scheda completa scaricata.',
+        });
+      }
+    } catch (e) {
+      console.error(e);
+      toast({
+        variant: 'destructive',
+        title: 'Errore esportazione PDF',
+        description: 'Impossibile generare il PDF della seduta.',
+      });
+    } finally {
+      setExportingPdf(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
@@ -198,16 +253,62 @@ export default function TrainingDetailPage() {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-20">
-      <div className="flex items-center gap-4">
-        <Button variant="ghost" size="icon" onClick={() => router.back()} className="h-10 w-10 rounded-xl bg-muted dark:bg-black/40 border border-border dark:border-brand-green/30 hover:bg-muted/80 dark:hover:bg-black/60 shadow-none dark:shadow-themesoft transition-all">
+      <div className="flex items-start gap-3">
+        <Button variant="ghost" size="icon" onClick={() => router.back()} className="h-10 w-10 shrink-0 rounded-xl bg-muted dark:bg-black/40 border border-border dark:border-brand-green/30 hover:bg-muted/80 dark:hover:bg-black/60 shadow-none dark:shadow-themesoft transition-all">
           <ArrowLeft className="h-5 w-5 text-primary dark:text-brand-green" />
         </Button>
-        <div className="flex flex-col">
-          <h1 className="text-2xl font-black uppercase tracking-tighter text-foreground leading-none flex items-center gap-2">
-            <span>Allenamento #{session.index.toString().padStart(2, '0')}</span>
-            <span className="text-foreground dark:text-white opacity-40">/</span>
-            <span className="text-lg opacity-80">{format(session.date.includes('T') ? parseISO(session.date) : new Date(session.date), "dd MMM yyyy", { locale: it })}</span>
-          </h1>
+        <div className="flex flex-col flex-1 min-w-0">
+          <div className="flex items-center justify-between gap-2">
+            <h1 className="text-2xl font-black uppercase tracking-tighter text-foreground leading-none flex items-center gap-2 truncate">
+              <span>Allenamento #{session.index.toString().padStart(2, '0')}</span>
+              <span className="text-foreground dark:text-white opacity-40">/</span>
+              <span className="text-lg opacity-80">{format(session.date.includes('T') ? parseISO(session.date) : new Date(session.date), "dd MMM yyyy", { locale: it })}</span>
+            </h1>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={exportingPdf}
+                  className="h-9 px-3 rounded-xl border-primary/40 dark:border-brand-green/40 text-foreground dark:text-white font-black uppercase text-[10px] tracking-wider gap-1.5 shrink-0"
+                >
+                  {exportingPdf ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-primary dark:text-brand-green" />
+                  ) : (
+                    <FileDown className="h-3.5 w-3.5 text-primary dark:text-brand-green" />
+                  )}
+                  <span>PDF</span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="end"
+                className="w-64 rounded-2xl bg-card dark:bg-zinc-950 border border-border dark:border-brand-green/30 p-1.5"
+              >
+                <DropdownMenuItem
+                  onClick={() => handleExportPdf('ridotta')}
+                  className="flex flex-col items-start gap-0.5 rounded-xl p-2.5 cursor-pointer"
+                >
+                  <span className="text-[11px] font-black uppercase tracking-wider text-foreground dark:text-white">
+                    PDF Ridotto (Campo)
+                  </span>
+                  <span className="text-[10px] text-muted-foreground">
+                    1 pagina compatta: esercizi, tempi e assenti
+                  </span>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => handleExportPdf('completa')}
+                  className="flex flex-col items-start gap-0.5 rounded-xl p-2.5 cursor-pointer"
+                >
+                  <span className="text-[11px] font-black uppercase tracking-wider text-foreground dark:text-white">
+                    PDF Completo (Staff)
+                  </span>
+                  <span className="text-[10px] text-muted-foreground">
+                    Descrizioni, obiettivi, note e presenze complete
+                  </span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
           
           {/* Attendance Summary Bar - Always visible under title */}
           <div className="mt-3 space-y-2">

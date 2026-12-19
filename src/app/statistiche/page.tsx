@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, FileDown, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -11,6 +11,10 @@ import { ErrorState } from "@/components/ui/error-state";
 import { parseError, missingSeasonError } from "@/lib/error-utils";
 import { useStatsStore } from "@/store/useStatsStore";
 import { useSeasonsStore } from "@/store/useSeasonsStore";
+import { useSettingsStore } from "@/store/useSettingsStore";
+import { useToast } from "@/hooks/use-toast";
+import { exportTeamStatsPdf } from "@/lib/pdf-export";
+import { displayPlayerName } from "@/lib/utils";
 import { MatchTypeFilters } from "@/components/statistiche/match-type-filters";
 
 // Dynamic imports for chart components
@@ -50,7 +54,17 @@ const PlayerLeaderboard = dynamic(
 export default function StatistichePage() {
   const router = useRouter();
   const { activeSeason, error: seasonsError, fetchAll: fetchSeasons } = useSeasonsStore();
+  const teamName = useSettingsStore((s) => s.teamName);
+  const teamLogo = useSettingsStore((s) => s.teamLogo);
+  const { toast } = useToast();
   const {
+    teamRecord,
+    homeRecord,
+    awayRecord,
+    playerLeaderboard,
+    goalsIntervals,
+    goalsConcededIntervals,
+    advancedLeaderboard,
     loading,
     error: statsError,
     loadDetailedStats,
@@ -59,6 +73,54 @@ export default function StatistichePage() {
     detailedContext,
   } = useStatsStore();
   const [activeMainTab, setActiveMainTab] = useState('record');
+  const [exportingPdf, setExportingPdf] = useState(false);
+
+  const handleExportPdf = async () => {
+    if (!teamRecord || exportingPdf) return;
+    setExportingPdf(true);
+    try {
+      const playerNamesById: Record<string, string> = {};
+      if (detailedContext?.players) {
+        for (const p of detailedContext.players) {
+          playerNamesById[p.id] = displayPlayerName(p);
+        }
+      }
+      for (const row of playerLeaderboard) {
+        if (!playerNamesById[row.playerId]) {
+          playerNamesById[row.playerId] = row.name;
+        }
+      }
+      const outcome = await exportTeamStatsPdf({
+        teamName,
+        teamLogo,
+        seasonName: activeSeason?.name,
+        matchFilter,
+        teamRecord,
+        homeRecord,
+        awayRecord,
+        goalsIntervals,
+        goalsConcededIntervals,
+        playerLeaderboard,
+        advancedLeaderboard,
+        playerNamesById,
+      });
+      if (outcome === 'downloaded') {
+        toast({
+          title: 'Report PDF pronto',
+          description: 'Statistiche scaricate in formato PDF.',
+        });
+      }
+    } catch (e) {
+      console.error(e);
+      toast({
+        variant: 'destructive',
+        title: 'Errore esportazione PDF',
+        description: 'Impossibile generare il report statistiche.',
+      });
+    } finally {
+      setExportingPdf(false);
+    }
+  };
 
   useEffect(() => {
     const initialize = async () => {
@@ -119,11 +181,27 @@ export default function StatistichePage() {
             Statistiche
           </h1>
         </div>
-        {activeSeason?.name && (
-          <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary/10 dark:bg-brand-green/15 border border-primary/40 dark:border-brand-green/50 text-foreground dark:text-white shrink-0">
-            {activeSeason.name}
-          </span>
-        )}
+        <div className="flex items-center gap-1.5 shrink-0">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleExportPdf}
+            disabled={loading || !teamRecord || exportingPdf}
+            className="h-7 px-2.5 rounded-full border-primary/40 dark:border-brand-green/50 text-foreground dark:text-white text-[10px] font-black uppercase tracking-wider gap-1 shrink-0"
+          >
+            {exportingPdf ? (
+              <Loader2 className="h-3 w-3 animate-spin text-primary dark:text-brand-green" />
+            ) : (
+              <FileDown className="h-3 w-3 text-primary dark:text-brand-green" />
+            )}
+            <span>PDF</span>
+          </Button>
+          {activeSeason?.name && (
+            <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary/10 dark:bg-brand-green/15 border border-primary/40 dark:border-brand-green/50 text-foreground dark:text-white shrink-0">
+              {activeSeason.name}
+            </span>
+          )}
+        </div>
       </div>
 
       {/* Top filter: Totale / Campionato / Torneo / Amichevole */}

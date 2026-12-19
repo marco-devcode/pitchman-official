@@ -7,6 +7,8 @@ export interface UserSettings {
   trainingDays: number[];
   autoSetPresenceOnGenerate: boolean;
   teamName: string;
+  /** Data URL ridimensionata (PNG/JPEG <= ~200 KB) per Distinta FIGC e PDF operativi */
+  teamLogo?: string;
   matchNotificationEnabled?: boolean;
   matchNotificationTime?: string;
   trainingNotificationEnabled?: boolean;
